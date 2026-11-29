@@ -13,7 +13,7 @@ class VirilAiScreen extends StatefulWidget {
   State<VirilAiScreen> createState() => _VirilAiScreenState();
 }
 
-class _VirilAiScreenState extends State<VirilAiScreen> {
+class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProviderStateMixin {
   static const _apiBaseUrl = String.fromEnvironment(
     'VIRIL_AI_API_URL',
     defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
@@ -28,6 +28,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   bool _isListening = false;
   bool _isSpeaking = false;
   String _recognizedWords = '';
+  String _voiceStatus = 'Нажми на микрофон, чтобы начать';
+  late final AnimationController _voicePulseController;
   final List<Map<String, String>> _messages = [
     {
       'role': 'assistant',
@@ -43,6 +45,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   @override
   void initState() {
     super.initState();
+    _voicePulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250))..repeat();
     _configureTts();
   }
 
@@ -68,43 +71,42 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _toggleVoiceInput() async {
     if (_isListening) {
       await _speech.stop();
-      if (mounted) setState(() => _isListening = false);
+      if (mounted) setState(() { _isListening = false; _voiceStatus = 'Прослушивание остановлено'; });
       return;
     }
+    if (mounted) setState(() => _voiceStatus = 'Подключаю микрофон…');
     try {
       if (!_speechInitialized) {
         _speechInitialized = await _speech.initialize(
           onStatus: (status) {
             if (!mounted) return;
             if (status == 'notListening' || status == 'done') {
-              setState(() => _isListening = false);
+              setState(() { _isListening = false; _voiceStatus = 'Готов к следующему вопросу'; });
+            } else if (status == 'listening') {
+              setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
             }
           },
           onError: (error) {
             if (!mounted) return;
-            setState(() => _isListening = false);
-            _addAssistantMessage(
-              'Не удалось распознать речь: ${error.errorMsg}. Проверь разрешение на микрофон и поддержку распознавания.',
-            );
+            setState(() { _isListening = false; _voiceStatus = 'Ошибка микрофона: ${error.errorMsg}'; });
           },
         );
       }
       if (!_speechInitialized) {
-        _addAssistantMessage(
-          'Распознавание речи недоступно. Разреши доступ к микрофону и попробуй Chrome или поддерживаемое устройство.',
-        );
+        if (mounted) setState(() => _voiceStatus = 'Распознавание недоступно. Проверь разрешение и поддержку речи в браузере.');
         return;
       }
       await _tts.stop();
       _recognizedWords = '';
-      if (mounted) setState(() => _isListening = true);
+      if (mounted) setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
       await _speech.listen(
         onResult: (result) {
           if (!mounted) return;
           setState(() => _recognizedWords = result.recognizedWords);
+          if (result.recognizedWords.trim().isNotEmpty && mounted) setState(() => _voiceStatus = 'Распознано: ' + result.recognizedWords);
           if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
             _speech.stop();
-            if (mounted) setState(() => _isListening = false);
+            if (mounted) setState(() { _isListening = false; _voiceStatus = 'Обрабатываю ваш вопрос…'; });
             _inputController.text = result.recognizedWords.trim();
             _sendMessage(speakResponse: true);
           }
@@ -117,8 +119,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       );
     } catch (error) {
       if (mounted) {
-        setState(() => _isListening = false);
-        _addAssistantMessage('Не удалось запустить микрофон: $error');
+        setState(() { _isListening = false; _voiceStatus = 'Не удалось запустить микрофон: ' + error.toString(); });
       }
     }
   }
@@ -190,7 +191,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       }
       if (!mounted) return;
       setState(() => _messages.add({'role': 'assistant', 'content': answer.trim()}));
-      if (speakResponse) await _speakAnswer(answer.trim());
+      if (speakResponse) { if (mounted) setState(() => _voiceStatus = 'Viril AI отвечает голосом…'); await _speakAnswer(answer.trim()); }
     } catch (error) {
       if (!mounted) return;
       setState(() => _messages.add({
@@ -245,6 +246,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _textFocusNode.dispose();
     _speech.cancel();
     _tts.stop();
+    _voicePulseController.dispose();
     super.dispose();
   }
 
@@ -552,20 +554,21 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                               ),
                                             ],
                                           ),
-                                          child: Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded,
-                                              color: VirilColors.chartBlueLight, size: 38),
+                                          child: Stack(alignment: Alignment.center, children: [
+                                            if (_isListening) AnimatedBuilder(animation: _voicePulseController, builder: (context, child) {
+                                              final t = _voicePulseController.value;
+                                              final size = 94.0 + t * 27.0;
+                                              return Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: VirilColors.chartBlueLight.withValues(alpha: (1 - t) * .55), width: 1.5)));
+                                            }),
+                                            Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded, color: VirilColors.chartBlueLight, size: 38),
+                                          ]),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 7),
-                                    Text(_isListening ? (_recognizedWords.isEmpty ? 'СЛУШАЮ ВАС…' : _recognizedWords) : (_isSpeaking ? 'ОТВЕЧАЮ ГОЛОСОМ' : 'ГОЛОСОВАЯ СВЯЗЬ'),
-                                      style: TextStyle(
-                                        color: VirilColors.text,
-                                        fontSize: 9,
-                                        letterSpacing: 1.2,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
+                                    Text(_isListening ? (_recognizedWords.isEmpty ? 'СЛУШАЮ ВАС…' : _recognizedWords) : (_isSpeaking ? 'ОТВЕЧАЮ ГОЛОСОМ' : 'ГОЛОСОВАЯ СВЯЗЬ'), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.text, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+                                    const SizedBox(height: 3),
+                                    SizedBox(width: 230, child: Text(_voiceStatus, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 9, height: 1.15))),
                                   ],
                                 ),
                               ),
