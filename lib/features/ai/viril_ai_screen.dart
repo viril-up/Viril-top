@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../core/theme/viril_colors.dart';
 
@@ -11,7 +13,7 @@ class VirilAiScreen extends StatefulWidget {
   State<VirilAiScreen> createState() => _VirilAiScreenState();
 }
 
-class _VirilAiScreenState extends State<VirilAiScreen> {
+class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProviderStateMixin {
   static const _apiBaseUrl = String.fromEnvironment(
     'VIRIL_AI_API_URL',
     defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
@@ -20,6 +22,16 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
   final _textFocusNode = FocusNode();
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
+  bool _speechInitialized = false;
+  bool _isListening = false;
+  bool _isSpeaking = false;
+  bool _voiceTransition = false;
+  DateTime _voiceRestartAllowedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  String _recognizedWords = '';
+  String _voiceStatus = 'Нажми на микрофон, чтобы начать';
+  late final AnimationController _voicePulseController;
   final List<Map<String, String>> _messages = [
     {
       'role': 'assistant',
@@ -32,7 +44,205 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   bool get _isConfigured => _apiBaseUrl.trim().isNotEmpty;
 
-  Future<void> _sendMessage() async {
+  @override
+  void initState() {
+    super.initState();
+    _voicePulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250));
+    _configureTts();
+  }
+
+  Future<void> _configureTts() async {
+    await _tts.setLanguage('ru-RU');
+    await _tts.setSpeechRate(0.48);
+    await _tts.setVolume(1.0);
+    await _tts.setPitch(1.0);
+    _tts.setStartHandler(() {
+      if (mounted) setState(() => _isSpeaking = true);
+    });
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+    _tts.setCancelHandler(() {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+    _tts.setErrorHandler((_) {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+  }
+
+  Future<void> _toggleVoiceInput() async {
+    // Web SpeechRecognition may still be shutting down after its "done"
+    // callback. Serialize start/stop and leave a short restart window.
+    if (_voiceTransition) return;
+
+    if (_isListening || _speech.isListening) {
+      _voiceTransition = true;
+      if (mounted) setState(() => _voiceStatus = 'Останавливаю микрофон…');
+      try {
+        await _speech.stop();
+      } catch (_) {
+        // The recognizer may already have stopped; continue cleanup.
+      } finally {
+        _voicePulseController.stop();
+        _voicePulseController.reset();
+        _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+        if (mounted) {
+          setState(() {
+            _isListening = false;
+            _voiceStatus = 'Прослушивание остановлено';
+          });
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        _voiceTransition = false;
+      }
+      return;
+    }
+
+    _voiceTransition = true;
+    final wait = _voiceRestartAllowedAt.difference(DateTime.now());
+    if (wait > Duration.zero) {
+      if (mounted) setState(() => _voiceStatus = 'Микрофон завершает предыдущий сеанс…');
+      await Future<void>.delayed(wait);
+    }
+
+    if (mounted) setState(() => _voiceStatus = 'Подключаю микрофон…');
+    try {
+      if (!_speechInitialized) {
+        _speechInitialized = await _speech.initialize(
+          onStatus: (status) {
+            if (!mounted) return;
+            if (status == 'notListening' || status == 'done') {
+              _voicePulseController.stop();
+              _voicePulseController.reset();
+              _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+              setState(() {
+                _isListening = false;
+                if (_voiceStatus == 'Слушаю вас…' || _voiceStatus == 'Подключаю микрофон…') {
+                  _voiceStatus = 'Готов к следующему вопросу';
+                }
+              });
+            } else if (status == 'listening') {
+              _voicePulseController.repeat();
+              setState(() {
+                _isListening = true;
+                _voiceStatus = 'Слушаю вас…';
+              });
+            }
+          },
+          onError: (error) {
+            if (!mounted) return;
+            _voicePulseController.stop();
+            _voicePulseController.reset();
+            _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+            setState(() {
+              _isListening = false;
+              _voiceStatus = _friendlySpeechError(error.errorMsg);
+            });
+          },
+        );
+      }
+      if (!_speechInitialized) {
+        if (mounted) {
+          setState(() => _voiceStatus =
+              'Распознавание речи недоступно. Разреши микрофон и попробуй Chrome.');
+        }
+        return;
+      }
+
+      await _tts.stop();
+      _recognizedWords = '';
+      if (mounted) {
+        setState(() {
+          _isListening = true;
+          _voiceStatus = 'Слушаю вас…';
+        });
+      }
+      _voicePulseController.repeat();
+
+      await _speech.listen(
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() => _recognizedWords = result.recognizedWords);
+          if (result.recognizedWords.trim().isNotEmpty) {
+            setState(() => _voiceStatus = 'Распознано: ${result.recognizedWords}');
+          }
+          if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+            _finishVoiceInput(result.recognizedWords.trim());
+          }
+        },
+        localeId: 'ru_RU',
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 4),
+        partialResults: true,
+        cancelOnError: true,
+      );
+    } catch (error) {
+      _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+      if (mounted) {
+        _voicePulseController.stop();
+        _voicePulseController.reset();
+        setState(() {
+          _isListening = false;
+          _voiceStatus = _friendlySpeechError(error.toString());
+        });
+      }
+    } finally {
+      _voiceTransition = false;
+    }
+  }
+
+  Future<void> _finishVoiceInput(String recognizedText) async {
+    if (_voiceTransition) return;
+    _voiceTransition = true;
+    try {
+      await _speech.stop();
+    } catch (_) {
+      // Recognition can end itself after delivering a final result.
+    }
+    _voicePulseController.stop();
+    _voicePulseController.reset();
+    _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+    if (mounted) {
+      setState(() {
+        _isListening = false;
+        _voiceStatus = 'Обрабатываю ваш вопрос…';
+      });
+    }
+    _inputController.text = recognizedText;
+    _voiceTransition = false;
+    await _sendMessage(speakResponse: true);
+  }
+
+  String _friendlySpeechError(String error) {
+    final normalized = error.toLowerCase();
+    if (normalized.contains('invalidstateerror') ||
+        normalized.contains('already started')) {
+      return 'Микрофон ещё завершает предыдущий сеанс. Нажми ещё раз через секунду.';
+    }
+    if (normalized.contains('not-allowed') ||
+        normalized.contains('permission') ||
+        normalized.contains('denied')) {
+      return 'Нет доступа к микрофону. Разреши его для этого сайта в настройках браузера.';
+    }
+    if (normalized.contains('no-speech')) {
+      return 'Речь не обнаружена. Попробуй говорить сразу после нажатия.';
+    }
+    if (normalized.contains('network')) {
+      return 'Сервис распознавания речи недоступен. Проверь интернет.';
+    }
+    return 'Не удалось запустить распознавание речи. Проверь доступ к микрофону и попробуй снова.';
+  }
+
+  Future<void> _speakAnswer(String text) async {
+    try {
+      await _tts.stop();
+      await _tts.speak(text);
+    } catch (_) {
+      if (mounted) setState(() => _isSpeaking = false);
+    }
+  }
+
+  Future<void> _sendMessage({bool speakResponse = false}) async {
     final text = _inputController.text.trim();
     if (text.isEmpty || _sending) return;
 
@@ -84,6 +294,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       }
       if (!mounted) return;
       setState(() => _messages.add({'role': 'assistant', 'content': answer.trim()}));
+      if (speakResponse) { if (mounted) setState(() => _voiceStatus = 'Viril AI отвечает голосом…'); await _speakAnswer(answer.trim()); }
     } catch (error) {
       if (!mounted) return;
       setState(() => _messages.add({
@@ -119,26 +330,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     );
   }
 
-  void _showVoiceInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: VirilColors.stone,
-        title: const Text('Голосовой режим'),
-        content: const Text(
-          'Визуальный интерфейс голосового помощника готовится. Для полноценного разговора нужно подключить распознавание речи и озвучивание ответов.',
-          style: TextStyle(color: VirilColors.muted, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Понятно'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -156,6 +347,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _inputController.dispose();
     _scrollController.dispose();
     _textFocusNode.dispose();
+    _speech.cancel();
+    _tts.stop();
+    _voicePulseController.dispose();
     super.dispose();
   }
 
@@ -437,7 +631,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                       shape: const CircleBorder(),
                                       child: InkWell(
                                         customBorder: const CircleBorder(),
-                                        onTap: _showVoiceInfo,
+                                        onTap: _toggleVoiceInput,
                                         child: Container(
                                           width: 88,
                                           height: 88,
@@ -457,26 +651,27 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: VirilColors.chartBlue.withValues(alpha: .27),
-                                                blurRadius: 26,
-                                                spreadRadius: 2,
+                                                color: VirilColors.chartBlue.withValues(alpha: _isListening ? .56 : .27),
+                                                blurRadius: _isListening ? 39 : 26,
+                                                spreadRadius: _isListening ? 7 : 2,
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(Icons.mic_rounded,
-                                              color: VirilColors.chartBlueLight, size: 38),
+                                          child: Stack(alignment: Alignment.center, children: [
+                                            if (_isListening) AnimatedBuilder(animation: _voicePulseController, builder: (context, child) {
+                                              final t = _voicePulseController.value;
+                                              final size = 94.0 + t * 27.0;
+                                              return Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: VirilColors.chartBlueLight.withValues(alpha: (1 - t) * .55), width: 1.5)));
+                                            }),
+                                            Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded, color: VirilColors.chartBlueLight, size: 38),
+                                          ]),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 7),
-                                    const Text('ГОЛОСОВАЯ СВЯЗЬ',
-                                      style: TextStyle(
-                                        color: VirilColors.text,
-                                        fontSize: 9,
-                                        letterSpacing: 1.2,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
+                                    Text(_isListening ? (_recognizedWords.isEmpty ? 'СЛУШАЮ ВАС…' : _recognizedWords) : (_isSpeaking ? 'ОТВЕЧАЮ ГОЛОСОМ' : 'ГОЛОСОВАЯ СВЯЗЬ'), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.text, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+                                    const SizedBox(height: 3),
+                                    SizedBox(width: 230, child: Text(_voiceStatus, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 9, height: 1.15))),
                                   ],
                                 ),
                               ),
