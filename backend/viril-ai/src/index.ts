@@ -47,7 +47,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
   return (
-    ["system", "user", "assistant"].includes(String(item.role)) &&
+    ["user", "assistant"].includes(String(item.role)) &&
     typeof item.content === "string" &&
     item.content.length > 0 &&
     item.content.length <= MAX_MESSAGE_LENGTH
@@ -207,7 +207,14 @@ export default {
 
     try {
       const result = await env.AI.run(MODEL, {
-        messages: body.messages as ChatMessage[],
+        messages: [
+          {
+            role: "system",
+            content:
+              "Ты — Viril AI, полезный, внимательный и понятный помощник. Всегда отвечай на русском языке, если пользователь явно не попросил другой язык или сам ведёт разговор на другом языке. Понимай русскую речь, кириллицу, разговорные формулировки и опечатки. Отвечай естественно, грамотно и по существу. Не утверждай, что сохраняешь историю переписки: приложение не хранит историю запросов на сервере.",
+          },
+          ...(body.messages as ChatMessage[]),
+        ],
         max_tokens: 900,
         chat_template_kwargs: {
           enable_thinking: false,
