@@ -21,6 +21,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  final _textFocusNode = FocusNode();
   final List<Map<String, String>> _messages = [
     {
       'role': 'assistant',
@@ -156,6 +157,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   void dispose() {
     _inputController.dispose();
     _scrollController.dispose();
+    _textFocusNode.dispose();
     super.dispose();
   }
 
@@ -309,6 +311,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                   Expanded(
                                     child: TextField(
                                       controller: _inputController,
+                                      focusNode: _textFocusNode,
                                       minLines: 1,
                                       maxLines: 4,
                                       textCapitalization:
@@ -465,12 +468,11 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                 setState(() => _textMode = !_textMode);
                                 if (_textMode) {
                                   Future<void>.delayed(
-                                      const Duration(milliseconds: 180), () {
-                                    if (mounted) {
-                                      FocusScope.of(context).requestFocus(
-                                          FocusNode());
-                                    }
+                                      const Duration(milliseconds: 220), () {
+                                    if (mounted) _textFocusNode.requestFocus();
                                   });
+                                } else {
+                                  _textFocusNode.unfocus();
                                 }
                               },
                               child: Container(
