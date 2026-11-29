@@ -242,12 +242,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
     }
   }
 
-  void _addAssistantMessage(String text) {
-    if (!mounted) return;
-    setState(() => _messages.add({'role': 'assistant', 'content': text}));
-    _scrollToBottom();
-  }
-
   Future<void> _sendMessage({bool speakResponse = false}) async {
     final text = _inputController.text.trim();
     if (text.isEmpty || _sending) return;
