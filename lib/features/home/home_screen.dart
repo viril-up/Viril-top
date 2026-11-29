@@ -960,8 +960,26 @@ class _HomeScreenState extends State<HomeScreen> {
               BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .18), blurRadius: 17, spreadRadius: 1),
             ],
           ),
-          child: const Icon(Icons.psychology_alt_rounded,
-              color: VirilColors.chartBlueLight, size: 25),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Icon(Icons.psychology_alt_rounded,
+                  color: VirilColors.chartBlueLight, size: 27),
+              Positioned(
+                bottom: 5,
+                child: Text('AI', style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: .5,
+                  shadows: [
+                    Shadow(color: VirilColors.chartBlue, blurRadius: 8),
+                  ],
+                )),
+              ),
+            ],
+          ),
         ),
       ),
     ),
