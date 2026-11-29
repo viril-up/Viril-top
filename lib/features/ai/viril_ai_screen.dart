@@ -45,7 +45,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _voicePulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250))..repeat();
+    _voicePulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250));
     _configureTts();
   }
 
@@ -71,6 +71,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
   Future<void> _toggleVoiceInput() async {
     if (_isListening) {
       await _speech.stop();
+      _voicePulseController.stop();
+      _voicePulseController.reset();
       if (mounted) setState(() { _isListening = false; _voiceStatus = 'Прослушивание остановлено'; });
       return;
     }
@@ -81,8 +83,11 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
           onStatus: (status) {
             if (!mounted) return;
             if (status == 'notListening' || status == 'done') {
+              _voicePulseController.stop();
+              _voicePulseController.reset();
               setState(() { _isListening = false; _voiceStatus = 'Готов к следующему вопросу'; });
             } else if (status == 'listening') {
+              _voicePulseController.repeat();
               setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
             }
           },
@@ -98,6 +103,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
       }
       await _tts.stop();
       _recognizedWords = '';
+      _voicePulseController.repeat();
       if (mounted) setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
       await _speech.listen(
         onResult: (result) {
@@ -106,6 +112,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
           if (result.recognizedWords.trim().isNotEmpty && mounted) setState(() => _voiceStatus = 'Распознано: ' + result.recognizedWords);
           if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
             _speech.stop();
+            _voicePulseController.stop();
+            _voicePulseController.reset();
             if (mounted) setState(() { _isListening = false; _voiceStatus = 'Обрабатываю ваш вопрос…'; });
             _inputController.text = result.recognizedWords.trim();
             _sendMessage(speakResponse: true);
@@ -119,6 +127,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
       );
     } catch (error) {
       if (mounted) {
+        _voicePulseController.stop();
+        _voicePulseController.reset();
         setState(() { _isListening = false; _voiceStatus = 'Не удалось запустить микрофон: ' + error.toString(); });
       }
     }
@@ -548,9 +558,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: VirilColors.chartBlue.withValues(alpha: .27),
-                                                blurRadius: 26,
-                                                spreadRadius: 2,
+                                                color: VirilColors.chartBlue.withValues(alpha: _isListening ? .56 : .27),
+                                                blurRadius: _isListening ? 39 : 26,
+                                                spreadRadius: _isListening ? 7 : 2,
                                               ),
                                             ],
                                           ),
