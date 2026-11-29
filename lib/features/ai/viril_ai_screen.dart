@@ -27,6 +27,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
   bool _speechInitialized = false;
   bool _isListening = false;
   bool _isSpeaking = false;
+  bool _voiceTransition = false;
+  DateTime _voiceRestartAllowedAt = DateTime.fromMillisecondsSinceEpoch(0);
   String _recognizedWords = '';
   String _voiceStatus = 'Нажми на микрофон, чтобы начать';
   late final AnimationController _voicePulseController;
@@ -69,13 +71,40 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
   }
 
   Future<void> _toggleVoiceInput() async {
-    if (_isListening) {
-      await _speech.stop();
-      _voicePulseController.stop();
-      _voicePulseController.reset();
-      if (mounted) setState(() { _isListening = false; _voiceStatus = 'Прослушивание остановлено'; });
+    // Web SpeechRecognition may still be shutting down after its "done"
+    // callback. Serialize start/stop and leave a short restart window.
+    if (_voiceTransition) return;
+
+    if (_isListening || _speech.isListening) {
+      _voiceTransition = true;
+      if (mounted) setState(() => _voiceStatus = 'Останавливаю микрофон…');
+      try {
+        await _speech.stop();
+      } catch (_) {
+        // The recognizer may already have stopped; continue cleanup.
+      } finally {
+        _voicePulseController.stop();
+        _voicePulseController.reset();
+        _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+        if (mounted) {
+          setState(() {
+            _isListening = false;
+            _voiceStatus = 'Прослушивание остановлено';
+          });
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        _voiceTransition = false;
+      }
       return;
     }
+
+    final wait = _voiceRestartAllowedAt.difference(DateTime.now());
+    if (wait > Duration.zero) {
+      if (mounted) setState(() => _voiceStatus = 'Микрофон завершает предыдущий сеанс…');
+      await Future<void>.delayed(wait);
+    }
+
+    _voiceTransition = true;
     if (mounted) setState(() => _voiceStatus = 'Подключаю микрофон…');
     try {
       if (!_speechInitialized) {
@@ -85,38 +114,60 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
             if (status == 'notListening' || status == 'done') {
               _voicePulseController.stop();
               _voicePulseController.reset();
-              setState(() { _isListening = false; _voiceStatus = 'Готов к следующему вопросу'; });
+              _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+              setState(() {
+                _isListening = false;
+                if (_voiceStatus == 'Слушаю вас…' || _voiceStatus == 'Подключаю микрофон…') {
+                  _voiceStatus = 'Готов к следующему вопросу';
+                }
+              });
             } else if (status == 'listening') {
               _voicePulseController.repeat();
-              setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
+              setState(() {
+                _isListening = true;
+                _voiceStatus = 'Слушаю вас…';
+              });
             }
           },
           onError: (error) {
             if (!mounted) return;
-            setState(() { _isListening = false; _voiceStatus = 'Ошибка микрофона: ${error.errorMsg}'; });
+            _voicePulseController.stop();
+            _voicePulseController.reset();
+            _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+            setState(() {
+              _isListening = false;
+              _voiceStatus = _friendlySpeechError(error.errorMsg);
+            });
           },
         );
       }
       if (!_speechInitialized) {
-        if (mounted) setState(() => _voiceStatus = 'Распознавание недоступно. Проверь разрешение и поддержку речи в браузере.');
+        if (mounted) {
+          setState(() => _voiceStatus =
+              'Распознавание речи недоступно. Разреши микрофон и попробуй Chrome.');
+        }
         return;
       }
+
       await _tts.stop();
       _recognizedWords = '';
+      if (mounted) {
+        setState(() {
+          _isListening = true;
+          _voiceStatus = 'Слушаю вас…';
+        });
+      }
       _voicePulseController.repeat();
-      if (mounted) setState(() { _isListening = true; _voiceStatus = 'Слушаю вас…'; });
+
       await _speech.listen(
         onResult: (result) {
           if (!mounted) return;
           setState(() => _recognizedWords = result.recognizedWords);
-          if (result.recognizedWords.trim().isNotEmpty && mounted) setState(() => _voiceStatus = 'Распознано: ' + result.recognizedWords);
+          if (result.recognizedWords.trim().isNotEmpty) {
+            setState(() => _voiceStatus = 'Распознано: ${result.recognizedWords}');
+          }
           if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
-            _speech.stop();
-            _voicePulseController.stop();
-            _voicePulseController.reset();
-            if (mounted) setState(() { _isListening = false; _voiceStatus = 'Обрабатываю ваш вопрос…'; });
-            _inputController.text = result.recognizedWords.trim();
-            _sendMessage(speakResponse: true);
+            _finishVoiceInput(result.recognizedWords.trim());
           }
         },
         localeId: 'ru_RU',
@@ -126,12 +177,60 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
         cancelOnError: true,
       );
     } catch (error) {
+      _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
       if (mounted) {
         _voicePulseController.stop();
         _voicePulseController.reset();
-        setState(() { _isListening = false; _voiceStatus = 'Не удалось запустить микрофон: ' + error.toString(); });
+        setState(() {
+          _isListening = false;
+          _voiceStatus = _friendlySpeechError(error.toString());
+        });
       }
+    } finally {
+      _voiceTransition = false;
     }
+  }
+
+  Future<void> _finishVoiceInput(String recognizedText) async {
+    if (_voiceTransition) return;
+    _voiceTransition = true;
+    try {
+      await _speech.stop();
+    } catch (_) {
+      // Recognition can end itself after delivering a final result.
+    }
+    _voicePulseController.stop();
+    _voicePulseController.reset();
+    _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
+    if (mounted) {
+      setState(() {
+        _isListening = false;
+        _voiceStatus = 'Обрабатываю ваш вопрос…';
+      });
+    }
+    _inputController.text = recognizedText;
+    _voiceTransition = false;
+    await _sendMessage(speakResponse: true);
+  }
+
+  String _friendlySpeechError(String error) {
+    final normalized = error.toLowerCase();
+    if (normalized.contains('invalidstateerror') ||
+        normalized.contains('already started')) {
+      return 'Микрофон ещё завершает предыдущий сеанс. Нажми ещё раз через секунду.';
+    }
+    if (normalized.contains('not-allowed') ||
+        normalized.contains('permission') ||
+        normalized.contains('denied')) {
+      return 'Нет доступа к микрофону. Разреши его для этого сайта в настройках браузера.';
+    }
+    if (normalized.contains('no-speech')) {
+      return 'Речь не обнаружена. Попробуй говорить сразу после нажатия.';
+    }
+    if (normalized.contains('network')) {
+      return 'Сервис распознавания речи недоступен. Проверь интернет.';
+    }
+    return 'Не удалось запустить распознавание речи. Проверь доступ к микрофону и попробуй снова.';
   }
 
   Future<void> _speakAnswer(String text) async {
