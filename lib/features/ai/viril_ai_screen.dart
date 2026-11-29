@@ -163,6 +163,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
         onResult: (result) {
           if (!mounted) return;
           setState(() => _recognizedWords = result.recognizedWords);
+          _scrollToBottom();
           if (result.recognizedWords.trim().isNotEmpty) {
             setState(() => _voiceStatus = 'Распознано: ${result.recognizedWords}');
           }
@@ -483,8 +484,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                                   ),
                                   IconButton(
                                     visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        setState(() => _textMode = false),
+                                    onPressed: () {
+                                      _textFocusNode.unfocus();
+                                      setState(() => _textMode = false);
+                                    },
                                     icon: const Icon(Icons.keyboard_arrow_down,
                                         color: VirilColors.muted),
                                   ),
