@@ -96,6 +96,23 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     }
   }
 
+  void _showOfflineInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.stone,
+        title: const Text('Gemma · оффлайн-режим'),
+        content: const Text(
+          'Файл модели будет скачиваться прямо на устройство и храниться в его памяти — он не займёт место в облачном хранилище Viril. Само скачивание пока не подключено: сначала нужно выбрать совместимую версию Gemma и встроить локальный движок запуска для Android. В веб-версии локальный запуск будет ограничен возможностями браузера.',
+          style: TextStyle(color: VirilColors.muted, height: 1.45),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Понятно')),
+        ],
+      ),
+    );
+  }
+
   void _showVoiceInfo() {
     showDialog<void>(
       context: context,
@@ -103,7 +120,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         backgroundColor: VirilColors.stone,
         title: const Text('Голосовой режим'),
         content: const Text(
-          'Кнопка голосового режима появится здесь. Для полноценного общения голосом нужно отдельно подключить распознавание речи и озвучивание ответов AI. Сейчас готовится текстовый чат.',
+          'Визуальная кнопка голосовой связи уже подготовлена. Чтобы разговор действительно работал, нужно подключить распознавание речи и озвучивание ответов AI; сейчас голосовой движок ещё не подключён.',
           style: TextStyle(color: VirilColors.muted, height: 1.45),
         ),
         actions: [
@@ -152,7 +169,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                   color: VirilColors.chartBlue.withValues(alpha: .14),
                   border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .55)),
                 ),
-                child: const Icon(Icons.auto_awesome_rounded, color: VirilColors.chartBlueLight, size: 19),
+                child: const Icon(Icons.psychology_alt_rounded, color: VirilColors.chartBlueLight, size: 21),
               ),
               const SizedBox(width: 10),
               const Column(
@@ -175,6 +192,96 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         body: SafeArea(
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 8, 15, 10),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(18, 19, 18, 17),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        VirilColors.chartBlue.withValues(alpha: .20),
+                        VirilColors.navyLight.withValues(alpha: .58),
+                        VirilColors.violet.withValues(alpha: .12),
+                      ],
+                    ),
+                    border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .34)),
+                    boxShadow: [
+                      BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .10), blurRadius: 24, spreadRadius: 1),
+                    ],
+                  ),
+                  child: Column(children: [
+                    const Text('ТВОЙ ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК', textAlign: TextAlign.center,
+                      style: TextStyle(color: VirilColors.chartBlueLight, fontSize: 9,
+                        fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    const SizedBox(height: 7),
+                    const Text('Чем займёмся сегодня?', textAlign: TextAlign.center,
+                      style: TextStyle(color: VirilColors.text, fontSize: 18, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 15),
+                    Material(
+                      color: Colors.transparent,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _showVoiceInfo,
+                        child: Container(
+                          width: 94,
+                          height: 94,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft, end: Alignment.bottomRight,
+                              colors: [
+                                VirilColors.chartBlue.withValues(alpha: .42),
+                                VirilColors.chartBlue.withValues(alpha: .16),
+                              ],
+                            ),
+                            border: Border.all(color: VirilColors.chartBlueLight.withValues(alpha: .75), width: 1.4),
+                            boxShadow: [
+                              BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .24), blurRadius: 25, spreadRadius: 3),
+                            ],
+                          ),
+                          child: const Icon(Icons.mic_rounded, color: VirilColors.chartBlueLight, size: 39),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text('ГОЛОСОВАЯ СВЯЗЬ', style: TextStyle(
+                      color: VirilColors.text, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                    const SizedBox(height: 4),
+                    const Text('Нажми, чтобы начать разговор с Viril AI', textAlign: TextAlign.center,
+                      style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                  ]),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 0, 15, 8),
+                child: GlassCard(
+                  radius: 16,
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                  child: Row(children: [
+                    const Icon(Icons.memory_rounded, color: VirilColors.chartBlueLight, size: 20),
+                    const SizedBox(width: 9),
+                    const Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Gemma оффлайн', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        SizedBox(height: 2),
+                        Text('Локальная AI-модель на твоём устройстве', style: TextStyle(
+                          color: VirilColors.muted, fontSize: 9)),
+                      ],
+                    )),
+                    TextButton(
+                      onPressed: _showOfflineInfo,
+                      child: const Text('Скачать', style: TextStyle(
+                        color: VirilColors.chartBlueLight, fontWeight: FontWeight.w900, fontSize: 11)),
+                    ),
+                  ]),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(15, 4, 15, 8),
                 child: GlassCard(
