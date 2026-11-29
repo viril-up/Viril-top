@@ -1,10 +1,10 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/theme/viril_colors.dart';
-import '../../core/widgets/glass_card.dart';
 
 class VirilAiScreen extends StatefulWidget {
   const VirilAiScreen({super.key});
@@ -18,15 +18,18 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     'VIRIL_AI_API_URL',
     defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
   );
+
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
   final List<Map<String, String>> _messages = [
     {
       'role': 'assistant',
-      'content': 'Привет! Я Viril AI. Могу помочь разобраться в идеях, знаниях и целях. С чего начнём?',
+      'content': 'Привет! Я Viril AI. Чем могу помочь?',
     },
   ];
+
   bool _sending = false;
+  bool _textMode = false;
 
   bool get _isConfigured => _apiBaseUrl.trim().isNotEmpty;
 
@@ -45,7 +48,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       setState(() {
         _messages.add({
           'role': 'assistant',
-          'content': 'Интерфейс Viril AI готов. Сервер ещё не подключён: после развёртывания Cloudflare Worker добавим его адрес в настройку VIRIL_AI_API_URL.',
+          'content': 'Сервер Viril AI ещё не настроен.',
         });
         _sending = false;
       });
@@ -58,12 +61,11 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       final response = await http
           .post(
             uri,
-            // A JSON content type triggers a browser CORS preflight. Use the CORS-safelisted
-            // text/plain type; the Worker parses the request body as JSON regardless.
             headers: const {'Content-Type': 'text/plain;charset=UTF-8'},
             body: jsonEncode({
               'messages': _messages
-                  .where((message) => message['role'] == 'user' || message['role'] == 'assistant')
+                  .where((message) =>
+                      message['role'] == 'user' || message['role'] == 'assistant')
                   .toList(),
             }),
           )
@@ -75,7 +77,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         throw Exception(message ?? 'Ошибка сервера (${response.statusCode})');
       }
       final answer = decoded is Map
-          ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString()
+          ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])
+              ?.toString()
           : null;
       if (answer == null || answer.trim().isEmpty) {
         throw Exception('Сервер вернул пустой ответ');
@@ -85,9 +88,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _messages.add({
-        'role': 'assistant',
-        'content': 'Не удалось получить ответ. Проверь подключение к интернету и настройки AI-сервера. Детали: $error',
-      }));
+            'role': 'assistant',
+            'content':
+                'Не удалось получить ответ. Проверь интернет и настройки AI-сервера. Детали: $error',
+          }));
     } finally {
       if (mounted) {
         setState(() => _sending = false);
@@ -101,13 +105,16 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Gemma · оффлайн-режим'),
+        title: const Text('Viril AI · оффлайн-помощник'),
         content: const Text(
-          'Файл модели будет скачиваться прямо на устройство и храниться в его памяти — он не займёт место в облачном хранилище Viril. Само скачивание пока не подключено: сначала нужно выбрать совместимую версию Gemma и встроить локальный движок запуска для Android. В веб-версии локальный запуск будет ограничен возможностями браузера.',
+          'Эта кнопка пока показывает подготовительный экран. Для настоящего оффлайн-режима нужно выбрать совместимую модель Gemma, скачать её на устройство и подключить локальный движок запуска. После реализации модель будет храниться в памяти телефона, а не в облаке Viril.',
           style: TextStyle(color: VirilColors.muted, height: 1.45),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Понятно')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Понятно'),
+          ),
         ],
       ),
     );
@@ -120,7 +127,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         backgroundColor: VirilColors.stone,
         title: const Text('Голосовой режим'),
         content: const Text(
-          'Визуальная кнопка голосовой связи уже подготовлена. Чтобы разговор действительно работал, нужно подключить распознавание речи и озвучивание ответов AI; сейчас голосовой движок ещё не подключён.',
+          'Визуальный интерфейс голосового помощника готовится. Для полноценного разговора нужно подключить распознавание речи и озвучивание ответов.',
           style: TextStyle(color: VirilColors.muted, height: 1.45),
         ),
         actions: [
@@ -153,232 +160,353 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          titleSpacing: 4,
-          title: Row(
-            children: [
-              Container(
-                width: 35,
-                height: 35,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: VirilColors.chartBlue.withValues(alpha: .14),
-                  border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .55)),
-                ),
-                child: const Icon(Icons.psychology_alt_rounded, color: VirilColors.chartBlueLight, size: 21),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 1.3, sigmaY: 1.3),
+                child: Container(color: Colors.black.withValues(alpha: .10)),
               ),
-              const SizedBox(width: 10),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Viril AI', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                  Text('ТВОЙ AI-ПОМОЩНИК', style: TextStyle(fontSize: 8, letterSpacing: 1.2, color: VirilColors.muted)),
-                ],
-              ),
-            ],
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Голосовой режим',
-              onPressed: _showVoiceInfo,
-              icon: const Icon(Icons.mic_none_rounded, color: VirilColors.chartBlueLight),
             ),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 8, 15, 10),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(18, 19, 18, 17),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        VirilColors.chartBlue.withValues(alpha: .20),
-                        VirilColors.navyLight.withValues(alpha: .58),
-                        VirilColors.violet.withValues(alpha: .12),
-                      ],
-                    ),
-                    border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .34)),
-                    boxShadow: [
-                      BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .10), blurRadius: 24, spreadRadius: 1),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(17, 8, 12, 0),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: VirilColors.chartBlue.withValues(alpha: .16),
+                          border: Border.all(
+                            color: VirilColors.chartBlue.withValues(alpha: .62),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: VirilColors.chartBlue.withValues(alpha: .20),
+                              blurRadius: 18,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.psychology_alt_rounded,
+                            color: VirilColors.chartBlueLight, size: 22),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Viril AI',
+                                style: TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.w900)),
+                            Text('AI-ПОМОЩНИК БЫСТРОГО РЕАГИРОВАНИЯ',
+                                style: TextStyle(
+                                    color: VirilColors.chartBlueLight,
+                                    fontSize: 8,
+                                    letterSpacing: 1.0,
+                                    fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Закрыть',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.close_rounded,
+                            color: VirilColors.text),
+                      ),
                     ],
                   ),
-                  child: Column(children: [
-                    const Text('ТВОЙ ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК', textAlign: TextAlign.center,
-                      style: TextStyle(color: VirilColors.chartBlueLight, fontSize: 9,
-                        fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    const SizedBox(height: 7),
-                    const Text('Чем займёмся сегодня?', textAlign: TextAlign.center,
-                      style: TextStyle(color: VirilColors.text, fontSize: 18, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 15),
-                    Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: _showVoiceInfo,
-                        child: Container(
-                          width: 94,
-                          height: 94,
+                ),
+                const Spacer(),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  reverseDuration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutBack,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SizeTransition(
+                      sizeFactor: animation,
+                      axisAlignment: 1,
+                      child: child,
+                    ),
+                  ),
+                  child: _textMode
+                      ? Container(
+                          key: const ValueKey('text-panel'),
+                          constraints: BoxConstraints(
+                            maxHeight:
+                                MediaQuery.of(context).size.height * .42,
+                          ),
+                          margin: const EdgeInsets.fromLTRB(15, 0, 15, 12),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft, end: Alignment.bottomRight,
-                              colors: [
-                                VirilColors.chartBlue.withValues(alpha: .42),
-                                VirilColors.chartBlue.withValues(alpha: .16),
-                              ],
+                            color: VirilColors.navy.withValues(alpha: .58),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                              color:
+                                  VirilColors.chartBlue.withValues(alpha: .35),
                             ),
-                            border: Border.all(color: VirilColors.chartBlueLight.withValues(alpha: .75), width: 1.4),
                             boxShadow: [
-                              BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .24), blurRadius: 25, spreadRadius: 3),
+                              BoxShadow(
+                                color: VirilColors.chartBlue
+                                    .withValues(alpha: .10),
+                                blurRadius: 24,
+                              ),
                             ],
                           ),
-                          child: const Icon(Icons.mic_rounded, color: VirilColors.chartBlueLight, size: 39),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.edit_rounded,
+                                      color: VirilColors.chartBlueLight,
+                                      size: 17),
+                                  const SizedBox(width: 8),
+                                  const Expanded(
+                                    child: Text('Написать Viril AI',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 13)),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () =>
+                                        setState(() => _textMode = false),
+                                    icon: const Icon(Icons.keyboard_arrow_down,
+                                        color: VirilColors.muted),
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: ListView.builder(
+                                  controller: _scrollController,
+                                  itemCount:
+                                      _messages.length + (_sending ? 1 : 0),
+                                  itemBuilder: (context, index) {
+                                    if (_sending && index == _messages.length) {
+                                      return const _TypingIndicator();
+                                    }
+                                    final message = _messages[index];
+                                    return _ChatBubble(
+                                      text: message['content'] ?? '',
+                                      isUser: message['role'] == 'user',
+                                    );
+                                  },
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _inputController,
+                                      minLines: 1,
+                                      maxLines: 4,
+                                      textCapitalization:
+                                          TextCapitalization.sentences,
+                                      onSubmitted: (_) => _sendMessage(),
+                                      decoration: InputDecoration(
+                                        hintText: 'Напиши сообщение...',
+                                        filled: true,
+                                        fillColor: Colors.black
+                                            .withValues(alpha: .22),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 14, vertical: 11),
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(19),
+                                          borderSide: BorderSide(
+                                              color: VirilColors.chartBlue
+                                                  .withValues(alpha: .3)),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(19),
+                                          borderSide: BorderSide(
+                                              color: VirilColors.chartBlue
+                                                  .withValues(alpha: .3)),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(19),
+                                          borderSide: const BorderSide(
+                                              color: VirilColors.chartBlue),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Material(
+                                    color: VirilColors.chartBlue
+                                        .withValues(alpha: .24),
+                                    shape: const CircleBorder(),
+                                    child: IconButton(
+                                      onPressed:
+                                          _sending ? null : _sendMessage,
+                                      icon: const Icon(
+                                          Icons.arrow_upward_rounded,
+                                          color: VirilColors.chartBlueLight),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox(
+                          key: ValueKey('text-collapsed'),
+                          height: 1,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text('ГОЛОСОВАЯ СВЯЗЬ', style: TextStyle(
-                      color: VirilColors.text, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-                    const SizedBox(height: 4),
-                    const Text('Нажми, чтобы начать разговор с Viril AI', textAlign: TextAlign.center,
-                      style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-                  ]),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 0, 15, 8),
-                child: GlassCard(
-                  radius: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                  child: Row(children: [
-                    const Icon(Icons.memory_rounded, color: VirilColors.chartBlueLight, size: 20),
-                    const SizedBox(width: 9),
-                    const Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Gemma оффлайн', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        SizedBox(height: 2),
-                        Text('Локальная AI-модель на твоём устройстве', style: TextStyle(
-                          color: VirilColors.muted, fontSize: 9)),
-                      ],
-                    )),
-                    TextButton(
-                      onPressed: _showOfflineInfo,
-                      child: const Text('Скачать', style: TextStyle(
-                        color: VirilColors.chartBlueLight, fontWeight: FontWeight.w900, fontSize: 11)),
-                    ),
-                  ]),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 4, 15, 8),
-                child: GlassCard(
-                  radius: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                  child: Row(
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      16, 0, 16, MediaQuery.of(context).padding.bottom > 0 ? 9 : 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        _isConfigured ? Icons.cloud_done_rounded : Icons.cloud_queue_rounded,
-                        color: _isConfigured ? VirilColors.chartBlueLight : VirilColors.gold,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          _isConfigured ? 'Подключение к AI-серверу настроено' : 'Демонстрационный режим · сервер ещё не подключён',
-                          style: const TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.fromLTRB(15, 8, 15, 16),
-                  itemCount: _messages.length + (_sending ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (_sending && index == _messages.length) {
-                      return const _TypingIndicator();
-                    }
-                    final message = _messages[index];
-                    return _ChatBubble(
-                      text: message['content'] ?? '',
-                      isUser: message['role'] == 'user',
-                    );
-                  },
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 7, 12, 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        tooltip: 'Голосовое общение',
-                        onPressed: _showVoiceInfo,
-                        icon: const Icon(Icons.mic_rounded, color: VirilColors.chartBlueLight),
-                      ),
-                      Expanded(
-                        child: TextField(
-                          controller: _inputController,
-                          minLines: 1,
-                          maxLines: 4,
-                          textCapitalization: TextCapitalization.sentences,
-                          onSubmitted: (_) => _sendMessage(),
-                          decoration: InputDecoration(
-                            hintText: 'Напиши Viril AI...',
-                            filled: true,
-                            fillColor: VirilColors.stone.withValues(alpha: .9),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
-                              borderSide: const BorderSide(color: VirilColors.line),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
-                              borderSide: const BorderSide(color: VirilColors.line),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
-                              borderSide: const BorderSide(color: VirilColors.chartBlue),
-                            ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _showOfflineInfo,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: VirilColors.chartBlueLight,
+                            side: BorderSide(
+                                color: VirilColors.chartBlue
+                                    .withValues(alpha: .42)),
+                            backgroundColor:
+                                VirilColors.navy.withValues(alpha: .30),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 11),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15)),
+                          ),
+                          icon: const Icon(Icons.download_rounded, size: 17),
+                          label: const Text(
+                            'Скачать Viril AI оффлайн помощник',
+                            style: TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 7),
-                      Material(
-                        color: VirilColors.chartBlue.withValues(alpha: .18),
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          tooltip: 'Отправить',
-                          onPressed: _sending ? null : _sendMessage,
-                          icon: const Icon(Icons.arrow_upward_rounded, color: VirilColors.chartBlueLight),
-                        ),
+                      const SizedBox(height: 13),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Spacer(),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Material(
+                                color: Colors.transparent,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: _showVoiceInfo,
+                                  child: Container(
+                                    width: 88,
+                                    height: 88,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          VirilColors.chartBlue
+                                              .withValues(alpha: .40),
+                                          VirilColors.violet
+                                              .withValues(alpha: .18),
+                                        ],
+                                      ),
+                                      border: Border.all(
+                                          color: VirilColors.chartBlueLight
+                                              .withValues(alpha: .82),
+                                          width: 1.5),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: VirilColors.chartBlue
+                                              .withValues(alpha: .28),
+                                          blurRadius: 30,
+                                          spreadRadius: 3,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(Icons.mic_rounded,
+                                        color: VirilColors.chartBlueLight,
+                                        size: 38),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              const Text('ГОЛОСОВАЯ СВЯЗЬ',
+                                  style: TextStyle(
+                                      color: VirilColors.text,
+                                      fontSize: 9,
+                                      letterSpacing: 1.2,
+                                      fontWeight: FontWeight.w900)),
+                            ],
+                          ),
+                          const Spacer(),
+                          Material(
+                            color: VirilColors.navy.withValues(alpha: .48),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () {
+                                setState(() => _textMode = !_textMode);
+                                if (_textMode) {
+                                  Future<void>.delayed(
+                                      const Duration(milliseconds: 180), () {
+                                    if (mounted) {
+                                      FocusScope.of(context).requestFocus(
+                                          FocusNode());
+                                    }
+                                  });
+                                }
+                              },
+                              child: Container(
+                                width: 49,
+                                height: 49,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: VirilColors.chartBlue
+                                          .withValues(alpha: .55)),
+                                ),
+                                child: const Icon(Icons.keyboard_rounded,
+                                    color: VirilColors.chartBlueLight,
+                                    size: 21),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 5),
+                      const Text('VIRIL · БЫСТРЫЙ ДОСТУП',
+                          style: TextStyle(
+                              color: VirilColors.muted,
+                              fontSize: 8,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
+        ],
+      ),
+    );
+  }
 }
 
 class _ChatBubble extends StatelessWidget {
@@ -391,20 +519,24 @@ class _ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) => Align(
         alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .82),
-          margin: const EdgeInsets.symmetric(vertical: 5),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          constraints:
+              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
+          margin: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: isUser ? VirilColors.navyLight.withValues(alpha: .88) : VirilColors.stone.withValues(alpha: .94),
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(17),
-              topRight: const Radius.circular(17),
-              bottomLeft: Radius.circular(isUser ? 17 : 5),
-              bottomRight: Radius.circular(isUser ? 5 : 17),
+            color: isUser
+                ? VirilColors.navyLight.withValues(alpha: .88)
+                : VirilColors.stone.withValues(alpha: .82),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: isUser
+                  ? VirilColors.chartBlue.withValues(alpha: .35)
+                  : VirilColors.line,
             ),
-            border: Border.all(color: isUser ? VirilColors.chartBlue.withValues(alpha: .35) : VirilColors.line),
           ),
-          child: Text(text, style: const TextStyle(fontSize: 13, height: 1.45, color: VirilColors.text)),
+          child: Text(text,
+              style: const TextStyle(
+                  fontSize: 12, height: 1.4, color: VirilColors.text)),
         ),
       );
 }
@@ -416,8 +548,9 @@ class _TypingIndicator extends StatelessWidget {
   Widget build(BuildContext context) => const Align(
         alignment: Alignment.centerLeft,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-          child: Text('Viril AI печатает…', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          child: Text('Viril AI печатает…',
+              style: TextStyle(color: VirilColors.muted, fontSize: 10)),
         ),
       );
 }
