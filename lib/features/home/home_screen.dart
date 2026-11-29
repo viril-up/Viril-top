@@ -960,7 +960,7 @@ class _HomeScreenState extends State<HomeScreen> {
               BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .18), blurRadius: 17, spreadRadius: 1),
             ],
           ),
-          const Center(
+          child: const Center(
             child: Text('AI', style: TextStyle(
               color: Colors.white,
               fontSize: 18,
