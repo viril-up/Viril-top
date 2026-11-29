@@ -98,13 +98,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
       return;
     }
 
+    _voiceTransition = true;
     final wait = _voiceRestartAllowedAt.difference(DateTime.now());
     if (wait > Duration.zero) {
       if (mounted) setState(() => _voiceStatus = 'Микрофон завершает предыдущий сеанс…');
       await Future<void>.delayed(wait);
     }
 
-    _voiceTransition = true;
     if (mounted) setState(() => _voiceStatus = 'Подключаю микрофон…');
     try {
       if (!_speechInitialized) {
