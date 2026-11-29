@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../core/theme/viril_colors.dart';
 
@@ -20,6 +22,12 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
   final _textFocusNode = FocusNode();
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
+  bool _speechInitialized = false;
+  bool _isListening = false;
+  bool _isSpeaking = false;
+  String _recognizedWords = '';
   final List<Map<String, String>> _messages = [
     {
       'role': 'assistant',
@@ -32,7 +40,105 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   bool get _isConfigured => _apiBaseUrl.trim().isNotEmpty;
 
-  Future<void> _sendMessage() async {
+  @override
+  void initState() {
+    super.initState();
+    _configureTts();
+  }
+
+  Future<void> _configureTts() async {
+    await _tts.setLanguage('ru-RU');
+    await _tts.setSpeechRate(0.48);
+    await _tts.setVolume(1.0);
+    await _tts.setPitch(1.0);
+    _tts.setStartHandler(() {
+      if (mounted) setState(() => _isSpeaking = true);
+    });
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+    _tts.setCancelHandler(() {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+    _tts.setErrorHandler((_) {
+      if (mounted) setState(() => _isSpeaking = false);
+    });
+  }
+
+  Future<void> _toggleVoiceInput() async {
+    if (_isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _isListening = false);
+      return;
+    }
+    try {
+      if (!_speechInitialized) {
+        _speechInitialized = await _speech.initialize(
+          onStatus: (status) {
+            if (!mounted) return;
+            if (status == 'notListening' || status == 'done') {
+              setState(() => _isListening = false);
+            }
+          },
+          onError: (error) {
+            if (!mounted) return;
+            setState(() => _isListening = false);
+            _addAssistantMessage(
+              'Не удалось распознать речь: ${error.errorMsg}. Проверь разрешение на микрофон и поддержку распознавания.',
+            );
+          },
+        );
+      }
+      if (!_speechInitialized) {
+        _addAssistantMessage(
+          'Распознавание речи недоступно. Разреши доступ к микрофону и попробуй Chrome или поддерживаемое устройство.',
+        );
+        return;
+      }
+      await _tts.stop();
+      _recognizedWords = '';
+      if (mounted) setState(() => _isListening = true);
+      await _speech.listen(
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() => _recognizedWords = result.recognizedWords);
+          if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+            _speech.stop();
+            if (mounted) setState(() => _isListening = false);
+            _inputController.text = result.recognizedWords.trim();
+            _sendMessage(speakResponse: true);
+          }
+        },
+        localeId: 'ru_RU',
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 4),
+        partialResults: true,
+        cancelOnError: true,
+      );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _isListening = false);
+        _addAssistantMessage('Не удалось запустить микрофон: $error');
+      }
+    }
+  }
+
+  Future<void> _speakAnswer(String text) async {
+    try {
+      await _tts.stop();
+      await _tts.speak(text);
+    } catch (_) {
+      if (mounted) setState(() => _isSpeaking = false);
+    }
+  }
+
+  void _addAssistantMessage(String text) {
+    if (!mounted) return;
+    setState(() => _messages.add({'role': 'assistant', 'content': text}));
+    _scrollToBottom();
+  }
+
+  Future<void> _sendMessage({bool speakResponse = false}) async {
     final text = _inputController.text.trim();
     if (text.isEmpty || _sending) return;
 
@@ -84,6 +190,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       }
       if (!mounted) return;
       setState(() => _messages.add({'role': 'assistant', 'content': answer.trim()}));
+      if (speakResponse) await _speakAnswer(answer.trim());
     } catch (error) {
       if (!mounted) return;
       setState(() => _messages.add({
@@ -119,26 +226,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     );
   }
 
-  void _showVoiceInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: VirilColors.stone,
-        title: const Text('Голосовой режим'),
-        content: const Text(
-          'Визуальный интерфейс голосового помощника готовится. Для полноценного разговора нужно подключить распознавание речи и озвучивание ответов.',
-          style: TextStyle(color: VirilColors.muted, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Понятно'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -156,6 +243,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _inputController.dispose();
     _scrollController.dispose();
     _textFocusNode.dispose();
+    _speech.cancel();
+    _tts.stop();
     super.dispose();
   }
 
@@ -437,7 +526,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                       shape: const CircleBorder(),
                                       child: InkWell(
                                         customBorder: const CircleBorder(),
-                                        onTap: _showVoiceInfo,
+                                        onTap: _toggleVoiceInput,
                                         child: Container(
                                           width: 88,
                                           height: 88,
@@ -463,13 +552,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(Icons.mic_rounded,
+                                          child: Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded,
                                               color: VirilColors.chartBlueLight, size: 38),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 7),
-                                    const Text('ГОЛОСОВАЯ СВЯЗЬ',
+                                    Text(_isListening ? (_recognizedWords.isEmpty ? 'СЛУШАЮ ВАС…' : _recognizedWords) : (_isSpeaking ? 'ОТВЕЧАЮ ГОЛОСОМ' : 'ГОЛОСОВАЯ СВЯЗЬ'),
                                       style: TextStyle(
                                         color: VirilColors.text,
                                         fontSize: 9,
