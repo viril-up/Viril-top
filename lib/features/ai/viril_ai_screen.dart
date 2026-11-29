@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -169,11 +167,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         children: [
           Positioned.fill(
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).maybePop(),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 1.3, sigmaY: 1.3),
-                child: Container(color: Colors.black.withValues(alpha: .10)),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: .035)),
             ),
           ),
           SafeArea(
@@ -402,95 +398,146 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                         ),
                       ),
                       const SizedBox(height: 13),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Spacer(),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 520),
+                        curve: Curves.easeOutBack,
+                        builder: (context, value, child) => Opacity(
+                          opacity: value.clamp(0, 1),
+                          child: Transform.translate(
+                            offset: Offset(0, 18 * (1 - value)),
+                            child: Transform.scale(scale: .88 + .12 * value, child: child),
+                          ),
+                        ),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 137,
+                          child: Stack(
+                            alignment: Alignment.bottomCenter,
                             children: [
-                              Material(
-                                color: Colors.transparent,
-                                shape: const CircleBorder(),
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: _showVoiceInfo,
-                                  child: Container(
-                                    width: 88,
-                                    height: 88,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          VirilColors.chartBlue
-                                              .withValues(alpha: .40),
-                                          VirilColors.violet
-                                              .withValues(alpha: .18),
-                                        ],
-                                      ),
-                                      border: Border.all(
-                                          color: VirilColors.chartBlueLight
-                                              .withValues(alpha: .82),
-                                          width: 1.5),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: VirilColors.chartBlue
-                                              .withValues(alpha: .28),
-                                          blurRadius: 30,
-                                          spreadRadius: 3,
-                                        ),
+                              Positioned(
+                                bottom: 2,
+                                child: Container(
+                                  width: 218,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(40),
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        VirilColors.chartBlue.withValues(alpha: .20),
+                                        VirilColors.chartBlue.withValues(alpha: .045),
+                                        Colors.transparent,
                                       ],
                                     ),
-                                    child: const Icon(Icons.mic_rounded,
-                                        color: VirilColors.chartBlueLight,
-                                        size: 38),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: VirilColors.chartBlue.withValues(alpha: .13),
+                                        blurRadius: 25,
+                                        spreadRadius: 4,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 7),
-                              const Text('ГОЛОСОВАЯ СВЯЗЬ',
-                                  style: TextStyle(
-                                      color: VirilColors.text,
-                                      fontSize: 9,
-                                      letterSpacing: 1.2,
-                                      fontWeight: FontWeight.w900)),
+                              Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Material(
+                                      color: Colors.transparent,
+                                      shape: const CircleBorder(),
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: _showVoiceInfo,
+                                        child: Container(
+                                          width: 88,
+                                          height: 88,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                VirilColors.chartBlue.withValues(alpha: .40),
+                                                VirilColors.violet.withValues(alpha: .18),
+                                              ],
+                                            ),
+                                            border: Border.all(
+                                              color: VirilColors.chartBlueLight.withValues(alpha: .82),
+                                              width: 1.5,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: VirilColors.chartBlue.withValues(alpha: .27),
+                                                blurRadius: 26,
+                                                spreadRadius: 2,
+                                              ),
+                                            ],
+                                          ),
+                                          child: const Icon(Icons.mic_rounded,
+                                              color: VirilColors.chartBlueLight, size: 38),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 7),
+                                    const Text('ГОЛОСОВАЯ СВЯЗЬ',
+                                      style: TextStyle(
+                                        color: VirilColors.text,
+                                        fontSize: 9,
+                                        letterSpacing: 1.2,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Positioned(
+                                right: 7,
+                                bottom: 28,
+                                child: Material(
+                                  color: VirilColors.navy.withValues(alpha: .48),
+                                  shape: const CircleBorder(),
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: () {
+                                      setState(() => _textMode = !_textMode);
+                                      if (_textMode) {
+                                        Future<void>.delayed(
+                                          const Duration(milliseconds: 220),
+                                          () {
+                                            if (mounted) _textFocusNode.requestFocus();
+                                          },
+                                        );
+                                      } else {
+                                        _textFocusNode.unfocus();
+                                      }
+                                    },
+                                    child: Container(
+                                      width: 49,
+                                      height: 49,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: VirilColors.chartBlue.withValues(alpha: .55),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: VirilColors.chartBlue.withValues(alpha: .16),
+                                            blurRadius: 15,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                      ),
+                                      child: const Icon(Icons.keyboard_rounded,
+                                          color: VirilColors.chartBlueLight, size: 21),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                          const Spacer(),
-                          Material(
-                            color: VirilColors.navy.withValues(alpha: .48),
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () {
-                                setState(() => _textMode = !_textMode);
-                                if (_textMode) {
-                                  Future<void>.delayed(
-                                      const Duration(milliseconds: 220), () {
-                                    if (mounted) _textFocusNode.requestFocus();
-                                  });
-                                } else {
-                                  _textFocusNode.unfocus();
-                                }
-                              },
-                              child: Container(
-                                width: 49,
-                                height: 49,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: VirilColors.chartBlue
-                                          .withValues(alpha: .55)),
-                                ),
-                                child: const Icon(Icons.keyboard_rounded,
-                                    color: VirilColors.chartBlueLight,
-                                    size: 21),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 5),
                       const Text('VIRIL · БЫСТРЫЙ ДОСТУП',
