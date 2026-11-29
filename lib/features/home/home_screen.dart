@@ -938,39 +938,55 @@ class _HomeScreenState extends State<HomeScreen> {
     message: 'Открыть Viril AI',
     child: Material(
       color: Colors.transparent,
-      shape: const CircleBorder(),
+      borderRadius: BorderRadius.circular(17),
       child: InkWell(
-        customBorder: const CircleBorder(),
+        borderRadius: BorderRadius.circular(17),
         onTap: _openVirilAi,
         child: Container(
-          width: 48,
           height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(17),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                VirilColors.chartBlue.withValues(alpha: .30),
-                VirilColors.violet.withValues(alpha: .28),
+                VirilColors.chartBlue.withValues(alpha: .24),
+                VirilColors.violet.withValues(alpha: .20),
               ],
             ),
-            border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .78), width: 1.2),
+            border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .62), width: 1.1),
             boxShadow: [
-              BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .16), blurRadius: 15, spreadRadius: 1),
+              BoxShadow(color: VirilColors.chartBlue.withValues(alpha: .13), blurRadius: 14, spreadRadius: 1),
             ],
           ),
-          child: const Center(
-            child: Icon(Icons.auto_awesome_rounded, color: VirilColors.chartBlueLight, size: 24),
-          ),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.psychology_alt_rounded, color: VirilColors.chartBlueLight, size: 23),
+            SizedBox(width: 7),
+            Text('AI', style: TextStyle(
+              color: VirilColors.chartBlueLight, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.1,
+            )),
+          ]),
         ),
       ),
     ),
   );
 
   void _openVirilAi() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const VirilAiScreen(),
+    Navigator.of(context).push(PageRouteBuilder<void>(
+      transitionDuration: const Duration(milliseconds: 520),
+      reverseTransitionDuration: const Duration(milliseconds: 360),
+      pageBuilder: (_, __, ___) => const VirilAiScreen(),
+      transitionsBuilder: (_, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: .965, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
     ));
   }
 
