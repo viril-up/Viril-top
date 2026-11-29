@@ -169,7 +169,19 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).maybePop(),
-              child: Container(color: Colors.black.withValues(alpha: .035)),
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      VirilColors.voidBlack,
+                      VirilColors.black,
+                      VirilColors.midnight,
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           SafeArea(
@@ -373,31 +385,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _showOfflineInfo,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: VirilColors.chartBlueLight,
-                            side: BorderSide(
-                                color: VirilColors.chartBlue
-                                    .withValues(alpha: .42)),
-                            backgroundColor:
-                                VirilColors.navy.withValues(alpha: .30),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 11),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15)),
-                          ),
-                          icon: const Icon(Icons.download_rounded, size: 17),
-                          label: const Text(
-                            'Скачать Viril AI оффлайн помощник',
-                            style: TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 13),
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: 1),
                         duration: const Duration(milliseconds: 520),
@@ -416,24 +403,25 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                             alignment: Alignment.bottomCenter,
                             children: [
                               Positioned(
-                                bottom: 2,
+                                left: 0,
+                                right: 0,
+                                bottom: 1,
                                 child: Container(
-                                  width: 218,
-                                  height: 22,
+                                  height: 38,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(40),
+                                    borderRadius: BorderRadius.circular(50),
                                     gradient: RadialGradient(
                                       colors: [
-                                        VirilColors.chartBlue.withValues(alpha: .20),
-                                        VirilColors.chartBlue.withValues(alpha: .045),
+                                        VirilColors.chartBlue.withValues(alpha: .25),
+                                        VirilColors.chartBlue.withValues(alpha: .09),
                                         Colors.transparent,
                                       ],
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: VirilColors.chartBlue.withValues(alpha: .13),
-                                        blurRadius: 25,
-                                        spreadRadius: 4,
+                                        color: VirilColors.chartBlue.withValues(alpha: .18),
+                                        blurRadius: 34,
+                                        spreadRadius: 5,
                                       ),
                                     ],
                                   ),
@@ -493,8 +481,48 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
                                 ),
                               ),
                               Positioned(
+                                left: 0,
+                                bottom: 29,
+                                child: SizedBox(
+                                  width: 101,
+                                  height: 66,
+                                  child: OutlinedButton(
+                                    onPressed: _showOfflineInfo,
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: VirilColors.chartBlueLight,
+                                      side: BorderSide(
+                                        color: VirilColors.chartBlue.withValues(alpha: .48),
+                                      ),
+                                      backgroundColor: VirilColors.navy.withValues(alpha: .48),
+                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    child: const Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.download_rounded, size: 17),
+                                        SizedBox(height: 3),
+                                        Text(
+                                          'Скачать Viril AI оффлайн помощник',
+                                          textAlign: TextAlign.center,
+                                          maxLines: 3,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 8,
+                                            height: 1.05,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
                                 right: 7,
-                                bottom: 28,
+                                bottom: 37,
                                 child: Material(
                                   color: VirilColors.navy.withValues(alpha: .48),
                                   shape: const CircleBorder(),
