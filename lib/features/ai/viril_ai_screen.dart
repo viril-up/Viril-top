@@ -163,6 +163,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
         onResult: (result) {
           if (!mounted) return;
           setState(() => _recognizedWords = result.recognizedWords);
+          _scrollToBottom();
           if (result.recognizedWords.trim().isNotEmpty) {
             setState(() => _voiceStatus = 'Распознано: ${result.recognizedWords}');
           }
@@ -444,12 +445,11 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                       child: child,
                     ),
                   ),
-                  child: _textMode
-                      ? Container(
-                          key: const ValueKey('text-panel'),
+                  child: Container(
+                          key: const ValueKey('chat-panel'),
                           constraints: BoxConstraints(
                             maxHeight:
-                                MediaQuery.of(context).size.height * .42,
+                                MediaQuery.of(context).size.height * .50,
                           ),
                           margin: const EdgeInsets.fromLTRB(15, 0, 15, 12),
                           padding: const EdgeInsets.all(12),
@@ -484,8 +484,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                                   ),
                                   IconButton(
                                     visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        setState(() => _textMode = false),
+                                    onPressed: () {
+                                      _textFocusNode.unfocus();
+                                      setState(() => _textMode = false);
+                                    },
                                     icon: const Icon(Icons.keyboard_arrow_down,
                                         color: VirilColors.muted),
                                   ),
@@ -494,10 +496,20 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                               Expanded(
                                 child: ListView.builder(
                                   controller: _scrollController,
-                                  itemCount:
-                                      _messages.length + (_sending ? 1 : 0),
+                                  itemCount: _messages.length +
+                                      (_sending ? 1 : 0) +
+                                      (_isListening && _recognizedWords.trim().isNotEmpty ? 1 : 0),
                                   itemBuilder: (context, index) {
-                                    if (_sending && index == _messages.length) {
+                                    final hasVoicePreview = _isListening &&
+                                        _recognizedWords.trim().isNotEmpty;
+                                    if (hasVoicePreview && index == _messages.length) {
+                                      return _ChatBubble(
+                                        text: _recognizedWords,
+                                        isUser: true,
+                                      );
+                                    }
+                                    if (_sending &&
+                                        index == _messages.length + (hasVoicePreview ? 1 : 0)) {
                                       return const _TypingIndicator();
                                     }
                                     final message = _messages[index];
@@ -508,7 +520,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                                   },
                                 ),
                               ),
-                              Row(
+                              if (_textMode)
+                                Row(
                                 children: [
                                   Expanded(
                                     child: TextField(
@@ -567,10 +580,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProvider
                               ),
                             ],
                           ),
-                        )
-                      : const SizedBox(
-                          key: ValueKey('text-collapsed'),
-                          height: 1,
                         ),
                 ),
                 Padding(
