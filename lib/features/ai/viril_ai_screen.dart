@@ -39,7 +39,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   ];
 
   String _localDayKey() {
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
@@ -56,12 +56,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     });
   }
 
-  Future<void> _recordLocalSuccessfulRequest() async {
+  Future<void> _recordLocalSuccessfulRequest([int? serverCount]) async {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return;
     final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
     final prefs = await SharedPreferences.getInstance();
-    final next = ((prefs.getInt(key) ?? 0) + 1).clamp(0, 3);
+    final previous = prefs.getInt(key) ?? 0;
+    final next = (serverCount ?? (previous + 1)).clamp(0, 3);
     await prefs.setInt(key, next);
     if (!mounted) return;
     setState(() {
@@ -164,12 +165,20 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         },
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
+      if (response.statusCode == 429 && decoded is Map && decoded['limitReached'] == true) {
+        await _recordLocalSuccessfulRequest(3);
+        if (mounted) _showDailyLimitDialog();
+        return;
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
       }
       final answer = decoded is Map ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString() : null;
-      await _recordLocalSuccessfulRequest();
       if (answer == null || answer.trim().isEmpty) throw Exception('Сервер вернул пустой ответ');
+      final serverCount = decoded is Map && decoded['dailyRequestsUsed'] is num
+        ? (decoded['dailyRequestsUsed'] as num).toInt()
+        : null;
+      await _recordLocalSuccessfulRequest(serverCount);
       final plan = wantsPlan ? _parsePlan(answer) : null;
       if (!mounted) return;
       final dailyLimitReached = _dailyLimitReached;
@@ -203,6 +212,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       .replaceAllMapped(RegExp(r'\*\*(.*?)\*\*', dotAll: true), (m) => m.group(1) ?? '')
       .replaceAllMapped(RegExp(r'__(.*?)__', dotAll: true), (m) => m.group(1) ?? '')
       .replaceAll('*', '')
+      .replaceAll('#', '')
       .replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => m.group(1) ?? '')
       .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
       .replaceAll(RegExp(r'^\s*>\s?', multiLine: true), '')
