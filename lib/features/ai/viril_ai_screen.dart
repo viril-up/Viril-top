@@ -1,837 +1,308 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter_tts/flutter_tts.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
-
+import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
 
 class VirilAiScreen extends StatefulWidget {
   const VirilAiScreen({super.key});
-
   @override
   State<VirilAiScreen> createState() => _VirilAiScreenState();
 }
 
-class _VirilAiScreenState extends State<VirilAiScreen> with SingleTickerProviderStateMixin {
-  static const _apiBaseUrl = String.fromEnvironment(
-    'VIRIL_AI_API_URL',
-    defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
-  );
-
-  final _inputController = TextEditingController();
-  final _scrollController = ScrollController();
-  final _textFocusNode = FocusNode();
-  final stt.SpeechToText _speech = stt.SpeechToText();
-  final FlutterTts _tts = FlutterTts();
-  bool _speechInitialized = false;
-  bool _isListening = false;
-  bool _isSpeaking = false;
-  bool _voiceTransition = false;
-  DateTime _voiceRestartAllowedAt = DateTime.fromMillisecondsSinceEpoch(0);
-  String _recognizedWords = '';
-  String _voiceStatus = 'Нажми на микрофон, чтобы начать';
-  late final AnimationController _voicePulseController;
+class _VirilAiScreenState extends State<VirilAiScreen> {
+  static const _apiBaseUrl = String.fromEnvironment('VIRIL_AI_API_URL',
+    defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev');
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final _focus = FocusNode();
   final List<Map<String, String>> _messages = [
-    {
-      'role': 'assistant',
-      'content': 'Привет! Я Viril AI. Чем могу помочь?',
-    },
+    {'role':'assistant','content':'Привет! Я Viril AI. Помогу организовать развитие, цели и ежедневные задачи.'}
+  ];
+  bool _sending = false;
+  List<_AiTask>? _pendingPlan;
+  String _planTitle = '';
+  String _planPeriod = 'day';
+
+  static const _suggestions = <_AiSuggestion>[
+    _AiSuggestion('План на день','Создай план на день',Icons.today_rounded),
+    _AiSuggestion('План на неделю','Создай план на неделю',Icons.date_range_rounded),
+    _AiSuggestion('Мои цели','Помоги расставить приоритеты среди моих целей',Icons.flag_rounded),
+    _AiSuggestion('Тренировки','Составь простой план тренировок на неделю',Icons.fitness_center_rounded),
+    _AiSuggestion('Развитие','Предложи план интеллектуального и духовного развития',Icons.auto_awesome_rounded),
+    _AiSuggestion('Мой прогресс','Проанализируй мой прогресс и предложи 3 улучшения',Icons.insights_rounded),
   ];
 
-  bool _sending = false;
-  bool _textMode = false;
-
-  bool get _isConfigured => _apiBaseUrl.trim().isNotEmpty;
-
   @override
-  void initState() {
-    super.initState();
-    _voicePulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250));
-    _configureTts();
+  void dispose() { _input.dispose(); _scroll.dispose(); _focus.dispose(); super.dispose(); }
+
+  String _appContext() {
+    final store = VirilStore.instance;
+    final today = store.dailyTasksFor(DateTime.now());
+    final done = today.where((task) => task.completed).length;
+    final pending = today.where((task) => !task.completed).map((task) => task.title).take(12).join('; ');
+    return 'Контекст Viril: XP=${store.xp}; уровень=${store.level}; активных дней=${store.activeDaysCount}; '
+      'всего задач=${store.tasks.length}; задач сегодня=${today.length}; выполнено сегодня=$done; '
+      'невыполненные задачи сегодня: ${pending.isEmpty ? "нет" : pending}. '
+      'Разделы: Главная, Развитие, Ресурсы, Прогресс, Профиль. Направления: физическое, ментальное, интеллектуальное, духовное. '
+      'Не выдумывай данные, которых нет в контексте.';
   }
 
-  Future<void> _configureTts() async {
-    await _tts.setLanguage('ru-RU');
-    await _tts.setSpeechRate(0.48);
-    await _tts.setVolume(1.0);
-    await _tts.setPitch(1.0);
-    _tts.setStartHandler(() {
-      if (mounted) setState(() => _isSpeaking = true);
-    });
-    _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _isSpeaking = false);
-    });
-    _tts.setCancelHandler(() {
-      if (mounted) setState(() => _isSpeaking = false);
-    });
-    _tts.setErrorHandler((_) {
-      if (mounted) setState(() => _isSpeaking = false);
-    });
+  bool _isPlanRequest(String text) {
+    final s = text.toLowerCase();
+    return s.contains('план на день') || s.contains('план на неделю') ||
+      s.contains('создай план') || s.contains('составь план') ||
+      s.contains('добавь цели') || s.contains('распиши задачи');
   }
 
-  Future<void> _toggleVoiceInput() async {
-    // Web SpeechRecognition may still be shutting down after its "done"
-    // callback. Serialize start/stop and leave a short restart window.
-    if (_voiceTransition) return;
-
-    if (_isListening || _speech.isListening) {
-      _voiceTransition = true;
-      if (mounted) setState(() => _voiceStatus = 'Останавливаю микрофон…');
-      try {
-        await _speech.stop();
-      } catch (_) {
-        // The recognizer may already have stopped; continue cleanup.
-      } finally {
-        _voicePulseController.stop();
-        _voicePulseController.reset();
-        _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
-        if (mounted) {
-          setState(() {
-            _isListening = false;
-            _voiceStatus = 'Прослушивание остановлено';
-          });
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 650));
-        _voiceTransition = false;
-      }
-      return;
-    }
-
-    _voiceTransition = true;
-    final wait = _voiceRestartAllowedAt.difference(DateTime.now());
-    if (wait > Duration.zero) {
-      if (mounted) setState(() => _voiceStatus = 'Микрофон завершает предыдущий сеанс…');
-      await Future<void>.delayed(wait);
-    }
-
-    if (mounted) setState(() => _voiceStatus = 'Подключаю микрофон…');
-    try {
-      if (!_speechInitialized) {
-        _speechInitialized = await _speech.initialize(
-          onStatus: (status) {
-            if (!mounted) return;
-            if (status == 'notListening' || status == 'done') {
-              _voicePulseController.stop();
-              _voicePulseController.reset();
-              _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
-              setState(() {
-                _isListening = false;
-                if (_voiceStatus == 'Слушаю вас…' || _voiceStatus == 'Подключаю микрофон…') {
-                  _voiceStatus = 'Готов к следующему вопросу';
-                }
-              });
-            } else if (status == 'listening') {
-              _voicePulseController.repeat();
-              setState(() {
-                _isListening = true;
-                _voiceStatus = 'Слушаю вас…';
-              });
-            }
-          },
-          onError: (error) {
-            if (!mounted) return;
-            _voicePulseController.stop();
-            _voicePulseController.reset();
-            _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
-            setState(() {
-              _isListening = false;
-              _voiceStatus = _friendlySpeechError(error.errorMsg);
-            });
-          },
-        );
-      }
-      if (!_speechInitialized) {
-        if (mounted) {
-          setState(() => _voiceStatus =
-              'Распознавание речи недоступно. Разреши микрофон и попробуй Chrome.');
-        }
-        return;
-      }
-
-      await _tts.stop();
-      _recognizedWords = '';
-      if (mounted) {
-        setState(() {
-          _isListening = true;
-          _voiceStatus = 'Слушаю вас…';
-        });
-      }
-      _voicePulseController.repeat();
-
-      await _speech.listen(
-        onResult: (result) {
-          if (!mounted) return;
-          setState(() => _recognizedWords = result.recognizedWords);
-          _scrollToBottom();
-          if (result.recognizedWords.trim().isNotEmpty) {
-            setState(() => _voiceStatus = 'Распознано: ${result.recognizedWords}');
-          }
-          if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
-            _finishVoiceInput(result.recognizedWords.trim());
-          }
-        },
-        localeId: 'ru_RU',
-        listenFor: const Duration(seconds: 45),
-        pauseFor: const Duration(seconds: 4),
-        partialResults: true,
-        cancelOnError: true,
-      );
-    } catch (error) {
-      _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
-      if (mounted) {
-        _voicePulseController.stop();
-        _voicePulseController.reset();
-        setState(() {
-          _isListening = false;
-          _voiceStatus = _friendlySpeechError(error.toString());
-        });
-      }
-    } finally {
-      _voiceTransition = false;
-    }
-  }
-
-  Future<void> _finishVoiceInput(String recognizedText) async {
-    if (_voiceTransition) return;
-    _voiceTransition = true;
-    try {
-      await _speech.stop();
-    } catch (_) {
-      // Recognition can end itself after delivering a final result.
-    }
-    _voicePulseController.stop();
-    _voicePulseController.reset();
-    _voiceRestartAllowedAt = DateTime.now().add(const Duration(milliseconds: 650));
-    if (mounted) {
-      setState(() {
-        _isListening = false;
-        _voiceStatus = 'Обрабатываю ваш вопрос…';
-      });
-    }
-    _inputController.text = recognizedText;
-    _voiceTransition = false;
-    await _sendMessage(speakResponse: true);
-  }
-
-  String _friendlySpeechError(String error) {
-    final normalized = error.toLowerCase();
-    if (normalized.contains('invalidstateerror') ||
-        normalized.contains('already started')) {
-      return 'Микрофон ещё завершает предыдущий сеанс. Нажми ещё раз через секунду.';
-    }
-    if (normalized.contains('not-allowed') ||
-        normalized.contains('permission') ||
-        normalized.contains('denied')) {
-      return 'Нет доступа к микрофону. Разреши его для этого сайта в настройках браузера.';
-    }
-    if (normalized.contains('no-speech')) {
-      return 'Речь не обнаружена. Попробуй говорить сразу после нажатия.';
-    }
-    if (normalized.contains('network')) {
-      return 'Сервис распознавания речи недоступен. Проверь интернет.';
-    }
-    return 'Не удалось запустить распознавание речи. Проверь доступ к микрофону и попробуй снова.';
-  }
-
-  Future<void> _speakAnswer(String text) async {
-    try {
-      await _tts.stop();
-      await _tts.speak(text);
-    } catch (_) {
-      if (mounted) setState(() => _isSpeaking = false);
-    }
-  }
-
-  Future<void> _sendMessage({bool speakResponse = false}) async {
-    final text = _inputController.text.trim();
+  Future<void> _sendMessage([String? suggestion]) async {
+    final text = (suggestion ?? _input.text).trim();
     if (text.isEmpty || _sending) return;
-
-    _inputController.clear();
-    setState(() {
-      _messages.add({'role': 'user', 'content': text});
-      _sending = true;
-    });
+    _input.clear();
+    FocusScope.of(context).unfocus();
+    setState(() { _pendingPlan = null; _messages.add({'role':'user','content':text}); _sending = true; });
     _scrollToBottom();
-
-    if (!_isConfigured) {
-      setState(() {
-        _messages.add({
-          'role': 'assistant',
-          'content': 'Сервер Viril AI ещё не настроен.',
-        });
-        _sending = false;
-      });
-      _scrollToBottom();
-      return;
-    }
-
     try {
+      final wantsPlan = _isPlanRequest(text);
+      final enriched = wantsPlan
+        ? '$text\n\n${_appContext()}\nЕсли пользователь просит план/задачи, верни ТОЛЬКО JSON без Markdown: '
+          '{"message":"краткое пояснение","title":"название плана","period":"day или week",'
+          '"tasks":[{"title":"короткая выполнимая задача","domain":"Физическое/Ментальное/Интеллектуальное/Духовное/Личная цель","xp":5}]} . '
+          'Создай 3–6 конкретных задач. Для недели period="week", для дня period="day".'
+        : '$text\n\n${_appContext()}';
+      final outbound = _messages.map((m) => Map<String,String>.from(m)).toList();
+      outbound[outbound.length-1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
-      final response = await http
-          .post(
-            uri,
-            headers: const {'Content-Type': 'text/plain;charset=UTF-8'},
-            body: jsonEncode({
-              'messages': _messages
-                  .where((message) =>
-                      message['role'] == 'user' || message['role'] == 'assistant')
-                  .toList(),
-            }),
-          )
-          .timeout(const Duration(seconds: 60));
-
+      final response = await http.post(uri,
+        headers: const {'Content-Type':'text/plain;charset=UTF-8'},
+        body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        final message = decoded is Map ? decoded['error']?.toString() : null;
-        throw Exception(message ?? 'Ошибка сервера (${response.statusCode})');
+        throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
       }
-      final answer = decoded is Map
-          ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])
-              ?.toString()
-          : null;
-      if (answer == null || answer.trim().isEmpty) {
-        throw Exception('Сервер вернул пустой ответ');
-      }
+      final answer = decoded is Map ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString() : null;
+      if (answer == null || answer.trim().isEmpty) throw Exception('Сервер вернул пустой ответ');
+      final plan = wantsPlan ? _parsePlan(answer) : null;
       if (!mounted) return;
-      setState(() => _messages.add({'role': 'assistant', 'content': answer.trim()}));
-      if (speakResponse) { if (mounted) setState(() => _voiceStatus = 'Viril AI отвечает голосом…'); await _speakAnswer(answer.trim()); }
+      setState(() {
+        if (plan != null && plan.tasks.isNotEmpty) {
+          _messages.add({'role':'assistant','content':plan.message});
+          _pendingPlan = plan.tasks; _planTitle = plan.title; _planPeriod = plan.period;
+        } else {
+          _messages.add({'role':'assistant','content':answer.trim()});
+        }
+      });
     } catch (error) {
-      if (!mounted) return;
-      setState(() => _messages.add({
-            'role': 'assistant',
-            'content':
-                'Не удалось получить ответ. Проверь интернет и настройки AI-сервера. Детали: $error',
-          }));
+      if (mounted) setState(() => _messages.add({'role':'assistant','content':'Не удалось получить ответ. Проверь интернет и настройки AI-сервера. ${error}'}));
     } finally {
-      if (mounted) {
-        setState(() => _sending = false);
-        _scrollToBottom();
-      }
+      if (mounted) { setState(() => _sending = false); _scrollToBottom(); }
     }
   }
 
-  void _showOfflineInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: VirilColors.stone,
-        title: const Text('Viril AI · оффлайн-помощник'),
-        content: const Text(
-          'Эта кнопка пока показывает подготовительный экран. Для настоящего оффлайн-режима нужно выбрать совместимую модель Gemma, скачать её на устройство и подключить локальный движок запуска. После реализации модель будет храниться в памяти телефона, а не в облаке Viril.',
-          style: TextStyle(color: VirilColors.muted, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Понятно'),
-          ),
-        ],
-      ),
-    );
+  _AiPlan? _parsePlan(String raw) {
+    try {
+      var value = raw.trim();
+      value = value.replaceFirst(RegExp(r'^[^{]*'), '').replaceFirst(RegExp(r'$s*[^}]*$$'), '');
+      final a = value.indexOf('{'), b = value.lastIndexOf('}');
+      if (a < 0 || b <= a) return null;
+      final data = jsonDecode(value.substring(a,b+1));
+      if (data is! Map || data['tasks'] is! List) return null;
+      final tasks = (data['tasks'] as List).whereType<Map>().map((item) {
+        final title = item['title']?.toString().trim() ?? '';
+        if (title.isEmpty) return null;
+        final xp = item['xp'] is num ? (item['xp'] as num).toInt() : 5;
+        return _AiTask(title, item['domain']?.toString() ?? 'Личная цель', xp == 10 ? 10 : 5);
+      }).whereType<_AiTask>().take(8).toList();
+      if (tasks.isEmpty) return null;
+      return _AiPlan(data['message']?.toString() ?? 'Подготовил план. Проверь задачи и добавь их в Viril.',
+        data['title']?.toString() ?? 'План от Viril AI',
+        data['period']?.toString() == 'week' ? 'week' : 'day', tasks);
+    } catch (_) { return null; }
+  }
+
+  Future<void> _addPlan() async {
+    final plan = _pendingPlan;
+    if (plan == null) return;
+    for (final task in plan) {
+      await VirilStore.instance.addTask(task.title, task.domain, period:_planPeriod, xpReward:task.xp);
+    }
+    if (!mounted) return;
+    setState(() {
+      _messages.add({'role':'assistant','content':'Готово! Добавил ${plan.length} задач в цели Viril.'});
+      _pendingPlan = null;
+    });
+    _scrollToBottom();
+  }
+
+  void _offlineInfo() {
+    showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+      backgroundColor:VirilColors.stone,
+      title:const Text('Viril AI · офлайн-версия'),
+      content:const Text('Кнопка офлайн-версии предусмотрена. Сама загрузка модели пока не активирована: для неё нужно подключить локальный движок Gemma и совместимую модель для устройства. Онлайн-помощник продолжит работать через сервер Viril.',
+        style:TextStyle(color:VirilColors.muted,height:1.45)),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Понятно'))],
+    ));
   }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOut,
-        );
-      }
+      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent,
+        duration:const Duration(milliseconds:260),curve:Curves.easeOut);
     });
   }
 
   @override
-  void dispose() {
-    _inputController.dispose();
-    _scrollController.dispose();
-    _textFocusNode.dispose();
-    _speech.cancel();
-    _tts.stop();
-    _voicePulseController.dispose();
-    super.dispose();
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor:VirilColors.voidBlack, resizeToAvoidBottomInset:true,
+    body:DecoratedBox(
+      decoration:const BoxDecoration(gradient:LinearGradient(
+        begin:Alignment.topCenter,end:Alignment.bottomCenter,
+        colors:[VirilColors.voidBlack,VirilColors.black,VirilColors.midnight])),
+      child:SafeArea(child:Column(children:[
+        _header(),
+        Expanded(child:ListView.builder(
+          controller:_scroll,padding:const EdgeInsets.fromLTRB(18,18,18,18),
+          itemCount:_messages.length+(_sending?1:0),
+          itemBuilder:(context,index) {
+            if (_sending && index==_messages.length) return const _Typing();
+            final m=_messages[index];
+            return _ChatMessage(text:m['content']??'',isUser:m['role']=='user');
+          })),
+        if (_pendingPlan != null) _planCard(),
+        if (_messages.length<=1) _suggestionList(),
+        _composer(),
+      ]))),
+  );
+
+  Widget _header() => Padding(
+    padding:const EdgeInsets.fromLTRB(18,10,14,12),
+    child:Row(children:[
+      Container(width:42,height:42,decoration:BoxDecoration(
+        shape:BoxShape.circle,color:VirilColors.chartBlue.withValues(alpha:.14),
+        border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.48))),
+        child:const Icon(Icons.psychology_alt_rounded,color:VirilColors.chartBlueLight,size:24)),
+      const SizedBox(width:12),
+      const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('Viril AI',style:TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
+        SizedBox(height:2),
+        Text('ТВОЙ ПОМОЩНИК В РАЗВИТИИ',style:TextStyle(
+          color:VirilColors.chartBlueLight,fontSize:9,letterSpacing:1.1,fontWeight:FontWeight.w800)),
+      ])),
+      OutlinedButton.icon(onPressed:_offlineInfo,
+        style:OutlinedButton.styleFrom(foregroundColor:VirilColors.chartBlueLight,
+          side:BorderSide(color:VirilColors.chartBlue.withValues(alpha:.42)),
+          padding:const EdgeInsets.symmetric(horizontal:10,vertical:9),
+          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),
+        icon:const Icon(Icons.download_rounded,size:17),
+        label:const Text('Офлайн',style:TextStyle(fontSize:11,fontWeight:FontWeight.w800))),
+      const SizedBox(width:5),
+      IconButton(tooltip:'Закрыть',onPressed:()=>Navigator.of(context).maybePop(),
+        icon:const Icon(Icons.close_rounded,color:VirilColors.text)),
+    ]));
+
+  Widget _suggestionList() => Padding(
+    padding:const EdgeInsets.fromLTRB(18,5,18,12),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const Text('БЫСТРЫЕ ПОДСКАЗКИ',style:TextStyle(
+        color:VirilColors.muted,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w800)),
+      const SizedBox(height:9),
+      Wrap(spacing:8,runSpacing:8,children:_suggestions.map((item)=>Material(
+        color:VirilColors.navy.withValues(alpha:.38),borderRadius:BorderRadius.circular(18),
+        child:InkWell(borderRadius:BorderRadius.circular(18),onTap:_sending?null:()=>_sendMessage(item.prompt),
+          child:Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),
+            decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
+              border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.16))),
+            child:Row(mainAxisSize:MainAxisSize.min,children:[
+              Icon(item.icon,size:14,color:VirilColors.chartBlueLight),const SizedBox(width:6),
+              Text(item.label,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+            ]))))).toList()),
+    ]));
+
+  Widget _planCard() {
+    final plan = _pendingPlan!;
+    return Container(margin:const EdgeInsets.fromLTRB(18,0,18,12),padding:const EdgeInsets.all(14),
+      decoration:BoxDecoration(color:VirilColors.navy.withValues(alpha:.58),
+        borderRadius:BorderRadius.circular(18),
+        border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.30))),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[
+          const Icon(Icons.auto_awesome_rounded,color:VirilColors.chartBlueLight,size:18),
+          const SizedBox(width:8),
+          Expanded(child:Text(_planTitle,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:14))),
+          Text(_planPeriod=='week'?'НЕДЕЛЯ':'СЕГОДНЯ',style:const TextStyle(
+            color:VirilColors.chartBlueLight,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:.8)),
+        ]),
+        const SizedBox(height:9),
+        ...plan.map((task)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),
+          child:Row(children:[
+            const Icon(Icons.circle,size:6,color:VirilColors.chartBlueLight),const SizedBox(width:9),
+            Expanded(child:Text(task.title,style:const TextStyle(fontSize:13,height:1.3))),
+            Text('${task.xp} XP',style:const TextStyle(color:VirilColors.muted,fontSize:10)),
+          ]))),
+        const SizedBox(height:10),
+        SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:_addPlan,
+          style:FilledButton.styleFrom(backgroundColor:VirilColors.chartBlue.withValues(alpha:.85),
+            foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:12),
+            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),
+          icon:const Icon(Icons.add_task_rounded,size:18),
+          label:const Text('Добавить задачи в Viril',style:TextStyle(fontWeight:FontWeight.w800)))),
+      ]));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).maybePop(),
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      VirilColors.voidBlack,
-                      VirilColors.black,
-                      VirilColors.midnight,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(17, 8, 12, 0),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: VirilColors.chartBlue.withValues(alpha: .16),
-                          border: Border.all(
-                            color: VirilColors.chartBlue.withValues(alpha: .62),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: VirilColors.chartBlue.withValues(alpha: .20),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(Icons.psychology_alt_rounded,
-                            color: VirilColors.chartBlueLight, size: 22),
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Viril AI',
-                                style: TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w900)),
-                            Text('AI-ПОМОЩНИК БЫСТРОГО РЕАГИРОВАНИЯ',
-                                style: TextStyle(
-                                    color: VirilColors.chartBlueLight,
-                                    fontSize: 8,
-                                    letterSpacing: 1.0,
-                                    fontWeight: FontWeight.w800)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Закрыть',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.close_rounded,
-                            color: VirilColors.text),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 420),
-                  reverseDuration: const Duration(milliseconds: 280),
-                  switchInCurve: Curves.easeOutBack,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SizeTransition(
-                      sizeFactor: animation,
-                      axisAlignment: 1,
-                      child: child,
-                    ),
-                  ),
-                  child: Container(
-                          key: const ValueKey('chat-panel'),
-                          constraints: BoxConstraints(
-                            maxHeight:
-                                MediaQuery.of(context).size.height * .50,
-                          ),
-                          margin: const EdgeInsets.fromLTRB(15, 0, 15, 12),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: VirilColors.navy.withValues(alpha: .58),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color:
-                                  VirilColors.chartBlue.withValues(alpha: .35),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: VirilColors.chartBlue
-                                    .withValues(alpha: .10),
-                                blurRadius: 24,
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(Icons.edit_rounded,
-                                      color: VirilColors.chartBlueLight,
-                                      size: 17),
-                                  const SizedBox(width: 8),
-                                  const Expanded(
-                                    child: Text('Написать Viril AI',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 13)),
-                                  ),
-                                  IconButton(
-                                    visualDensity: VisualDensity.compact,
-                                    onPressed: () {
-                                      _textFocusNode.unfocus();
-                                      setState(() => _textMode = false);
-                                    },
-                                    icon: const Icon(Icons.keyboard_arrow_down,
-                                        color: VirilColors.muted),
-                                  ),
-                                ],
-                              ),
-                              Expanded(
-                                child: ListView.builder(
-                                  controller: _scrollController,
-                                  itemCount: _messages.length +
-                                      (_sending ? 1 : 0) +
-                                      (_isListening && _recognizedWords.trim().isNotEmpty ? 1 : 0),
-                                  itemBuilder: (context, index) {
-                                    final hasVoicePreview = _isListening &&
-                                        _recognizedWords.trim().isNotEmpty;
-                                    if (hasVoicePreview && index == _messages.length) {
-                                      return _ChatBubble(
-                                        text: _recognizedWords,
-                                        isUser: true,
-                                      );
-                                    }
-                                    if (_sending &&
-                                        index == _messages.length + (hasVoicePreview ? 1 : 0)) {
-                                      return const _TypingIndicator();
-                                    }
-                                    final message = _messages[index];
-                                    return _ChatBubble(
-                                      text: message['content'] ?? '',
-                                      isUser: message['role'] == 'user',
-                                    );
-                                  },
-                                ),
-                              ),
-                              if (_textMode)
-                                Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _inputController,
-                                      focusNode: _textFocusNode,
-                                      minLines: 1,
-                                      maxLines: 4,
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      onSubmitted: (_) => _sendMessage(),
-                                      decoration: InputDecoration(
-                                        hintText: 'Напиши сообщение...',
-                                        filled: true,
-                                        fillColor: Colors.black
-                                            .withValues(alpha: .22),
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                                horizontal: 14, vertical: 11),
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(19),
-                                          borderSide: BorderSide(
-                                              color: VirilColors.chartBlue
-                                                  .withValues(alpha: .3)),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(19),
-                                          borderSide: BorderSide(
-                                              color: VirilColors.chartBlue
-                                                  .withValues(alpha: .3)),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(19),
-                                          borderSide: const BorderSide(
-                                              color: VirilColors.chartBlue),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Material(
-                                    color: VirilColors.chartBlue
-                                        .withValues(alpha: .24),
-                                    shape: const CircleBorder(),
-                                    child: IconButton(
-                                      onPressed:
-                                          _sending ? null : _sendMessage,
-                                      icon: const Icon(
-                                          Icons.arrow_upward_rounded,
-                                          color: VirilColors.chartBlueLight),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                      16, 0, 16, MediaQuery.of(context).padding.bottom > 0 ? 9 : 18),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: const Duration(milliseconds: 520),
-                        curve: Curves.easeOutBack,
-                        builder: (context, value, child) => Opacity(
-                          opacity: value.clamp(0, 1),
-                          child: Transform.translate(
-                            offset: Offset(0, 18 * (1 - value)),
-                            child: Transform.scale(scale: .88 + .12 * value, child: child),
-                          ),
-                        ),
-                        child: SizedBox(
-                          width: double.infinity,
-                          height: 137,
-                          child: Stack(
-                            alignment: Alignment.bottomCenter,
-                            children: [
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 1,
-                                child: Container(
-                                  height: 38,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(50),
-                                    gradient: RadialGradient(
-                                      colors: [
-                                        VirilColors.chartBlue.withValues(alpha: .25),
-                                        VirilColors.chartBlue.withValues(alpha: .09),
-                                        Colors.transparent,
-                                      ],
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: VirilColors.chartBlue.withValues(alpha: .18),
-                                        blurRadius: 34,
-                                        spreadRadius: 5,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Material(
-                                      color: Colors.transparent,
-                                      shape: const CircleBorder(),
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap: _toggleVoiceInput,
-                                        child: Container(
-                                          width: 88,
-                                          height: 88,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
-                                              colors: [
-                                                VirilColors.chartBlue.withValues(alpha: .40),
-                                                VirilColors.violet.withValues(alpha: .18),
-                                              ],
-                                            ),
-                                            border: Border.all(
-                                              color: VirilColors.chartBlueLight.withValues(alpha: .82),
-                                              width: 1.5,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: VirilColors.chartBlue.withValues(alpha: _isListening ? .56 : .27),
-                                                blurRadius: _isListening ? 39 : 26,
-                                                spreadRadius: _isListening ? 7 : 2,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Stack(alignment: Alignment.center, children: [
-                                            if (_isListening) AnimatedBuilder(animation: _voicePulseController, builder: (context, child) {
-                                              final t = _voicePulseController.value;
-                                              final size = 94.0 + t * 27.0;
-                                              return Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: VirilColors.chartBlueLight.withValues(alpha: (1 - t) * .55), width: 1.5)));
-                                            }),
-                                            Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded, color: VirilColors.chartBlueLight, size: 38),
-                                          ]),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 7),
-                                    Text(_isListening ? (_recognizedWords.isEmpty ? 'СЛУШАЮ ВАС…' : _recognizedWords) : (_isSpeaking ? 'ОТВЕЧАЮ ГОЛОСОМ' : 'ГОЛОСОВАЯ СВЯЗЬ'), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.text, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
-                                    const SizedBox(height: 3),
-                                    SizedBox(width: 230, child: Text(_voiceStatus, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 9, height: 1.15))),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                left: 0,
-                                bottom: 29,
-                                child: SizedBox(
-                                  width: 101,
-                                  height: 66,
-                                  child: OutlinedButton(
-                                    onPressed: _showOfflineInfo,
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: VirilColors.chartBlueLight,
-                                      side: BorderSide(
-                                        color: VirilColors.chartBlue.withValues(alpha: .48),
-                                      ),
-                                      backgroundColor: VirilColors.navy.withValues(alpha: .48),
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                    ),
-                                    child: const Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.download_rounded, size: 17),
-                                        SizedBox(height: 3),
-                                        Text(
-                                          'Скачать Viril AI оффлайн помощник',
-                                          textAlign: TextAlign.center,
-                                          maxLines: 3,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 8,
-                                            height: 1.05,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                right: 7,
-                                bottom: 37,
-                                child: Material(
-                                  color: VirilColors.navy.withValues(alpha: .48),
-                                  shape: const CircleBorder(),
-                                  child: InkWell(
-                                    customBorder: const CircleBorder(),
-                                    onTap: () {
-                                      setState(() => _textMode = !_textMode);
-                                      if (_textMode) {
-                                        Future<void>.delayed(
-                                          const Duration(milliseconds: 220),
-                                          () {
-                                            if (mounted) _textFocusNode.requestFocus();
-                                          },
-                                        );
-                                      } else {
-                                        _textFocusNode.unfocus();
-                                      }
-                                    },
-                                    child: Container(
-                                      width: 49,
-                                      height: 49,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: VirilColors.chartBlue.withValues(alpha: .55),
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: VirilColors.chartBlue.withValues(alpha: .16),
-                                            blurRadius: 15,
-                                            spreadRadius: 1,
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(Icons.keyboard_rounded,
-                                          color: VirilColors.chartBlueLight, size: 21),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      const Text('VIRIL · БЫСТРЫЙ ДОСТУП',
-                          style: TextStyle(
-                              color: VirilColors.muted,
-                              fontSize: 8,
-                              letterSpacing: 1.6,
-                              fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _composer() => Container(
+    padding:const EdgeInsets.fromLTRB(15,10,15,14),
+    decoration:BoxDecoration(color:VirilColors.voidBlack.withValues(alpha:.94),
+      border:Border(top:BorderSide(color:VirilColors.chartBlue.withValues(alpha:.13)))),
+    child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
+      Expanded(child:Container(constraints:const BoxConstraints(minHeight:50,maxHeight:130),
+        decoration:BoxDecoration(color:VirilColors.navy.withValues(alpha:.62),
+          borderRadius:BorderRadius.circular(17),
+          border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.28))),
+        child:TextField(controller:_input,focusNode:_focus,minLines:1,maxLines:4,
+          textInputAction:TextInputAction.send,onSubmitted:(_)=>_sendMessage(),
+          style:const TextStyle(fontSize:15,height:1.35,color:VirilColors.text),
+          decoration:const InputDecoration(hintText:'Написать сообщение…',
+            hintStyle:TextStyle(color:VirilColors.muted,fontSize:14),border:InputBorder.none,
+            contentPadding:EdgeInsets.symmetric(horizontal:16,vertical:14))))),
+      const SizedBox(width:9),
+      Container(width:50,height:50,decoration:BoxDecoration(
+        gradient:const LinearGradient(colors:[VirilColors.chartBlue,VirilColors.violet]),
+        borderRadius:BorderRadius.circular(16),
+        boxShadow:[BoxShadow(color:VirilColors.chartBlue.withValues(alpha:.22),blurRadius:16)]),
+        child:IconButton(onPressed:_sending?null:()=>_sendMessage(),tooltip:'Отправить',
+          icon:_sending?const SizedBox(width:19,height:19,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white))
+            :const Icon(Icons.arrow_upward_rounded,color:Colors.white,size:23))),
+    ]));
+
 }
 
-class _ChatBubble extends StatelessWidget {
-  const _ChatBubble({required this.text, required this.isUser});
+class _AiSuggestion { const _AiSuggestion(this.label,this.prompt,this.icon); final String label,prompt; final IconData icon; }
+class _AiTask { const _AiTask(this.title,this.domain,this.xp); final String title,domain; final int xp; }
+class _AiPlan { const _AiPlan(this.message,this.title,this.period,this.tasks); final String message,title,period; final List<_AiTask> tasks; }
 
-  final String text;
-  final bool isUser;
-
+class _ChatMessage extends StatelessWidget {
+  const _ChatMessage({required this.text,required this.isUser});
+  final String text; final bool isUser;
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          constraints:
-              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
-            color: isUser
-                ? VirilColors.navyLight.withValues(alpha: .88)
-                : VirilColors.stone.withValues(alpha: .82),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: isUser
-                  ? VirilColors.chartBlue.withValues(alpha: .35)
-                  : VirilColors.line,
-            ),
-          ),
-          child: Text(text,
-              style: const TextStyle(
-                  fontSize: 12, height: 1.4, color: VirilColors.text)),
-        ),
-      );
+  Widget build(BuildContext context)=>Align(
+    alignment:isUser?Alignment.centerRight:Alignment.centerLeft,
+    child:Container(constraints:BoxConstraints(maxWidth:MediaQuery.of(context).size.width*.90),
+      margin:const EdgeInsets.only(bottom:15),padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),
+      decoration:BoxDecoration(
+        color:isUser?VirilColors.chartBlue.withValues(alpha:.20):VirilColors.navy.withValues(alpha:.52),
+        borderRadius:BorderRadius.circular(18),
+        border:Border.all(color:isUser?VirilColors.chartBlue.withValues(alpha:.30):VirilColors.line.withValues(alpha:.45))),
+      child:SelectableText(text,style:TextStyle(color:VirilColors.text,fontSize:16,height:1.55,
+        fontWeight:isUser?FontWeight.w600:FontWeight.w500)))));
 }
-
-class _TypingIndicator extends StatelessWidget {
-  const _TypingIndicator();
-
+class _Typing extends StatelessWidget {
+  const _Typing();
   @override
-  Widget build(BuildContext context) => const Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-          child: Text('Viril AI печатает…',
-              style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-        ),
-      );
+  Widget build(BuildContext context)=>Align(alignment:Alignment.centerLeft,
+    child:Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.symmetric(horizontal:16,vertical:13),
+      decoration:BoxDecoration(color:VirilColors.navy.withValues(alpha:.52),borderRadius:BorderRadius.circular(16)),
+      child:const Row(mainAxisSize:MainAxisSize.min,children:[
+        SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2,color:VirilColors.chartBlueLight)),
+        SizedBox(width:10),Text('Viril AI думает…',style:TextStyle(color:VirilColors.muted,fontSize:12)),
+      ])));
 }
