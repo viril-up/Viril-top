@@ -101,11 +101,22 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       s.contains('добавь цели') || s.contains('распиши задачи');
   }
 
-  Future<void> _sendMessage([String? suggestion]) async {
-    final text = (suggestion ?? _input.text).trim();
-    if (text.isEmpty || _sending) return;
+  bool _hasRegisteredAccount() {
+    final user = Supabase.instance.client.auth.currentUser;
     final session = Supabase.instance.client.auth.currentSession;
-    if (session == null || session.accessToken.isEmpty) {
+    if (user == null || session == null || session.accessToken.isEmpty) return false;
+    final provider = user.appMetadata['provider']?.toString().toLowerCase();
+    return user.isAnonymous != true && provider != 'anonymous';
+  }
+
+  String _cleanUserInput(String value) {
+    return value.replaceAll('*', '').trim();
+  }
+
+  Future<void> _sendMessage([String? suggestion]) async {
+    final text = _cleanUserInput(suggestion ?? _input.text);
+    if (text.isEmpty || _sending) return;
+    if (!_hasRegisteredAccount()) {
       _showSignInRequiredDialog();
       return;
     }
@@ -131,7 +142,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : needsContext
           ? '$text\n\n${_appContext()}'
           : text;
-      final accessToken = Supabase.instance.client.auth.currentSession?.accessToken;
+      final accessToken = _hasRegisteredAccount()
+        ? Supabase.instance.client.auth.currentSession?.accessToken
+        : null;
       if (accessToken == null || accessToken.isEmpty) {
         _showSignInRequiredDialog();
         return;
@@ -192,6 +205,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     var text = value
       .replaceAllMapped(RegExp(r'\*\*(.*?)\*\*', dotAll: true), (m) => m.group(1) ?? '')
       .replaceAllMapped(RegExp(r'__(.*?)__', dotAll: true), (m) => m.group(1) ?? '')
+      .replaceAll('*', '')
       .replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => m.group(1) ?? '')
       .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
       .replaceAll(RegExp(r'^\s*>\s?', multiLine: true), '')
