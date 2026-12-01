@@ -20,6 +20,12 @@ class SupabaseService {
         authFlowType: AuthFlowType.pkce,
       ),
     );
+
+    // Supabase.initialize() returns before persisted auth restoration finishes.
+    // Wait for the initial session event so screens never mistake a restoring
+    // Google session for a signed-out guest during app startup.
+    await Supabase.instance.client.auth.initialized;
+
     _initialized = true;
   }
 }
