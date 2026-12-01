@@ -118,7 +118,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       _showSignInRequiredDialog();
       return;
     }
-    if (_dailyLimitReached) return;
+    if (_dailyLimitReached) {
+      _showDailyLimitDialog();
+      return;
+    }
     // Enforce the daily cap inside the Viril app before any network request.
     await _loadLocalDailyQuota();
     if (_dailyLimitReached) {
@@ -366,10 +369,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.navy,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Войди в аккаунт Viril',
+        title: const Text('Войдите в аккаунт Viril',
           style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
         content: const Text(
-          'Чтобы пользоваться Viril AI, необходимо войти в аккаунт Viril через Google.',
+          'Войдите в аккаунт Viril чтобы пользоваться AI',
           style: TextStyle(color: VirilColors.text, height: 1.4)),
         actions: [
           TextButton(
