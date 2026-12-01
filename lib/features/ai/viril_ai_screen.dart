@@ -65,7 +65,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     await prefs.setInt(key, next);
     if (!mounted) return;
     setState(() {
-      _quotaStorageKey = key;
       _dailyRequestsUsed = next;
       _dailyLimitReached = next >= 3;
     });
