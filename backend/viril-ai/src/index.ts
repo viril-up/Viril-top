@@ -28,7 +28,7 @@ const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_TOTAL_INPUT_CHARS = 9000;
-const MAX_OUTPUT_TOKENS = 320;
+const MAX_OUTPUT_TOKENS = 180;
 const USER_DAILY_REQUEST_LIMIT = 20;
 const GLOBAL_DAILY_REQUEST_LIMIT = 300;
 const USER_MINUTE_REQUEST_LIMIT = 4;
@@ -116,12 +116,17 @@ async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_da
 
 function cleanAssistantText(value: string): string {
   return value
-    .replace(/```(?:json)?/gi, "")
-    .replace(/\*\*/g, "")
-    .replace(/\*/g, "")
-    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replace(/^\s*>\s?/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/```[a-zA-Z0-9_-]*\\s*/g, "")
+    .replace(/\\*\\*(.*?)\\*\\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\\s{0,3}#{1,6}\\s*/gm, "")
+    .replace(/^\\s*>\\s?/gm, "")
+    .replace(/^\\s*[-*_]{3,}\\s*$/gm, "")
+    .replace(/^\\s*[-*+]\\s+/gm, "• ")
+    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+    .replace(/[ \\t]+$/gm, "")
+    .replace(/\\n{3,}/g, "\\n\\n")
     .trim();
 }
 
@@ -223,7 +228,7 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "Viril AI", status: "ok" });
+      return json({ service: "Viril AI", status: "ok", version: "ai-guardrails-v2", limits: { userDaily: USER_DAILY_REQUEST_LIMIT, userPerMinute: USER_MINUTE_REQUEST_LIMIT, globalDaily: GLOBAL_DAILY_REQUEST_LIMIT, globalPerMinute: GLOBAL_MINUTE_REQUEST_LIMIT, maxOutputTokens: MAX_OUTPUT_TOKENS } });
     }
 
     if (url.pathname === "/api/progress") {
@@ -286,7 +291,7 @@ export default {
           {
             role: "system",
             content:
-              "Ты — Viril AI, практичный помощник по саморазвитию. Отвечай на языке пользователя; по умолчанию на русском. Давай короткие, точные и полезные ответы: сначала прямой ответ, затем только необходимые шаги или пояснения. Обычно 2–6 коротких предложений. Не повторяй вопрос, не добавляй пустые вступления, заключения и лишние предупреждения. Не используй Markdown, звёздочки, декоративные символы, заголовки с решётками или жирное выделение. Пиши обычным чистым текстом. Если пользователь явно просит подробный разбор, отвечай подробнее, но без воды. Если запрос требует JSON для плана, верни только корректный JSON без Markdown. Не выдумывай факты и не утверждай, что хранишь историю переписки.",
+              "Ты — Viril AI, практичный помощник по саморазвитию. Отвечай на языке пользователя; по умолчанию на русском. Давай короткие, точные и полезные ответы: сначала прямой ответ, затем только необходимые шаги или пояснения. Обычно 2–4 коротких предложения, максимум около 70 слов. Не повторяй вопрос, не добавляй пустые вступления, заключения и лишние предупреждения. Не используй Markdown, звёздочки, декоративные символы, заголовки с решётками или жирное выделение. Пиши обычным чистым текстом. Не добавляй длинные объяснения, если пользователь явно не просит подробный разбор. Если запрос требует JSON для плана, верни только корректный JSON без Markdown. Не выдумывай факты и не утверждай, что хранишь историю переписки.",
           },
           ...recentMessages,
         ],
