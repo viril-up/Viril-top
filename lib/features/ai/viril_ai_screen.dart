@@ -122,16 +122,23 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       s.contains('что я выполнил') || s.contains('что осталось');
   }
 
-  String _cleanDisplayText(String value) {
+    String _cleanDisplayText(String value) {
     var text = value
-      .replaceAllMapped(RegExp(r'\*\*(.*?)\*\*', dotAll: true),
-        (match) => match.group(1) ?? '')
-      .replaceAllMapped(RegExp(r'__(.*?)__', dotAll: true),
-        (match) => match.group(1) ?? '')
-      .replaceAllMapped(RegExp(r'`([^`]+)`'),
-        (match) => match.group(1) ?? '')
+      .replaceAllMapped(RegExp(r'\*\*(.*?)\*\*', dotAll: true), (m) => m.group(1) ?? '')
+      .replaceAllMapped(RegExp(r'__(.*?)__', dotAll: true), (m) => m.group(1) ?? '')
+      .replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => m.group(1) ?? '')
       .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
-      .replaceAll(RegExp(r'^\s*[-*_]{3,}\s*
+      .replaceAll(RegExp(r'^\s*>\s?', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*[-*_]{3,}\s*$', multiLine: true), '')
+      .replaceAll(RegExp(r'\$1', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*\$\s*$', multiLine: true), '')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+    if (text.length > 700) {
+      text = text.substring(0, 690).trimRight() + '…';
+    }
+    return text;
+  }
   _AiPlan? _parsePlan(String raw) {
     try {
       final value = raw.trim();
