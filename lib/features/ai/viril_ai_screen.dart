@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
 
@@ -22,6 +23,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   ];
   bool _sending = false;
   bool _dailyLimitReached = false;
+  int _dailyRequestsUsed = 0;
+  String? _quotaStorageKey;
   List<_AiTask>? _pendingPlan;
   String _planTitle = '';
   String _planPeriod = 'day';
@@ -34,6 +37,46 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _AiSuggestion('Развитие','Предложи план интеллектуального и духовного развития',Icons.auto_awesome_rounded),
     _AiSuggestion('Мой прогресс','Проанализируй мой прогресс и предложи 3 улучшения',Icons.insights_rounded),
   ];
+
+  String _localDayKey() {
+    final now = DateTime.now();
+    return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _loadLocalDailyQuota() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    final prefs = await SharedPreferences.getInstance();
+    final used = prefs.getInt(key) ?? 0;
+    if (!mounted) return;
+    setState(() {
+      _quotaStorageKey = key;
+      _dailyRequestsUsed = used.clamp(0, 3);
+      _dailyLimitReached = _dailyRequestsUsed >= 3;
+    });
+  }
+
+  Future<void> _recordLocalSuccessfulRequest() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    final prefs = await SharedPreferences.getInstance();
+    final next = ((prefs.getInt(key) ?? 0) + 1).clamp(0, 3);
+    await prefs.setInt(key, next);
+    if (!mounted) return;
+    setState(() {
+      _quotaStorageKey = key;
+      _dailyRequestsUsed = next;
+      _dailyLimitReached = next >= 3;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocalDailyQuota();
+  }
 
   @override
   void dispose() { _input.dispose(); _scroll.dispose(); _focus.dispose(); super.dispose(); }
@@ -60,6 +103,12 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _sendMessage([String? suggestion]) async {
     final text = (suggestion ?? _input.text).trim();
     if (text.isEmpty || _sending || _dailyLimitReached) return;
+    // Enforce the daily cap inside the Viril app before any network request.
+    await _loadLocalDailyQuota();
+    if (_dailyLimitReached) {
+      _showDailyLimitDialog();
+      return;
+    }
     _input.clear();
     FocusScope.of(context).unfocus();
     setState(() { _pendingPlan = null; _messages.add({'role':'user','content':text}); _sending = true; });
@@ -99,21 +148,14 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        if (response.statusCode == 429 && decoded is Map &&
-            decoded['limitReached'] == true && decoded['limitType'] == 'user_daily') {
-          if (mounted) {
-            setState(() => _dailyLimitReached = true);
-            _showDailyLimitDialog();
-          }
-          return;
-        }
         throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
       }
       final answer = decoded is Map ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString() : null;
+      await _recordLocalSuccessfulRequest();
       if (answer == null || answer.trim().isEmpty) throw Exception('Сервер вернул пустой ответ');
       final plan = wantsPlan ? _parsePlan(answer) : null;
       if (!mounted) return;
-      final dailyLimitReached = decoded is Map && decoded['dailyLimitReached'] == true;
+      final dailyLimitReached = _dailyLimitReached;
       setState(() {
         if (plan != null && plan.tasks.isNotEmpty) {
           _messages.add({'role':'assistant','content':plan.message});
