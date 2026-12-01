@@ -26,13 +26,13 @@ interface SupabaseAuthUser {
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 3000;
-const MAX_TOTAL_INPUT_CHARS = 9000;
-const MAX_OUTPUT_TOKENS = 120;
-const USER_DAILY_REQUEST_LIMIT = 20;
-const GLOBAL_DAILY_REQUEST_LIMIT = 300;
-const USER_MINUTE_REQUEST_LIMIT = 4;
-const GLOBAL_MINUTE_REQUEST_LIMIT = 30;
+const MAX_MESSAGE_LENGTH = 1500;
+const MAX_TOTAL_INPUT_CHARS = 2500;
+const MAX_OUTPUT_TOKENS = 80;
+const USER_DAILY_REQUEST_LIMIT = 15;
+const GLOBAL_DAILY_REQUEST_LIMIT = 200;
+const USER_MINUTE_REQUEST_LIMIT = 2;
+const GLOBAL_MINUTE_REQUEST_LIMIT = 15;
 const MAX_PROGRESS_BYTES = 900_000;
 
 const corsHeaders = {
@@ -284,7 +284,7 @@ export default {
       return json({ error: "Каждое сообщение должно содержать текст допустимой длины." }, 400);
     }
 
-    const recentMessages = (body.messages as ChatMessage[]).slice(-6);
+    const recentMessages = (body.messages as ChatMessage[]).slice(-2);
     const totalInputChars = recentMessages.reduce((sum, item) => sum + item.content.length, 0);
     if (totalInputChars > MAX_TOTAL_INPUT_CHARS) {
       return json({ error: "Сообщение и история слишком длинные. Сократи запрос и попробуй снова." }, 413);
