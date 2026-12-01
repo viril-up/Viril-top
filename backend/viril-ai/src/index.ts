@@ -28,8 +28,7 @@ interface SupabaseAuthUser {
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
-const MAX_OUTPUT_TOKENS = 48;
-const PLAN_OUTPUT_TOKENS = 128;
+const MAX_OUTPUT_TOKENS = 80;
 const USER_DAILY_REQUEST_LIMIT = 3;
 const MAX_PROGRESS_BYTES = 900_000;
 
@@ -106,6 +105,7 @@ function cleanAssistantText(value: string): string {
     .replace(/\*\*(.*?)\*\*/gs, "$1")
     .replace(/__(.*?)__/gs, "$1")
     .replace(/\*/g, "")
+    .replace(/#/g, "")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/^\s{0,3}#{1,6}\s*/gm, "")
     .replace(/^\s*>\s?/gm, "")
@@ -281,9 +281,7 @@ export default {
           },
           ...recentMessages,
         ],
-        max_tokens: recentMessages.some((message) => message.content.includes('"tasks"'))
-          ? PLAN_OUTPUT_TOKENS
-          : MAX_OUTPUT_TOKENS,
+        max_tokens: MAX_OUTPUT_TOKENS,
         chat_template_kwargs: {
           enable_thinking: false,
         },
