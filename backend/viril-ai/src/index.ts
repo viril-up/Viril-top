@@ -218,7 +218,7 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "Viril AI", status: "ok", version: "ai-guardrails-v2", limits: { userDaily: USER_DAILY_REQUEST_LIMIT, userPerMinute: USER_MINUTE_REQUEST_LIMIT, globalDaily: GLOBAL_DAILY_REQUEST_LIMIT, globalPerMinute: GLOBAL_MINUTE_REQUEST_LIMIT, maxOutputTokens: MAX_OUTPUT_TOKENS } });
+      return json({ service: "Viril AI", status: "ok", version: "ai-guardrails-v2", limits: { userDaily: USER_DAILY_REQUEST_LIMIT, maxOutputTokens: MAX_OUTPUT_TOKENS } });
     }
 
     if (url.pathname === "/api/progress") {
