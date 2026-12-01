@@ -79,10 +79,15 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       if (accessToken == null || accessToken.isEmpty) {
         throw Exception('Войди в аккаунт Viril, чтобы пользоваться AI.');
       }
-      final outbound = _messages
-          .skip(_messages.length > 6 ? _messages.length - 6 : 0)
-          .map((m) => Map<String,String>.from(m))
-          .toList();
+      // Ordinary questions are independent: do not feed stale app summaries
+      // from earlier replies back into the model. Keep history only for plans
+      // and explicit questions about the user's own Viril progress.
+      final outbound = (wantsPlan || needsContext)
+        ? _messages
+            .skip(_messages.length > 6 ? _messages.length - 6 : 0)
+            .map((m) => Map<String,String>.from(m))
+            .toList()
+        : <Map<String,String>>[{'role':'user','content':enriched}];
       outbound[outbound.length - 1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
       final response = await http.post(uri,
