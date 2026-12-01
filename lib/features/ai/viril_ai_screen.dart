@@ -69,7 +69,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         ? '$text\n\n${_appContext()}\nЕсли пользователь просит план/задачи, верни ТОЛЬКО JSON без Markdown: '
           '{"message":"краткое пояснение","title":"название плана","period":"day или week",'
           '"tasks":[{"title":"короткая выполнимая задача","domain":"Физическое/Ментальное/Интеллектуальное/Духовное/Личная цель","xp":5}]} . '
-          'Создай 3–6 конкретных задач. Для недели period="week", для дня period="day".'
+          'Создай только 3–4 конкретные задачи. Название каждой задачи — до 8 слов. Не добавляй объяснений, причин выбора или длинных описаний. Для недели period="week", для дня period="day".'
         : '$text\n\n${_appContext()}';
       final session = Supabase.instance.client.auth.currentSession;
       final accessToken = session?.accessToken;
@@ -101,7 +101,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           _messages.add({'role':'assistant','content':plan.message});
           _pendingPlan = plan.tasks; _planTitle = plan.title; _planPeriod = plan.period;
         } else {
-          _messages.add({'role':'assistant','content':answer.trim()});
+          _messages.add({'role':'assistant','content':_cleanDisplayText(answer)});
         }
       });
     } catch (error) {
@@ -111,6 +111,21 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     }
   }
 
+  String _cleanDisplayText(String value) {
+    var text = value
+      .replaceAll(RegExp(r'\*\*(.*?)\*\*', dotAll: true), r'$1')
+      .replaceAll(RegExp(r'__(.*?)__', dotAll: true), r'$1')
+      .replaceAll(RegExp(r'`([^`]+)`'), r'$1')
+      .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*[-*_]{3,}\s*$', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*[-*+]\s+', multiLine: true), '• ')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+    if (text.length > 1100) {
+      text = text.substring(0, 1090).trimRight() + '…';
+    }
+    return text;
+  }
   _AiPlan? _parsePlan(String raw) {
     try {
       final value = raw.trim();
