@@ -89,8 +89,8 @@ async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_da
   const minuteKey = now.toISOString().slice(0, 16);
   const previousMinuteKey = new Date(Date.now() - 60_000).toISOString().slice(0, 16);
   const counters = [
-    { key: `user:${userId}`, period: dayKey, limit: USER_DAILY_REQUEST_LIMIT, kind: "user_daily" as const },
-    { key: "global", period: dayKey, limit: GLOBAL_DAILY_REQUEST_LIMIT, kind: "global_daily" as const },
+    { key: `user:${userId}`, period: dayKey, previousPeriod: undefined, limit: USER_DAILY_REQUEST_LIMIT, kind: "user_daily" as const },
+    { key: "global", period: dayKey, previousPeriod: undefined, limit: GLOBAL_DAILY_REQUEST_LIMIT, kind: "global_daily" as const },
     { key: `user:${userId}`, period: minuteKey, previousPeriod: previousMinuteKey, limit: USER_MINUTE_REQUEST_LIMIT, kind: "user_minute" as const },
     { key: "global", period: minuteKey, previousPeriod: previousMinuteKey, limit: GLOBAL_MINUTE_REQUEST_LIMIT, kind: "global_minute" as const },
   ];
