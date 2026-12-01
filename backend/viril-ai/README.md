@@ -32,16 +32,10 @@ The current Worker provides text chat only. Speech-to-text and text-to-speech ne
 The chat endpoint validates the Supabase access token before running the model. The authenticated Supabase Auth UUID is used as the user scope; the client cannot choose or spoof it.
 
 Current server-side guardrails:
-- 20 AI requests per user per UTC day.
-- 4 requests per user per minute.
-- 300 AI requests total for the whole Viril account per UTC day.
-- 30 requests total per minute across Viril.
-- At most 6 recent chat messages are sent to the model.
-- At most 3,000 characters per message and 9,000 characters across the recent context.
-- Model output is capped at 180 tokens.
-- The system prompt asks for 2–4 short sentences (about 70 words maximum) and concise 3–4 item plans; server-side response cleanup removes common Markdown decoration. The per-minute guard checks the current and preceding UTC minute buckets to prevent boundary bursts.
-
-These are request-count safety limits, not an exact Neurons meter. Workers AI billing remains authoritative for actual Neurons consumption. The global request cap is deliberately conservative and can be adjusted after observing production usage.
+- Each authenticated Supabase user can send 3 chat requests per UTC day. The limit is enforced on the Worker using the authenticated user UUID and D1, so it applies across devices and cannot be bypassed by clearing app storage.
+- Every model request has a hard output cap of 80 tokens, including plan requests.
+- Responses are instructed to be short and plain text. The Worker removes Markdown emphasis and heading markers (`*` and `#`) before returning the answer.
+- The Flutter app mirrors the daily count for immediate feedback; the Worker remains the authoritative limit.
 
 Before deploying the updated Worker, apply the new D1 migration:
 
