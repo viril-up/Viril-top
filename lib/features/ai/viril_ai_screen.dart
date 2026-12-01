@@ -100,11 +100,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   }
 
   bool _hasRegisteredAccount() {
-    final user = Supabase.instance.client.auth.currentUser;
+    // Use the user attached to the active session as the single source of truth.
+    // The profile screen also follows Supabase auth state, so this avoids
+    // false guest detection caused by checking provider metadata separately.
     final session = Supabase.instance.client.auth.currentSession;
-    if (user == null || session == null || session.accessToken.isEmpty) return false;
-    final provider = user.appMetadata['provider']?.toString().toLowerCase();
-    return user.isAnonymous != true && provider != 'anonymous';
+    final user = session?.user;
+    if (session == null || user == null || session.accessToken.isEmpty) return false;
+    return user.isAnonymous != true;
   }
 
   String _cleanUserInput(String value) {
