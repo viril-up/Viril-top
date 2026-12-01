@@ -25,7 +25,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   bool _sending = false;
   bool _dailyLimitReached = false;
   int _dailyRequestsUsed = 0;
-  String? _quotaStorageKey;
   List<_AiTask>? _pendingPlan;
   String _planTitle = '';
   String _planPeriod = 'day';
@@ -52,7 +51,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     final used = prefs.getInt(key) ?? 0;
     if (!mounted) return;
     setState(() {
-      _quotaStorageKey = key;
       _dailyRequestsUsed = used.clamp(0, 3);
       _dailyLimitReached = _dailyRequestsUsed >= 3;
     });
