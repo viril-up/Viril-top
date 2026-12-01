@@ -38,8 +38,8 @@ Current server-side guardrails:
 - 30 requests total per minute across Viril.
 - At most 6 recent chat messages are sent to the model.
 - At most 3,000 characters per message and 9,000 characters across the recent context.
-- Model output is capped at 320 tokens.
-- The system prompt asks for concise, useful plain-text answers; response cleanup removes asterisks and common Markdown decoration.
+- Model output is capped at 180 tokens.
+- The system prompt asks for 2–4 short sentences (about 70 words maximum) and concise 3–4 item plans; server-side response cleanup removes common Markdown decoration. The per-minute guard checks the current and preceding UTC minute buckets to prevent boundary bursts.
 
 These are request-count safety limits, not an exact Neurons meter. Workers AI billing remains authoritative for actual Neurons consumption. The global request cap is deliberately conservative and can be adjusted after observing production usage.
 
