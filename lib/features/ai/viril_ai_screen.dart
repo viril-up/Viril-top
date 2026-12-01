@@ -233,16 +233,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _scrollToBottom();
   }
 
-  void _offlineInfo() {
-    showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
-      backgroundColor:VirilColors.stone,
-      title:const Text('Viril AI · офлайн-версия'),
-      content:const Text('Кнопка офлайн-версии предусмотрена. Сама загрузка модели пока не активирована: для неё нужно подключить локальный движок Gemma и совместимую модель для устройства. Онлайн-помощник продолжит работать через сервер Viril.',
-        style:TextStyle(color:VirilColors.muted,height:1.45)),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Понятно'))],
-    ));
-  }
-
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent,
@@ -287,14 +277,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         Text('ТВОЙ ПОМОЩНИК В РАЗВИТИИ',style:TextStyle(
           color:VirilColors.chartBlueLight,fontSize:9,letterSpacing:1.1,fontWeight:FontWeight.w800)),
       ])),
-      OutlinedButton.icon(onPressed:_offlineInfo,
-        style:OutlinedButton.styleFrom(foregroundColor:VirilColors.chartBlueLight,
-          side:BorderSide(color:VirilColors.chartBlue.withValues(alpha:.42)),
-          padding:const EdgeInsets.symmetric(horizontal:10,vertical:9),
-          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),
-        icon:const Icon(Icons.download_rounded,size:17),
-        label:const Text('Офлайн',style:TextStyle(fontSize:11,fontWeight:FontWeight.w800))),
-      const SizedBox(width:5),
       IconButton(tooltip:'Закрыть',onPressed:()=>Navigator.of(context).maybePop(),
         icon:const Icon(Icons.close_rounded,color:VirilColors.text)),
     ]));
