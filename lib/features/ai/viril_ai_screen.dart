@@ -81,7 +81,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           .map((m) => Map<String,String>.from(m))
           .toList();
       outbound[outbound.length - 1] = {'role':'user','content':enriched};
-      final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+
+      final uri = Uri.parse('\${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
+      final response = await http.post(uri,
+        headers: {
+          'Content-Type':'application/json; charset=UTF-8',
+          'Authorization':'Bearer $accessToken',
+        },
+        body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
