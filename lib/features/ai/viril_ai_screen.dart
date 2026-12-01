@@ -77,10 +77,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         throw Exception('Войди в аккаунт Viril, чтобы пользоваться AI.');
       }
       final outbound = _messages
-          .skip(_messages.length > 5 ? _messages.length - 5 : 0)
+          .skip(_messages.length > 6 ? _messages.length - 6 : 0)
           .map((m) => Map<String,String>.from(m))
           .toList();
-      outbound.add({'role':'user','content':enriched});
+      outbound[outbound.length - 1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
