@@ -116,17 +116,17 @@ async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_da
 
 function cleanAssistantText(value: string): string {
   return value
-    .replace(/```[a-zA-Z0-9_-]*\\s*/g, "")
-    .replace(/\\*\\*(.*?)\\*\\*/gs, "$1")
+    .replace(/```[a-zA-Z0-9_-]*\s*/g, "")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
     .replace(/__(.*?)__/gs, "$1")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/^\\s{0,3}#{1,6}\\s*/gm, "")
-    .replace(/^\\s*>\\s?/gm, "")
-    .replace(/^\\s*[-*_]{3,}\\s*$/gm, "")
-    .replace(/^\\s*[-*+]\\s+/gm, "• ")
-    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
-    .replace(/[ \\t]+$/gm, "")
-    .replace(/\\n{3,}/g, "\\n\\n")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "• ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
