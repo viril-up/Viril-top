@@ -87,19 +87,32 @@ async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_da
   const now = new Date();
   const dayKey = now.toISOString().slice(0, 10);
   const minuteKey = now.toISOString().slice(0, 16);
+  const previousMinuteKey = new Date(Date.now() - 60_000).toISOString().slice(0, 16);
   const counters = [
     { key: `user:${userId}`, period: dayKey, limit: USER_DAILY_REQUEST_LIMIT, kind: "user_daily" as const },
     { key: "global", period: dayKey, limit: GLOBAL_DAILY_REQUEST_LIMIT, kind: "global_daily" as const },
-    { key: `user:${userId}`, period: minuteKey, limit: USER_MINUTE_REQUEST_LIMIT, kind: "user_minute" as const },
-    { key: "global", period: minuteKey, limit: GLOBAL_MINUTE_REQUEST_LIMIT, kind: "global_minute" as const },
+    { key: `user:${userId}`, period: minuteKey, previousPeriod: previousMinuteKey, limit: USER_MINUTE_REQUEST_LIMIT, kind: "user_minute" as const },
+    { key: "global", period: minuteKey, previousPeriod: previousMinuteKey, limit: GLOBAL_MINUTE_REQUEST_LIMIT, kind: "global_minute" as const },
   ];
-  const results = await env.DB.batch(counters.map((counter) =>
-    env.DB.prepare(
+  const results = await env.DB.batch(counters.map((counter) => {
+    if (counter.previousPeriod) {
+      // Count this and the previous UTC minute bucket to prevent bursts
+      // across a minute boundary from bypassing the per-minute limit.
+      return env.DB.prepare(
+        "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) " +
+        "SELECT ?1, ?2, 1 WHERE COALESCE((SELECT SUM(request_count) FROM ai_usage_counters " +
+        "WHERE scope_key = ?1 AND period_key IN (?2, ?4)), 0) < ?3 " +
+        "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
+        "WHERE COALESCE((SELECT SUM(request_count) FROM ai_usage_counters " +
+        "WHERE scope_key = ?1 AND period_key IN (?2, ?4)), 0) < ?3",
+      ).bind(counter.key, counter.period, counter.limit, counter.previousPeriod);
+    }
+    return env.DB.prepare(
       "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
       "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
       "WHERE request_count < ?3",
-    ).bind(counter.key, counter.period, counter.limit),
-  ));
+    ).bind(counter.key, counter.period, counter.limit);
+  }));
   const failed = counters.findIndex((_, index) => results[index]?.meta?.changes !== 1);
   if (failed === -1) return "ok";
 
