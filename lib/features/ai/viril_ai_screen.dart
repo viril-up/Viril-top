@@ -293,7 +293,7 @@ class _ChatMessage extends StatelessWidget {
         borderRadius:BorderRadius.circular(18),
         border:Border.all(color:isUser?VirilColors.chartBlue.withValues(alpha:.30):VirilColors.line.withValues(alpha:.45))),
       child:SelectableText(text,style:TextStyle(color:VirilColors.text,fontSize:16,height:1.55,
-        fontWeight:isUser?FontWeight.w600:FontWeight.w500)))));
+        fontWeight:isUser?FontWeight.w600:FontWeight.w500))));
 }
 class _Typing extends StatelessWidget {
   const _Typing();
