@@ -22,11 +22,14 @@ interface ModelResult {
 
 interface SupabaseAuthUser {
   id?: string;
+  is_anonymous?: boolean;
+  app_metadata?: { provider?: string };
 }
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
-const MAX_OUTPUT_TOKENS = 80;
+const MAX_OUTPUT_TOKENS = 48;
+const PLAN_OUTPUT_TOKENS = 128;
 const USER_DAILY_REQUEST_LIMIT = 3;
 const MAX_PROGRESS_BYTES = 900_000;
 
@@ -73,6 +76,8 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
   if (!response.ok) return null;
 
   const user = await response.json() as SupabaseAuthUser;
+  const provider = user.app_metadata?.provider?.toLowerCase();
+  if (user.is_anonymous === true || provider === "anonymous") return null;
   return typeof user.id === "string" && user.id.length > 0 ? user.id : null;
 }
 
@@ -100,6 +105,7 @@ function cleanAssistantText(value: string): string {
     .replace(/```[a-zA-Z0-9_-]*\s*/g, "")
     .replace(/\*\*(.*?)\*\*/gs, "$1")
     .replace(/__(.*?)__/gs, "$1")
+    .replace(/\*/g, "")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/^\s{0,3}#{1,6}\s*/gm, "")
     .replace(/^\s*>\s?/gm, "")
@@ -252,7 +258,10 @@ export default {
       return json({ error: "Каждое сообщение должно содержать непустой текст." }, 400);
     }
 
-    const recentMessages = (body.messages as ChatMessage[]).slice(-2);
+    const recentMessages = (body.messages as ChatMessage[]).slice(-2).map((message) => ({
+      ...message,
+      content: message.content.replace(/\*/g, "").trim(),
+    }));
     const usage = await reserveAiUsage(env, userId);
     if (usage === "user_daily") {
       return json({
@@ -268,11 +277,13 @@ export default {
           {
             role: "system",
             content:
-              "Ты — Viril AI, краткий и точный помощник. Отвечай на языке пользователя. Отвечай только на последний заданный вопрос: не пересказывай профиль пользователя, статистику, XP, уровень, задачи, разделы или возможности приложения, если пользователь прямо об этом не спросил. Не добавляй общий обзор, повторения, приветствия, вступления, заключения и предложения продолжить разговор. Обычно достаточно 1–3 коротких предложений, максимум 45 слов. Если вопрос простой, ответь одной короткой фразой. Не используй Markdown, звёздочки, решётки, декоративные символы или заголовки. Пиши обычным текстом. Подробности давай только по прямой просьбе. Если нужен JSON для плана, верни только корректный JSON без Markdown.",
+              "Ты — Viril AI. Отвечай на языке пользователя и только по сути последнего вопроса. Обычно 1–2 коротких предложения, максимум 25 слов. На простой вопрос отвечай одной фразой. Не повторяй вопрос, не добавляй вступления, общие обзоры, выводы, лишние советы или приглашения продолжить разговор. Не пересказывай данные Viril без прямой просьбы. Только обычный текст: без Markdown, звёздочек, решёток, списков и декоративных символов. Подробности — только по прямой просьбе. Если пользователь просит план и вход содержит формат JSON, верни только корректный JSON без Markdown.",
           },
           ...recentMessages,
         ],
-        max_tokens: MAX_OUTPUT_TOKENS,
+        max_tokens: recentMessages.some((message) => message.content.includes('"tasks"'))
+          ? PLAN_OUTPUT_TOKENS
+          : MAX_OUTPUT_TOKENS,
         chat_template_kwargs: {
           enable_thinking: false,
         },
