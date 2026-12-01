@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
+import '../auth/auth_screen.dart';
 
 class VirilAiScreen extends StatefulWidget {
   const VirilAiScreen({super.key});
@@ -102,7 +103,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   Future<void> _sendMessage([String? suggestion]) async {
     final text = (suggestion ?? _input.text).trim();
-    if (text.isEmpty || _sending || _dailyLimitReached) return;
+    if (text.isEmpty || _sending) return;
+    final session = Supabase.instance.client.auth.currentSession;
+    if (session == null || session.accessToken.isEmpty) {
+      _showSignInRequiredDialog();
+      return;
+    }
+    if (_dailyLimitReached) return;
     // Enforce the daily cap inside the Viril app before any network request.
     await _loadLocalDailyQuota();
     if (_dailyLimitReached) {
@@ -124,10 +131,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : needsContext
           ? '$text\n\n${_appContext()}'
           : text;
-      final session = Supabase.instance.client.auth.currentSession;
-      final accessToken = session?.accessToken;
+      final accessToken = Supabase.instance.client.auth.currentSession?.accessToken;
       if (accessToken == null || accessToken.isEmpty) {
-        throw Exception('Войди в аккаунт Viril, чтобы пользоваться AI.');
+        _showSignInRequiredDialog();
+        return;
       }
       // Ordinary questions are independent: do not feed stale app summaries
       // from earlier replies back into the model. Keep history only for plans
@@ -328,6 +335,42 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           icon:const Icon(Icons.add_task_rounded,size:18),
           label:const Text('Добавить задачи в Viril',style:TextStyle(fontWeight:FontWeight.w800)))),
       ]));
+  }
+
+  void _showSignInRequiredDialog() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.navy,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Войди в аккаунт Viril',
+          style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
+        content: const Text(
+          'Чтобы пользоваться Viril AI, необходимо войти в аккаунт Viril через Google.',
+          style: TextStyle(color: VirilColors.text, height: 1.4)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Позже'),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              final signedIn = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const AuthScreen()),
+              );
+              if (signedIn == true && mounted) {
+                await _loadLocalDailyQuota();
+              }
+            },
+            icon: const Icon(Icons.login_rounded),
+            label: const Text('Войти'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showDailyLimitDialog() {
