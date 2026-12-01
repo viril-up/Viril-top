@@ -21,6 +21,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     {'role':'assistant','content':'Привет! Я Viril AI. Помогу организовать развитие, цели и ежедневные задачи.'}
   ];
   bool _sending = false;
+  bool _dailyLimitReached = false;
   List<_AiTask>? _pendingPlan;
   String _planTitle = '';
   String _planPeriod = 'day';
@@ -58,7 +59,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   Future<void> _sendMessage([String? suggestion]) async {
     final text = (suggestion ?? _input.text).trim();
-    if (text.isEmpty || _sending) return;
+    if (text.isEmpty || _sending || _dailyLimitReached) return;
     _input.clear();
     FocusScope.of(context).unfocus();
     setState(() { _pendingPlan = null; _messages.add({'role':'user','content':text}); _sending = true; });
@@ -98,12 +99,21 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
+        if (response.statusCode == 429 && decoded is Map &&
+            decoded['limitReached'] == true && decoded['limitType'] == 'user_daily') {
+          if (mounted) {
+            setState(() => _dailyLimitReached = true);
+            _showDailyLimitDialog();
+          }
+          return;
+        }
         throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
       }
       final answer = decoded is Map ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString() : null;
       if (answer == null || answer.trim().isEmpty) throw Exception('Сервер вернул пустой ответ');
       final plan = wantsPlan ? _parsePlan(answer) : null;
       if (!mounted) return;
+      final dailyLimitReached = decoded is Map && decoded['dailyLimitReached'] == true;
       setState(() {
         if (plan != null && plan.tasks.isNotEmpty) {
           _messages.add({'role':'assistant','content':plan.message});
@@ -111,7 +121,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         } else {
           _messages.add({'role':'assistant','content':_cleanDisplayText(answer)});
         }
+        if (dailyLimitReached) _dailyLimitReached = true;
       });
+      if (dailyLimitReached) _showDailyLimitDialog();
     } catch (error) {
       if (mounted) setState(() => _messages.add({'role':'assistant','content':'Не удалось получить ответ. Проверь интернет и настройки AI-сервера. ${error}'}));
     } finally {
@@ -294,6 +306,29 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       ]));
   }
 
+  void _showDailyLimitDialog() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.navy,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Дневной лимит исчерпан',
+          style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
+        content: const Text(
+          'Ты использовал все 3 запроса Viril AI на сегодня. Новые запросы станут доступны завтра.',
+          style: TextStyle(color: VirilColors.text, height: 1.4)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Понятно'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _composer() => Container(
     padding:const EdgeInsets.fromLTRB(15,10,15,14),
     decoration:BoxDecoration(color:VirilColors.voidBlack.withValues(alpha:.94),
@@ -304,17 +339,18 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           borderRadius:BorderRadius.circular(17),
           border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.28))),
         child:TextField(controller:_input,focusNode:_focus,minLines:1,maxLines:4,
+          readOnly:_dailyLimitReached,
           textInputAction:TextInputAction.send,onSubmitted:(_)=>_sendMessage(),
           style:const TextStyle(fontSize:15,height:1.35,color:VirilColors.text),
-          decoration:const InputDecoration(hintText:'Написать сообщение…',
-            hintStyle:TextStyle(color:VirilColors.muted,fontSize:14),border:InputBorder.none,
+          decoration:InputDecoration(hintText:_dailyLimitReached?'Дневной лимит исчерпан':'Написать сообщение…',
+            hintStyle:const TextStyle(color:VirilColors.muted,fontSize:14),border:InputBorder.none,
             contentPadding:EdgeInsets.symmetric(horizontal:16,vertical:14))))),
       const SizedBox(width:9),
       Container(width:50,height:50,decoration:BoxDecoration(
         gradient:const LinearGradient(colors:[VirilColors.chartBlue,VirilColors.violet]),
         borderRadius:BorderRadius.circular(16),
         boxShadow:[BoxShadow(color:VirilColors.chartBlue.withValues(alpha:.22),blurRadius:16)]),
-        child:IconButton(onPressed:_sending?null:()=>_sendMessage(),tooltip:'Отправить',
+        child:IconButton(onPressed:(_sending || _dailyLimitReached)?null:()=>_sendMessage(),tooltip:'Отправить',
           icon:_sending?const SizedBox(width:19,height:19,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white))
             :const Icon(Icons.arrow_upward_rounded,color:Colors.white,size:23))),
     ]));
