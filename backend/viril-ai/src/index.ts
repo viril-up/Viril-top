@@ -75,8 +75,10 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
   if (!response.ok) return null;
 
   const user = await response.json() as SupabaseAuthUser;
-  const provider = user.app_metadata?.provider?.toLowerCase();
-  if (user.is_anonymous === true || provider === "anonymous") return null;
+  // app_metadata.provider is the FIRST provider used to create the account.
+  // It can remain "anonymous" after the user links an email or OAuth identity.
+  // Supabase's is_anonymous flag is the authoritative current account state.
+  if (user.is_anonymous !== false) return null;
   return typeof user.id === "string" && user.id.length > 0 ? user.id : null;
 }
 
