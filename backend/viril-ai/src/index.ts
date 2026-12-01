@@ -25,8 +25,14 @@ interface SupabaseAuthUser {
 }
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 8000;
+const MAX_MESSAGES = 8;
+const MAX_MESSAGE_LENGTH = 3000;
+const MAX_TOTAL_INPUT_CHARS = 9000;
+const MAX_OUTPUT_TOKENS = 320;
+const USER_DAILY_REQUEST_LIMIT = 20;
+const GLOBAL_DAILY_REQUEST_LIMIT = 300;
+const USER_MINUTE_REQUEST_LIMIT = 4;
+const GLOBAL_MINUTE_REQUEST_LIMIT = 30;
 const MAX_PROGRESS_BYTES = 900_000;
 
 const corsHeaders = {
@@ -74,6 +80,49 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
 
   const user = await response.json() as SupabaseAuthUser;
   return typeof user.id === "string" && user.id.length > 0 ? user.id : null;
+}
+
+
+async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_daily" | "global_daily" | "user_minute" | "global_minute"> {
+  const now = new Date();
+  const dayKey = now.toISOString().slice(0, 10);
+  const minuteKey = now.toISOString().slice(0, 16);
+  const counters = [
+    { key: `user:${userId}`, period: dayKey, limit: USER_DAILY_REQUEST_LIMIT, kind: "user_daily" as const },
+    { key: "global", period: dayKey, limit: GLOBAL_DAILY_REQUEST_LIMIT, kind: "global_daily" as const },
+    { key: `user:${userId}`, period: minuteKey, limit: USER_MINUTE_REQUEST_LIMIT, kind: "user_minute" as const },
+    { key: "global", period: minuteKey, limit: GLOBAL_MINUTE_REQUEST_LIMIT, kind: "global_minute" as const },
+  ];
+  const results = await env.DB.batch(counters.map((counter) =>
+    env.DB.prepare(
+      "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
+      "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
+      "WHERE request_count < ?3",
+    ).bind(counter.key, counter.period, counter.limit),
+  ));
+  const failed = counters.findIndex((_, index) => results[index]?.meta?.changes !== 1);
+  if (failed === -1) return "ok";
+
+  // Undo the reservations made by this request. Each decrement corresponds to
+  // one increment in the preceding atomic batch.
+  const rollback = counters
+    . .filter((_, index) => results[index]?.meta?.changes === 1)
+    .map((counter) => env.DB.prepare(
+      "UPDATE ai_usage_counters SET request_count = MAX(0, request_count - 1) WHERE scope_key = ?1 AND period_key = ?2",
+    ).bind(counter.key, counter.period));
+  if (rollback.length) await env.DB.batch(rollback);
+  return counters[failed].kind;
+}
+
+function cleanAssistantText(value: string): string {
+  return value
+    .replace(/```(?:json)?/gi, "")
+    .replace(/\*\*/g, "")
+    .replace(/\*/g, "")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 async function handleProgress(request: Request, env: Env): Promise<Response> {
@@ -190,6 +239,15 @@ export default {
       return json({ error: "Not found" }, 404);
     }
 
+    let userId: string | null;
+    try {
+      userId = await authenticate(request, env);
+    } catch (error) {
+      console.error("Supabase token validation failed for AI", error);
+      return json({ error: "Сервис авторизации временно недоступен. Попробуй позже." }, 503);
+    }
+    if (!userId) return json({ error: "Для использования Viril AI войди в свой аккаунт." }, 401);
+
     let body: { messages?: unknown };
     try {
       body = await request.json() as { messages?: unknown };
@@ -202,7 +260,24 @@ export default {
     }
 
     if (!body.messages.every(isChatMessage)) {
-      return json({ error: "Each message must have a supported role and non-empty content" }, 400);
+      return json({ error: "Каждое сообщение должно содержать текст допустимой длины." }, 400);
+    }
+
+    const recentMessages = (body.messages as ChatMessage[]).slice(-6);
+    const totalInputChars = recentMessages.reduce((sum, item) => sum + item.content.length, 0);
+    if (totalInputChars > MAX_TOTAL_INPUT_CHARS) {
+      return json({ error: "Сообщение и история слишком длинные. Сократи запрос и попробуй снова." }, 413);
+    }
+
+    const usage = await reserveAiUsage(env, userId);
+    if (usage !== "ok") {
+      const messages: Record<string, string> = {
+        user_daily: "Ты достиг дневного лимита AI-запросов. Лимит обновится завтра.",
+        global_daily: "Дневная нагрузка Viril AI достигла безопасного предела. Попробуй завтра.",
+        user_minute: "Слишком много запросов подряд. Подожди минуту и попробуй снова.",
+        global_minute: "Сейчас Viril AI получает много запросов. Подожди немного.",
+      };
+      return json({ error: messages[usage], limitReached: true, limitType: usage }, 429);
     }
 
     try {
@@ -211,11 +286,11 @@ export default {
           {
             role: "system",
             content:
-              "Ты — Viril AI, полезный, внимательный и понятный помощник. Всегда отвечай на русском языке, если пользователь явно не попросил другой язык или сам ведёт разговор на другом языке. Понимай русскую речь, кириллицу, разговорные формулировки и опечатки. Отвечай естественно, грамотно и по существу. Не утверждай, что сохраняешь историю переписки: приложение не хранит историю запросов на сервере.",
+              "Ты — Viril AI, практичный помощник по саморазвитию. Отвечай на языке пользователя; по умолчанию на русском. Давай короткие, точные и полезные ответы: сначала прямой ответ, затем только необходимые шаги или пояснения. Обычно 2–6 коротких предложений. Не повторяй вопрос, не добавляй пустые вступления, заключения и лишние предупреждения. Не используй Markdown, звёздочки, декоративные символы, заголовки с решётками или жирное выделение. Пиши обычным чистым текстом. Если пользователь явно просит подробный разбор, отвечай подробнее, но без воды. Если запрос требует JSON для плана, верни только корректный JSON без Markdown. Не выдумывай факты и не утверждай, что хранишь историю переписки.",
           },
-          ...(body.messages as ChatMessage[]),
+          ...recentMessages,
         ],
-        max_tokens: 900,
+        max_tokens: MAX_OUTPUT_TOKENS,
         chat_template_kwargs: {
           enable_thinking: false,
         },
@@ -238,7 +313,7 @@ export default {
         return json({ error: "The AI model returned no text. Check the Worker logs for the model response format." }, 502);
       }
 
-      return json({ response: responseText.trim() });
+      return json({ response: cleanAssistantText(responseText) });
     } catch (error) {
       console.error("Viril AI inference failed", error);
       return json({ error: "AI inference is temporarily unavailable" }, 502);
