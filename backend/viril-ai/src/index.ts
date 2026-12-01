@@ -25,7 +25,7 @@ interface SupabaseAuthUser {
 }
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const MAX_MESSAGES = 8;
+const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_TOTAL_INPUT_CHARS = 9000;
 const MAX_OUTPUT_TOKENS = 320;
@@ -106,7 +106,7 @@ async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_da
   // Undo the reservations made by this request. Each decrement corresponds to
   // one increment in the preceding atomic batch.
   const rollback = counters
-    . .filter((_, index) => results[index]?.meta?.changes === 1)
+    .filter((_, index) => results[index]?.meta?.changes === 1)
     .map((counter) => env.DB.prepare(
       "UPDATE ai_usage_counters SET request_count = MAX(0, request_count - 1) WHERE scope_key = ?1 AND period_key = ?2",
     ).bind(counter.key, counter.period));
