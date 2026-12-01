@@ -101,8 +101,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   _AiPlan? _parsePlan(String raw) {
     try {
-      var value = raw.trim();
-      value = value.replaceFirst(RegExp(r'^[^{]*'), '').replaceFirst(RegExp(r'$s*[^}]*$$'), '');
+      final value = raw.trim();
+      // Locate the JSON object directly; avoid fragile regex interpolation in Dart strings.
       final a = value.indexOf('{'), b = value.lastIndexOf('}');
       if (a < 0 || b <= a) return null;
       final data = jsonDecode(value.substring(a,b+1));
