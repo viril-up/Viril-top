@@ -81,7 +81,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           .map((m) => Map<String,String>.from(m))
           .toList();
       outbound[outbound.length - 1] = {'role':'user','content':enriched};
-      final uri = Uri.parse('\${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
+      final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
       final response = await http.post(uri,
         headers: {
           'Content-Type':'application/json; charset=UTF-8',
