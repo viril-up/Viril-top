@@ -25,3 +25,23 @@ The older `@cf/google/gemma-2b-it-lora` model was retired by Cloudflare on 20 No
 ## Voice
 
 The current Worker provides text chat only. Speech-to-text and text-to-speech need separate model/service integration and should be added after the text endpoint is deployed and tested. The Flutter UI currently labels the voice feature as not yet connected.
+
+
+## AI usage protection
+
+The chat endpoint validates the Supabase access token before running the model. The authenticated Supabase Auth UUID is used as the user scope; the client cannot choose or spoof it.
+
+Current server-side guardrails:
+- Each authenticated Supabase user can send 3 chat requests per UTC day. The limit is enforced on the Worker using the authenticated user UUID and D1, so it applies across devices and cannot be bypassed by clearing app storage.
+- Every model request has a hard output cap of 80 tokens, including plan requests.
+- Responses are instructed to be short and plain text. The Worker removes Markdown emphasis and heading markers (`*` and `#`) before returning the answer.
+- The Flutter app mirrors the daily count for immediate feedback; the Worker remains the authoritative limit.
+
+Before deploying the updated Worker, apply the new D1 migration:
+
+```bash
+wrangler d1 migrations apply viril-progress --remote
+wrangler deploy
+```
+
+The migration creates `ai_usage_counters`. Do not deploy the updated Worker before applying it, or chat requests will fail because the counter table will be missing.

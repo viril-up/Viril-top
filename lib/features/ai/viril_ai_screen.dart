@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
+import '../auth/auth_screen.dart';
 
 class VirilAiScreen extends StatefulWidget {
   const VirilAiScreen({super.key});
@@ -20,6 +23,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     {'role':'assistant','content':'Привет! Я Viril AI. Помогу организовать развитие, цели и ежедневные задачи.'}
   ];
   bool _sending = false;
+  bool _dailyLimitReached = false;
+  int _dailyRequestsUsed = 0;
   List<_AiTask>? _pendingPlan;
   String _planTitle = '';
   String _planPeriod = 'day';
@@ -32,6 +37,45 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     _AiSuggestion('Развитие','Предложи план интеллектуального и духовного развития',Icons.auto_awesome_rounded),
     _AiSuggestion('Мой прогресс','Проанализируй мой прогресс и предложи 3 улучшения',Icons.insights_rounded),
   ];
+
+  String _localDayKey() {
+    final now = DateTime.now().toUtc();
+    return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _loadLocalDailyQuota() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    final prefs = await SharedPreferences.getInstance();
+    final used = prefs.getInt(key) ?? 0;
+    if (!mounted) return;
+    setState(() {
+      _dailyRequestsUsed = used.clamp(0, 3);
+      _dailyLimitReached = _dailyRequestsUsed >= 3;
+    });
+  }
+
+  Future<void> _recordLocalSuccessfulRequest([int? serverCount]) async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getInt(key) ?? 0;
+    final next = (serverCount ?? (previous + 1)).clamp(0, 3);
+    await prefs.setInt(key, next);
+    if (!mounted) return;
+    setState(() {
+      _dailyRequestsUsed = next;
+      _dailyLimitReached = next >= 3;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocalDailyQuota();
+  }
 
   @override
   void dispose() { _input.dispose(); _scroll.dispose(); _focus.dispose(); super.dispose(); }
@@ -55,43 +99,102 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       s.contains('добавь цели') || s.contains('распиши задачи');
   }
 
+  bool _hasRegisteredAccount() {
+    final user = Supabase.instance.client.auth.currentUser;
+    final session = Supabase.instance.client.auth.currentSession;
+    if (user == null || session == null || session.accessToken.isEmpty) return false;
+    final provider = user.appMetadata['provider']?.toString().toLowerCase();
+    return user.isAnonymous != true && provider != 'anonymous';
+  }
+
+  String _cleanUserInput(String value) {
+    return value.replaceAll('*', '').trim();
+  }
+
   Future<void> _sendMessage([String? suggestion]) async {
-    final text = (suggestion ?? _input.text).trim();
+    final text = _cleanUserInput(suggestion ?? _input.text);
     if (text.isEmpty || _sending) return;
+    if (!_hasRegisteredAccount()) {
+      _showSignInRequiredDialog();
+      return;
+    }
+    if (_dailyLimitReached) {
+      _showDailyLimitDialog();
+      return;
+    }
+    // Enforce the daily cap inside the Viril app before any network request.
+    await _loadLocalDailyQuota();
+    if (_dailyLimitReached) {
+      _showDailyLimitDialog();
+      return;
+    }
     _input.clear();
     FocusScope.of(context).unfocus();
     setState(() { _pendingPlan = null; _messages.add({'role':'user','content':text}); _sending = true; });
     _scrollToBottom();
     try {
       final wantsPlan = _isPlanRequest(text);
+      final needsContext = wantsPlan || _needsAppContext(text);
       final enriched = wantsPlan
-        ? '$text\n\n${_appContext()}\nЕсли пользователь просит план/задачи, верни ТОЛЬКО JSON без Markdown: '
-          '{"message":"краткое пояснение","title":"название плана","period":"day или week",'
-          '"tasks":[{"title":"короткая выполнимая задача","domain":"Физическое/Ментальное/Интеллектуальное/Духовное/Личная цель","xp":5}]} . '
-          'Создай 3–6 конкретных задач. Для недели period="week", для дня period="day".'
-        : '$text\n\n${_appContext()}';
-      final outbound = _messages.map((m) => Map<String,String>.from(m)).toList();
-      outbound[outbound.length-1] = {'role':'user','content':enriched};
+        ? '$text\n\n${_appContext()}\nВерни только JSON без Markdown: '
+          '{"message":"одно короткое предложение","title":"название","period":"day или week",'
+          '"tasks":[{"title":"задача до 8 слов","domain":"Физическое/Ментальное/Интеллектуальное/Духовное/Личная цель","xp":5}]} '
+          'Создай 3–4 короткие задачи. Без причин выбора и дополнительных пояснений.'
+        : needsContext
+          ? '$text\n\n${_appContext()}'
+          : text;
+      final accessToken = _hasRegisteredAccount()
+        ? Supabase.instance.client.auth.currentSession?.accessToken
+        : null;
+      if (accessToken == null || accessToken.isEmpty) {
+        _showSignInRequiredDialog();
+        return;
+      }
+      // Ordinary questions are independent: do not feed stale app summaries
+      // from earlier replies back into the model. Keep history only for plans
+      // and explicit questions about the user's own Viril progress.
+      final outbound = (wantsPlan || needsContext)
+        ? _messages
+            .skip(_messages.length > 6 ? _messages.length - 6 : 0)
+            .map((m) => Map<String,String>.from(m))
+            .toList()
+        : <Map<String,String>>[{'role':'user','content':enriched}];
+      outbound[outbound.length - 1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
       final response = await http.post(uri,
-        headers: const {'Content-Type':'text/plain;charset=UTF-8'},
+        headers: {
+          'Content-Type':'application/json; charset=UTF-8',
+          'Authorization':'Bearer $accessToken',
+        },
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
+      if (response.statusCode == 429 && decoded is Map && decoded['limitReached'] == true) {
+        await _recordLocalSuccessfulRequest(3);
+        if (mounted) _showDailyLimitDialog();
+        return;
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(decoded is Map ? decoded['error'] ?? 'Ошибка сервера ${response.statusCode}' : 'Ошибка сервера');
       }
       final answer = decoded is Map ? (decoded['response'] ?? decoded['text'] ?? decoded['output_text'])?.toString() : null;
       if (answer == null || answer.trim().isEmpty) throw Exception('Сервер вернул пустой ответ');
+      final serverCount = decoded is Map && decoded['dailyRequestsUsed'] is num
+        ? (decoded['dailyRequestsUsed'] as num).toInt()
+        : null;
+      await _recordLocalSuccessfulRequest(serverCount);
       final plan = wantsPlan ? _parsePlan(answer) : null;
       if (!mounted) return;
+      final dailyLimitReached = _dailyLimitReached;
       setState(() {
         if (plan != null && plan.tasks.isNotEmpty) {
           _messages.add({'role':'assistant','content':plan.message});
           _pendingPlan = plan.tasks; _planTitle = plan.title; _planPeriod = plan.period;
         } else {
-          _messages.add({'role':'assistant','content':answer.trim()});
+          _messages.add({'role':'assistant','content':_cleanDisplayText(answer)});
         }
+        if (dailyLimitReached) _dailyLimitReached = true;
       });
+      if (dailyLimitReached) _showDailyLimitDialog();
     } catch (error) {
       if (mounted) setState(() => _messages.add({'role':'assistant','content':'Не удалось получить ответ. Проверь интернет и настройки AI-сервера. ${error}'}));
     } finally {
@@ -99,6 +202,33 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     }
   }
 
+  bool _needsAppContext(String text) {
+    final s = text.toLowerCase();
+    return s.contains('мой прогресс') || s.contains('мои задачи') ||
+      s.contains('мои цели') || s.contains('сколько у меня xp') ||
+      s.contains('сколько опыта') || s.contains('мой уровень') ||
+      s.contains('что я выполнил') || s.contains('что осталось');
+  }
+
+    String _cleanDisplayText(String value) {
+    var text = value
+      .replaceAllMapped(RegExp(r'\*\*(.*?)\*\*', dotAll: true), (m) => m.group(1) ?? '')
+      .replaceAllMapped(RegExp(r'__(.*?)__', dotAll: true), (m) => m.group(1) ?? '')
+      .replaceAll('*', '')
+      .replaceAll('#', '')
+      .replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => m.group(1) ?? '')
+      .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*>\s?', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*[-*_]{3,}\s*$', multiLine: true), '')
+      .replaceAll(RegExp(r'\$1', multiLine: true), '')
+      .replaceAll(RegExp(r'^\s*\$\s*$', multiLine: true), '')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+    if (text.length > 700) {
+      text = text.substring(0, 690).trimRight() + '…';
+    }
+    return text;
+  }
   _AiPlan? _parsePlan(String raw) {
     try {
       final value = raw.trim();
@@ -132,16 +262,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       _pendingPlan = null;
     });
     _scrollToBottom();
-  }
-
-  void _offlineInfo() {
-    showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
-      backgroundColor:VirilColors.stone,
-      title:const Text('Viril AI · офлайн-версия'),
-      content:const Text('Кнопка офлайн-версии предусмотрена. Сама загрузка модели пока не активирована: для неё нужно подключить локальный движок Gemma и совместимую модель для устройства. Онлайн-помощник продолжит работать через сервер Viril.',
-        style:TextStyle(color:VirilColors.muted,height:1.45)),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Понятно'))],
-    ));
   }
 
   void _scrollToBottom() {
@@ -188,14 +308,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         Text('ТВОЙ ПОМОЩНИК В РАЗВИТИИ',style:TextStyle(
           color:VirilColors.chartBlueLight,fontSize:9,letterSpacing:1.1,fontWeight:FontWeight.w800)),
       ])),
-      OutlinedButton.icon(onPressed:_offlineInfo,
-        style:OutlinedButton.styleFrom(foregroundColor:VirilColors.chartBlueLight,
-          side:BorderSide(color:VirilColors.chartBlue.withValues(alpha:.42)),
-          padding:const EdgeInsets.symmetric(horizontal:10,vertical:9),
-          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),
-        icon:const Icon(Icons.download_rounded,size:17),
-        label:const Text('Офлайн',style:TextStyle(fontSize:11,fontWeight:FontWeight.w800))),
-      const SizedBox(width:5),
       IconButton(tooltip:'Закрыть',onPressed:()=>Navigator.of(context).maybePop(),
         icon:const Icon(Icons.close_rounded,color:VirilColors.text)),
     ]));
@@ -249,6 +361,65 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       ]));
   }
 
+  void _showSignInRequiredDialog() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.navy,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Войдите в аккаунт Viril',
+          style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
+        content: const Text(
+          'Войдите в аккаунт Viril чтобы пользоваться AI',
+          style: TextStyle(color: VirilColors.text, height: 1.4)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Позже'),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              final signedIn = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const AuthScreen()),
+              );
+              if (signedIn == true && mounted) {
+                await _loadLocalDailyQuota();
+              }
+            },
+            icon: const Icon(Icons.login_rounded),
+            label: const Text('Войти'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDailyLimitDialog() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.navy,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Дневной лимит исчерпан',
+          style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
+        content: const Text(
+          'Ты использовал все 3 запроса Viril AI на сегодня. Новые запросы станут доступны завтра.',
+          style: TextStyle(color: VirilColors.text, height: 1.4)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Понятно'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _composer() => Container(
     padding:const EdgeInsets.fromLTRB(15,10,15,14),
     decoration:BoxDecoration(color:VirilColors.voidBlack.withValues(alpha:.94),
@@ -259,17 +430,18 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           borderRadius:BorderRadius.circular(17),
           border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.28))),
         child:TextField(controller:_input,focusNode:_focus,minLines:1,maxLines:4,
+          readOnly:_dailyLimitReached,
           textInputAction:TextInputAction.send,onSubmitted:(_)=>_sendMessage(),
           style:const TextStyle(fontSize:15,height:1.35,color:VirilColors.text),
-          decoration:const InputDecoration(hintText:'Написать сообщение…',
-            hintStyle:TextStyle(color:VirilColors.muted,fontSize:14),border:InputBorder.none,
+          decoration:InputDecoration(hintText:_dailyLimitReached?'Дневной лимит исчерпан':'Написать сообщение…',
+            hintStyle:const TextStyle(color:VirilColors.muted,fontSize:14),border:InputBorder.none,
             contentPadding:EdgeInsets.symmetric(horizontal:16,vertical:14))))),
       const SizedBox(width:9),
       Container(width:50,height:50,decoration:BoxDecoration(
         gradient:const LinearGradient(colors:[VirilColors.chartBlue,VirilColors.violet]),
         borderRadius:BorderRadius.circular(16),
         boxShadow:[BoxShadow(color:VirilColors.chartBlue.withValues(alpha:.22),blurRadius:16)]),
-        child:IconButton(onPressed:_sending?null:()=>_sendMessage(),tooltip:'Отправить',
+        child:IconButton(onPressed:(_sending || _dailyLimitReached)?null:()=>_sendMessage(),tooltip:'Отправить',
           icon:_sending?const SizedBox(width:19,height:19,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white))
             :const Icon(Icons.arrow_upward_rounded,color:Colors.white,size:23))),
     ]));

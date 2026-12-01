@@ -22,11 +22,14 @@ interface ModelResult {
 
 interface SupabaseAuthUser {
   id?: string;
+  is_anonymous?: boolean;
+  app_metadata?: { provider?: string };
 }
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 8000;
+const MAX_OUTPUT_TOKENS = 80;
+const USER_DAILY_REQUEST_LIMIT = 3;
 const MAX_PROGRESS_BYTES = 900_000;
 
 const corsHeaders = {
@@ -49,8 +52,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
   return (
     ["user", "assistant"].includes(String(item.role)) &&
     typeof item.content === "string" &&
-    item.content.length > 0 &&
-    item.content.length <= MAX_MESSAGE_LENGTH
+    item.content.length > 0
   );
 }
 
@@ -73,7 +75,49 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
   if (!response.ok) return null;
 
   const user = await response.json() as SupabaseAuthUser;
+  const provider = user.app_metadata?.provider?.toLowerCase();
+  if (user.is_anonymous === true || provider === "anonymous") return null;
   return typeof user.id === "string" && user.id.length > 0 ? user.id : null;
+}
+
+
+async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_daily"> {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const result = await env.DB.prepare(
+    "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
+    "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
+    "WHERE request_count < ?3",
+  ).bind(`user:${userId}`, dayKey, USER_DAILY_REQUEST_LIMIT).run();
+  return result.meta.changes === 1 ? "ok" : "user_daily";
+}
+
+async function getUserDailyRequestCount(env: Env, userId: string): Promise<number> {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const row = await env.DB.prepare(
+    "SELECT request_count FROM ai_usage_counters WHERE scope_key = ?1 AND period_key = ?2",
+  ).bind(`user:${userId}`, dayKey).first<{ request_count: number }>();
+  return Number(row?.request_count ?? 0);
+}
+
+function cleanAssistantText(value: string): string {
+  return value
+    .replace(/```[a-zA-Z0-9_-]*\s*/g, "")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/\*/g, "")
+    .replace(/#/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "• ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s*\$1\s*$/gm, "")
+    .replace(/\$1/g, "")
+    .replace(/^\s*\$\s*$/gm, "")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 async function handleProgress(request: Request, env: Env): Promise<Response> {
@@ -174,7 +218,7 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "Viril AI", status: "ok" });
+      return json({ service: "Viril AI", status: "ok", version: "ai-guardrails-v2", limits: { userDaily: USER_DAILY_REQUEST_LIMIT, maxOutputTokens: MAX_OUTPUT_TOKENS } });
     }
 
     if (url.pathname === "/api/progress") {
@@ -190,6 +234,15 @@ export default {
       return json({ error: "Not found" }, 404);
     }
 
+    let userId: string | null;
+    try {
+      userId = await authenticate(request, env);
+    } catch (error) {
+      console.error("Supabase token validation failed for AI", error);
+      return json({ error: "Сервис авторизации временно недоступен. Попробуй позже." }, 503);
+    }
+    if (!userId) return json({ error: "Для использования Viril AI войди в свой аккаунт." }, 401);
+
     let body: { messages?: unknown };
     try {
       body = await request.json() as { messages?: unknown };
@@ -202,7 +255,20 @@ export default {
     }
 
     if (!body.messages.every(isChatMessage)) {
-      return json({ error: "Each message must have a supported role and non-empty content" }, 400);
+      return json({ error: "Каждое сообщение должно содержать непустой текст." }, 400);
+    }
+
+    const recentMessages = (body.messages as ChatMessage[]).slice(-2).map((message) => ({
+      ...message,
+      content: message.content.replace(/\*/g, "").trim(),
+    }));
+    const usage = await reserveAiUsage(env, userId);
+    if (usage === "user_daily") {
+      return json({
+        error: "Дневной лимит Viril AI исчерпан. Новые запросы станут доступны завтра.",
+        limitReached: true,
+        limitType: "user_daily",
+      }, 429);
     }
 
     try {
@@ -211,11 +277,11 @@ export default {
           {
             role: "system",
             content:
-              "Ты — Viril AI, полезный, внимательный и понятный помощник. Всегда отвечай на русском языке, если пользователь явно не попросил другой язык или сам ведёт разговор на другом языке. Понимай русскую речь, кириллицу, разговорные формулировки и опечатки. Отвечай естественно, грамотно и по существу. Не утверждай, что сохраняешь историю переписки: приложение не хранит историю запросов на сервере.",
+              "Ты — Viril AI. Отвечай на языке пользователя и только по сути последнего вопроса. Обычно 1–2 коротких предложения, максимум 25 слов. На простой вопрос отвечай одной фразой. Не повторяй вопрос, не добавляй вступления, общие обзоры, выводы, лишние советы или приглашения продолжить разговор. Не пересказывай данные Viril без прямой просьбы. Только обычный текст: без Markdown, звёздочек, решёток, списков и декоративных символов. Подробности — только по прямой просьбе. Если пользователь просит план и вход содержит формат JSON, верни только корректный JSON без Markdown.",
           },
-          ...(body.messages as ChatMessage[]),
+          ...recentMessages,
         ],
-        max_tokens: 900,
+        max_tokens: MAX_OUTPUT_TOKENS,
         chat_template_kwargs: {
           enable_thinking: false,
         },
@@ -238,7 +304,13 @@ export default {
         return json({ error: "The AI model returned no text. Check the Worker logs for the model response format." }, 502);
       }
 
-      return json({ response: responseText.trim() });
+      const dailyCount = await getUserDailyRequestCount(env, userId);
+      return json({
+        response: cleanAssistantText(responseText),
+        dailyLimitReached: dailyCount >= USER_DAILY_REQUEST_LIMIT,
+        dailyRequestsUsed: dailyCount,
+        dailyRequestsLimit: USER_DAILY_REQUEST_LIMIT,
+      });
     } catch (error) {
       console.error("Viril AI inference failed", error);
       return json({ error: "AI inference is temporarily unavailable" }, 502);
