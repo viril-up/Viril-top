@@ -26,13 +26,8 @@ interface SupabaseAuthUser {
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 1500;
-const MAX_TOTAL_INPUT_CHARS = 2500;
 const MAX_OUTPUT_TOKENS = 80;
-const USER_DAILY_REQUEST_LIMIT = 15;
-const GLOBAL_DAILY_REQUEST_LIMIT = 200;
-const USER_MINUTE_REQUEST_LIMIT = 2;
-const GLOBAL_MINUTE_REQUEST_LIMIT = 15;
+const USER_DAILY_REQUEST_LIMIT = 3;
 const MAX_PROGRESS_BYTES = 900_000;
 
 const corsHeaders = {
@@ -55,8 +50,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
   return (
     ["user", "assistant"].includes(String(item.role)) &&
     typeof item.content === "string" &&
-    item.content.length > 0 &&
-    item.content.length <= MAX_MESSAGE_LENGTH
+    item.content.length > 0
   );
 }
 
@@ -83,48 +77,22 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
 }
 
 
-async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_daily" | "global_daily" | "user_minute" | "global_minute"> {
-  const now = new Date();
-  const dayKey = now.toISOString().slice(0, 10);
-  const minuteKey = now.toISOString().slice(0, 16);
-  const previousMinuteKey = new Date(Date.now() - 60_000).toISOString().slice(0, 16);
-  const counters = [
-    { key: `user:${userId}`, period: dayKey, previousPeriod: undefined, limit: USER_DAILY_REQUEST_LIMIT, kind: "user_daily" as const },
-    { key: "global", period: dayKey, previousPeriod: undefined, limit: GLOBAL_DAILY_REQUEST_LIMIT, kind: "global_daily" as const },
-    { key: `user:${userId}`, period: minuteKey, previousPeriod: previousMinuteKey, limit: USER_MINUTE_REQUEST_LIMIT, kind: "user_minute" as const },
-    { key: "global", period: minuteKey, previousPeriod: previousMinuteKey, limit: GLOBAL_MINUTE_REQUEST_LIMIT, kind: "global_minute" as const },
-  ];
-  const results = await env.DB.batch(counters.map((counter) => {
-    if (counter.previousPeriod) {
-      // Count this and the previous UTC minute bucket to prevent bursts
-      // across a minute boundary from bypassing the per-minute limit.
-      return env.DB.prepare(
-        "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) " +
-        "SELECT ?1, ?2, 1 WHERE COALESCE((SELECT SUM(request_count) FROM ai_usage_counters " +
-        "WHERE scope_key = ?1 AND period_key IN (?2, ?4)), 0) < ?3 " +
-        "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
-        "WHERE COALESCE((SELECT SUM(request_count) FROM ai_usage_counters " +
-        "WHERE scope_key = ?1 AND period_key IN (?2, ?4)), 0) < ?3",
-      ).bind(counter.key, counter.period, counter.limit, counter.previousPeriod);
-    }
-    return env.DB.prepare(
-      "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
-      "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
-      "WHERE request_count < ?3",
-    ).bind(counter.key, counter.period, counter.limit);
-  }));
-  const failed = counters.findIndex((_, index) => results[index]?.meta?.changes !== 1);
-  if (failed === -1) return "ok";
+async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_daily"> {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const result = await env.DB.prepare(
+    "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
+    "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
+    "WHERE request_count < ?3",
+  ).bind(`user:${userId}`, dayKey, USER_DAILY_REQUEST_LIMIT).run();
+  return result.meta.changes === 1 ? "ok" : "user_daily";
+}
 
-  // Undo the reservations made by this request. Each decrement corresponds to
-  // one increment in the preceding atomic batch.
-  const rollback = counters
-    .filter((_, index) => results[index]?.meta?.changes === 1)
-    .map((counter) => env.DB.prepare(
-      "UPDATE ai_usage_counters SET request_count = MAX(0, request_count - 1) WHERE scope_key = ?1 AND period_key = ?2",
-    ).bind(counter.key, counter.period));
-  if (rollback.length) await env.DB.batch(rollback);
-  return counters[failed].kind;
+async function getUserDailyRequestCount(env: Env, userId: string): Promise<number> {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const row = await env.DB.prepare(
+    "SELECT request_count FROM ai_usage_counters WHERE scope_key = ?1 AND period_key = ?2",
+  ).bind(`user:${userId}`, dayKey).first<{ request_count: number }>();
+  return Number(row?.request_count ?? 0);
 }
 
 function cleanAssistantText(value: string): string {
@@ -281,24 +249,17 @@ export default {
     }
 
     if (!body.messages.every(isChatMessage)) {
-      return json({ error: "Каждое сообщение должно содержать текст допустимой длины." }, 400);
+      return json({ error: "Каждое сообщение должно содержать непустой текст." }, 400);
     }
 
     const recentMessages = (body.messages as ChatMessage[]).slice(-2);
-    const totalInputChars = recentMessages.reduce((sum, item) => sum + item.content.length, 0);
-    if (totalInputChars > MAX_TOTAL_INPUT_CHARS) {
-      return json({ error: "Сообщение и история слишком длинные. Сократи запрос и попробуй снова." }, 413);
-    }
-
     const usage = await reserveAiUsage(env, userId);
-    if (usage !== "ok") {
-      const messages: Record<string, string> = {
-        user_daily: "Ты достиг дневного лимита AI-запросов. Лимит обновится завтра.",
-        global_daily: "Дневная нагрузка Viril AI достигла безопасного предела. Попробуй завтра.",
-        user_minute: "Слишком много запросов подряд. Подожди минуту и попробуй снова.",
-        global_minute: "Сейчас Viril AI получает много запросов. Подожди немного.",
-      };
-      return json({ error: messages[usage], limitReached: true, limitType: usage }, 429);
+    if (usage === "user_daily") {
+      return json({
+        error: "Дневной лимит Viril AI исчерпан. Новые запросы станут доступны завтра.",
+        limitReached: true,
+        limitType: "user_daily",
+      }, 429);
     }
 
     try {
@@ -334,7 +295,13 @@ export default {
         return json({ error: "The AI model returned no text. Check the Worker logs for the model response format." }, 502);
       }
 
-      return json({ response: cleanAssistantText(responseText) });
+      const dailyCount = await getUserDailyRequestCount(env, userId);
+      return json({
+        response: cleanAssistantText(responseText),
+        dailyLimitReached: dailyCount >= USER_DAILY_REQUEST_LIMIT,
+        dailyRequestsUsed: dailyCount,
+        dailyRequestsLimit: USER_DAILY_REQUEST_LIMIT,
+      });
     } catch (error) {
       console.error("Viril AI inference failed", error);
       return json({ error: "AI inference is temporarily unavailable" }, 502);
