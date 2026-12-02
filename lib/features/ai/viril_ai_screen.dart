@@ -120,11 +120,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       _showSignInRequiredDialog();
       return;
     }
-    if (_dailyLimitReached) {
-      _showDailyLimitDialog();
-      return;
-    }
-    // Enforce the daily cap inside the Viril app before any network request.
+    // Refresh the UTC-day counter before checking the local lock. This lets
+    // an app left open overnight unlock automatically when the server day resets.
     await _loadLocalDailyQuota();
     if (_dailyLimitReached) {
       _showDailyLimitDialog();
