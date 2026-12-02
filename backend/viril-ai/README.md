@@ -13,8 +13,11 @@ The older `@cf/google/gemma-2b-it-lora` model was retired by Cloudflare on 20 No
 1. In Cloudflare, create a Worker named `viril-ai`.
 2. Connect this folder as the Worker source (or deploy it with Wrangler from this directory).
 3. Ensure the Workers AI binding is enabled with the binding name `AI`.
-4. Deploy the Worker.
-5. Set the Flutter build define `VIRIL_AI_API_URL` to the deployed Worker origin, for example:
+4. In **Settings → Variables and Secrets**, add these Worker bindings:
+   - `SUPABASE_URL` (text): your Supabase project URL, e.g. `https://your-project.supabase.co`.
+   - `SUPABASE_ANON_KEY` (secret): the project's **publishable key** (`sb_publishable_...`) or legacy anon key. Use the same project as the Flutter app. Do not use a service-role/secret key.
+5. Deploy or redeploy the Worker after saving the bindings.
+6. Set the Flutter build define `VIRIL_AI_API_URL` to the deployed Worker origin, for example:
    `--dart-define=VIRIL_AI_API_URL=https://viril-ai.<your-subdomain>.workers.dev`
 
 ## API
