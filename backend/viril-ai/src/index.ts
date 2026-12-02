@@ -63,7 +63,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 async function authenticate(request: Request, env: Env): Promise<string | null> {
   const authorization = request.headers.get("Authorization") ?? "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-  if (!match || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
+  if (!match) return null;
+
+  // Missing Worker bindings are a server configuration error, not a guest user.
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    throw new Error("Missing SUPABASE_URL or SUPABASE_ANON_KEY Worker configuration");
+  }
 
   const response = await fetch(new URL("/auth/v1/user", env.SUPABASE_URL), {
     method: "GET",
@@ -72,11 +77,20 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
       Authorization: `Bearer ${match[1]}`,
     },
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    const details = (await response.text()).slice(0, 300);
+    console.warn("Supabase Auth rejected the Viril AI access token", {
+      status: response.status,
+      details,
+    });
+    return null;
+  }
 
   const user = await response.json() as SupabaseAuthUser;
-  const provider = user.app_metadata?.provider?.toLowerCase();
-  if (user.is_anonymous === true || provider === "anonymous") return null;
+  // app_metadata.provider is the FIRST provider used to create the account.
+  // It can remain "anonymous" after the user links an email or OAuth identity.
+  // Supabase's is_anonymous flag is the authoritative current account state.
+  if (user.is_anonymous !== false) return null;
   return typeof user.id === "string" && user.id.length > 0 ? user.id : null;
 }
 
