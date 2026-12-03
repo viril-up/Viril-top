@@ -9,3 +9,8 @@ binding = "AI"
 binding = "DB"
 database_name = "viril-progress"
 database_id = "860b94eb-056b-4947-9672-a3db8849dd66"
+
+[previews]
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "860b94eb-056b-4947-9672-a3db8849dd66"
