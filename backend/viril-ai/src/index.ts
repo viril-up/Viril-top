@@ -35,7 +35,7 @@ const MAX_PROGRESS_BYTES = 900_000;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Viril-Guest-ID",
   "Content-Type": "application/json; charset=utf-8",
 };
 
