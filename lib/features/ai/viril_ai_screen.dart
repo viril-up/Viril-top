@@ -19,7 +19,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   String get _apiBaseUrl {
     final host = Uri.base.host.toLowerCase();
     if (host == 'viril-top-git-preview-viril-ai-auth-fix-userqwertyuiopplus-5244.vercel.app') {
-      return 'https://494fa64f-viril-top.userqwertyuiopplus.workers.dev';
+      return 'https://2bdb426c-viril-top.userqwertyuiopplus.workers.dev';
     }
     return const String.fromEnvironment(
       'VIRIL_AI_API_URL',
