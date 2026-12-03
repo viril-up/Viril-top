@@ -14,8 +14,18 @@ class VirilAiScreen extends StatefulWidget {
 }
 
 class _VirilAiScreenState extends State<VirilAiScreen> {
-  static const _apiBaseUrl = String.fromEnvironment('VIRIL_AI_API_URL',
-    defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev');
+  // Keep the production app on the production Worker, but route this
+  // Vercel Preview build to the matching Cloudflare Preview Worker.
+  String get _apiBaseUrl {
+    final host = Uri.base.host.toLowerCase();
+    if (host == 'viril-top-git-preview-viril-ai-auth-fix-userqwertyuiopplus-5244.vercel.app') {
+      return 'https://2bdb426c-viril-top.userqwertyuiopplus.workers.dev';
+    }
+    return const String.fromEnvironment(
+      'VIRIL_AI_API_URL',
+      defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
+    );
+  }
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final _focus = FocusNode();
@@ -99,14 +109,26 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       s.contains('добавь цели') || s.contains('распиши задачи');
   }
 
-  bool _hasRegisteredAccount() {
-    // Use the user attached to the active session as the single source of truth.
-    // The profile screen also follows Supabase auth state, so this avoids
-    // false guest detection caused by checking provider metadata separately.
-    final session = Supabase.instance.client.auth.currentSession;
-    final user = session?.user;
-    if (session == null || user == null || session.accessToken.isEmpty) return false;
-    return user.isAnonymous != true;
+  Future<String?> _getAuthenticatedAccessToken() async {
+    final auth = Supabase.instance.client.auth;
+    var session = auth.currentSession;
+
+    // On web, the profile can receive the restored auth user while the
+    // access token is still being refreshed. Try to restore a usable session
+    // before treating the person as a guest.
+    if (session == null || session.isExpired) {
+      try {
+        final refreshed = await auth.refreshSession();
+        session = refreshed.session ?? auth.currentSession;
+      } catch (_) {
+        session = auth.currentSession;
+      }
+    }
+
+    final user = session?.user ?? auth.currentUser;
+    final token = session?.accessToken ?? '';
+    if (user == null || user.isAnonymous == true || token.isEmpty) return null;
+    return token;
   }
 
   String _cleanUserInput(String value) {
@@ -116,7 +138,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _sendMessage([String? suggestion]) async {
     final text = _cleanUserInput(suggestion ?? _input.text);
     if (text.isEmpty || _sending) return;
-    if (!_hasRegisteredAccount()) {
+    final accessToken = await _getAuthenticatedAccessToken();
+    if (accessToken == null) {
       _showSignInRequiredDialog();
       return;
     }
@@ -145,13 +168,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : needsContext
           ? '$text\n\n${_appContext()}'
           : text;
-      final accessToken = _hasRegisteredAccount()
-        ? Supabase.instance.client.auth.currentSession?.accessToken
-        : null;
-      if (accessToken == null || accessToken.isEmpty) {
-        _showSignInRequiredDialog();
-        return;
-      }
       // Ordinary questions are independent: do not feed stale app summaries
       // from earlier replies back into the model. Keep history only for plans
       // and explicit questions about the user's own Viril progress.
@@ -163,12 +179,32 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : <Map<String,String>>[{'role':'user','content':enriched}];
       outbound[outbound.length - 1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
-      final response = await http.post(uri,
-        headers: {
-          'Content-Type':'application/json; charset=UTF-8',
-          'Authorization':'Bearer $accessToken',
-        },
-        body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
+      Future<http.Response> sendChatRequest(String token) {
+        return http.post(uri,
+          headers: {
+            'Content-Type':'application/json; charset=UTF-8',
+            'Authorization':'Bearer $token',
+          },
+          body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
+      }
+
+      var response = await sendChatRequest(accessToken);
+      // Refresh and retry once if the Worker rejects an expired/stale token.
+      if (response.statusCode == 401) {
+        String? refreshedToken;
+        try {
+          final refreshed = await Supabase.instance.client.auth.refreshSession();
+          refreshedToken = refreshed.session?.accessToken ??
+              Supabase.instance.client.auth.currentSession?.accessToken;
+        } catch (_) {
+          refreshedToken = Supabase.instance.client.auth.currentSession?.accessToken;
+        }
+        if (refreshedToken == null || refreshedToken.isEmpty) {
+          _showSignInRequiredDialog();
+          return;
+        }
+        response = await sendChatRequest(refreshedToken);
+      }
       final decoded = jsonDecode(response.body);
       if (response.statusCode == 429 && decoded is Map && decoded['limitReached'] == true) {
         await _recordLocalSuccessfulRequest(3);
