@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
-import '../auth/auth_screen.dart';
 
 class VirilAiScreen extends StatefulWidget {
   const VirilAiScreen({super.key});
@@ -43,10 +43,26 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _loadLocalDailyQuota() async {
+  Future<String> _guestId() async {
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('viril.ai.guest_id.v1');
+    if (id == null || !RegExp(r'^[a-f0-9]{32}$').hasMatch(id)) {
+      final random = math.Random.secure();
+      id = List<int>.generate(16, (_) => random.nextInt(256))
+          .map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+      await prefs.setString('viril.ai.guest_id.v1', id);
+    }
+    return id;
+  }
+
+  Future<String> _quotaScope() async {
     final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
-    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    return userId != null ? 'user.' + userId : 'guest.' + await _guestId();
+  }
+
+  Future<void> _loadLocalDailyQuota() async {
+    final scope = await _quotaScope();
+    final key = 'viril.ai.daily_requests.' + scope + '.' + _localDayKey();
     final prefs = await SharedPreferences.getInstance();
     final used = prefs.getInt(key) ?? 0;
     if (!mounted) return;
@@ -57,9 +73,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   }
 
   Future<void> _recordLocalSuccessfulRequest([int? serverCount]) async {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
-    final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
+    final scope = await _quotaScope();
+    final key = 'viril.ai.daily_requests.' + scope + '.' + _localDayKey();
     final prefs = await SharedPreferences.getInstance();
     final previous = prefs.getInt(key) ?? 0;
     final next = (serverCount ?? (previous + 1)).clamp(0, 3);
@@ -99,16 +114,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       s.contains('добавь цели') || s.contains('распиши задачи');
   }
 
-  bool _hasRegisteredAccount() {
-    // Use the user attached to the active session as the single source of truth.
-    // The profile screen also follows Supabase auth state, so this avoids
-    // false guest detection caused by checking provider metadata separately.
-    final session = Supabase.instance.client.auth.currentSession;
-    final user = session?.user;
-    if (session == null || user == null || session.accessToken.isEmpty) return false;
-    return user.isAnonymous != true;
-  }
-
   String _cleanUserInput(String value) {
     return value.replaceAll('*', '').trim();
   }
@@ -116,10 +121,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _sendMessage([String? suggestion]) async {
     final text = _cleanUserInput(suggestion ?? _input.text);
     if (text.isEmpty || _sending) return;
-    if (!_hasRegisteredAccount()) {
-      _showSignInRequiredDialog();
-      return;
-    }
     if (_dailyLimitReached) {
       _showDailyLimitDialog();
       return;
@@ -145,13 +146,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : needsContext
           ? '$text\n\n${_appContext()}'
           : text;
-      final accessToken = _hasRegisteredAccount()
-        ? Supabase.instance.client.auth.currentSession?.accessToken
-        : null;
-      if (accessToken == null || accessToken.isEmpty) {
-        _showSignInRequiredDialog();
-        return;
-      }
+      final accessToken = Supabase.instance.client.auth.currentSession?.accessToken;
+      final guestId = await _guestId();
       // Ordinary questions are independent: do not feed stale app summaries
       // from earlier replies back into the model. Keep history only for plans
       // and explicit questions about the user's own Viril progress.
@@ -166,7 +162,8 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       final response = await http.post(uri,
         headers: {
           'Content-Type':'application/json; charset=UTF-8',
-          'Authorization':'Bearer $accessToken',
+          if (accessToken != null && accessToken.isNotEmpty) 'Authorization':'Bearer $accessToken',
+          'X-Viril-Guest-ID': guestId,
         },
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
@@ -361,42 +358,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           icon:const Icon(Icons.add_task_rounded,size:18),
           label:const Text('Добавить задачи в Viril',style:TextStyle(fontWeight:FontWeight.w800)))),
       ]));
-  }
-
-  void _showSignInRequiredDialog() {
-    if (!mounted) return;
-    showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: VirilColors.navy,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Войдите в аккаунт Viril',
-          style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
-        content: const Text(
-          'Войдите в аккаунт Viril чтобы пользоваться AI',
-          style: TextStyle(color: VirilColors.text, height: 1.4)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Позже'),
-          ),
-          FilledButton.icon(
-            onPressed: () async {
-              Navigator.of(dialogContext).pop();
-              final signedIn = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(builder: (_) => const AuthScreen()),
-              );
-              if (signedIn == true && mounted) {
-                await _loadLocalDailyQuota();
-              }
-            },
-            icon: const Icon(Icons.login_rounded),
-            label: const Text('Войти'),
-          ),
-        ],
-      ),
-    );
   }
 
   void _showDailyLimitDialog() {
