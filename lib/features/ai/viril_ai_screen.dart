@@ -14,8 +14,18 @@ class VirilAiScreen extends StatefulWidget {
 }
 
 class _VirilAiScreenState extends State<VirilAiScreen> {
-  static const _apiBaseUrl = String.fromEnvironment('VIRIL_AI_API_URL',
-    defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev');
+  // Keep the production app on the production Worker, but route this
+  // Vercel Preview build to the matching Cloudflare Preview Worker.
+  String get _apiBaseUrl {
+    final host = Uri.base.host.toLowerCase();
+    if (host == 'viril-top-git-preview-viril-ai-auth-fix-userqwertyuiopplus-5244.vercel.app') {
+      return 'https://494fa64f-viril-top.userqwertyuiopplus.workers.dev';
+    }
+    return const String.fromEnvironment(
+      'VIRIL_AI_API_URL',
+      defaultValue: 'https://viril-top.userqwertyuiopplus.workers.dev',
+    );
+  }
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final _focus = FocusNode();
