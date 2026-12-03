@@ -81,21 +81,21 @@ async function authenticate(request: Request, env: Env): Promise<string | null> 
 }
 
 
-async function reserveAiUsage(env: Env, userId: string): Promise<"ok" | "user_daily"> {
+async function reserveAiUsage(env: Env, scopeKey: string): Promise<"ok" | "daily"> {
   const dayKey = new Date().toISOString().slice(0, 10);
   const result = await env.DB.prepare(
     "INSERT INTO ai_usage_counters (scope_key, period_key, request_count) VALUES (?1, ?2, 1) " +
     "ON CONFLICT(scope_key, period_key) DO UPDATE SET request_count = request_count + 1 " +
     "WHERE request_count < ?3",
-  ).bind(`user:${userId}`, dayKey, USER_DAILY_REQUEST_LIMIT).run();
-  return result.meta.changes === 1 ? "ok" : "user_daily";
+  ).bind(scopeKey, dayKey, USER_DAILY_REQUEST_LIMIT).run();
+  return result.meta.changes === 1 ? "ok" : "daily";
 }
 
-async function getUserDailyRequestCount(env: Env, userId: string): Promise<number> {
+async function getDailyRequestCount(env: Env, scopeKey: string): Promise<number> {
   const dayKey = new Date().toISOString().slice(0, 10);
   const row = await env.DB.prepare(
     "SELECT request_count FROM ai_usage_counters WHERE scope_key = ?1 AND period_key = ?2",
-  ).bind(`user:${userId}`, dayKey).first<{ request_count: number }>();
+  ).bind(scopeKey, dayKey).first<{ request_count: number }>();
   return Number(row?.request_count ?? 0);
 }
 
@@ -234,14 +234,18 @@ export default {
       return json({ error: "Not found" }, 404);
     }
 
-    let userId: string | null;
+    // Registered users use their verified Supabase UUID; visitors use a persistent browser ID.
+    let userId: string | null = null;
     try {
       userId = await authenticate(request, env);
     } catch (error) {
-      console.error("Supabase token validation failed for AI", error);
-      return json({ error: "Сервис авторизации временно недоступен. Попробуй позже." }, 503);
+      console.warn("Optional Supabase identity validation failed; using guest quota", error);
     }
-    if (!userId) return json({ error: "Для использования Viril AI войди в свой аккаунт." }, 401);
+    const guestId = request.headers.get("X-Viril-Guest-ID") ?? "";
+    if (!userId && !/^[a-f0-9]{32}$/.test(guestId)) {
+      return json({ error: "Guest identifier is missing or invalid" }, 400);
+    }
+    const usageScope = userId ? "user:" + userId : "guest:" + guestId;
 
     let body: { messages?: unknown };
     try {
@@ -262,12 +266,12 @@ export default {
       ...message,
       content: message.content.replace(/\*/g, "").trim(),
     }));
-    const usage = await reserveAiUsage(env, userId);
-    if (usage === "user_daily") {
+    const usage = await reserveAiUsage(env, usageScope);
+    if (usage === "daily") {
       return json({
         error: "Дневной лимит Viril AI исчерпан. Новые запросы станут доступны завтра.",
         limitReached: true,
-        limitType: "user_daily",
+        limitType: userId ? "user_daily" : "guest_daily",
       }, 429);
     }
 
@@ -304,7 +308,7 @@ export default {
         return json({ error: "The AI model returned no text. Check the Worker logs for the model response format." }, 502);
       }
 
-      const dailyCount = await getUserDailyRequestCount(env, userId);
+      const dailyCount = await getDailyRequestCount(env, usageScope);
       return json({
         response: cleanAssistantText(responseText),
         dailyLimitReached: dailyCount >= USER_DAILY_REQUEST_LIMIT,
