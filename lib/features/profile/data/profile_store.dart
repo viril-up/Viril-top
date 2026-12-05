@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/progress_sync_service.dart';
+import '../../../core/services/public_profile_service.dart';
 
 class ProfileStore extends ChangeNotifier {
   ProfileStore._();
@@ -111,6 +112,7 @@ class ProfileStore extends ChangeNotifier {
     notifyListeners();
     // Progress is synchronized only after Supabase has supplied a verified user.
     await ProgressSyncService.instance.syncForCurrentUser();
+    await PublicProfileService.publishCurrentUser();
   }
 
   String _generateDemoId() {
@@ -136,6 +138,7 @@ class ProfileStore extends ChangeNotifier {
     await prefs.setInt(_avatarKey, _avatarIndex);
     await prefs.setInt(_frameKey, _frameIndex);
     notifyListeners();
+    await PublicProfileService.publishCurrentUser();
   }
 
   Future<void> resetLocalProfile() async {
