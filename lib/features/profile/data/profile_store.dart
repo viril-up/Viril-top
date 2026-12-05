@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/progress_sync_service.dart';
-import '../../../core/services/public_profile_service.dart';
+import '../../viril_identity/data/public_profile_service.dart';
 
 class ProfileStore extends ChangeNotifier {
   ProfileStore._();
