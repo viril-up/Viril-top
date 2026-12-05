@@ -52,12 +52,15 @@ class PublicProfileService {
       );
       final metadata = user.userMetadata ?? const <String, dynamic>{};
       final metadataName = (metadata['full_name'] ?? metadata['name'] ?? '').toString();
-      final nickname = (prefs.getString(_nameKey) ?? metadataName).trim();
+      final savedName = prefs.getString(_nameKey);
+      final nickname = ((savedName == null || savedName == 'Путник')
+          ? metadataName.isNotEmpty ? metadataName : (savedName ?? 'Путник')
+          : savedName).trim();
 
       await client.from('viril_public_profiles').upsert({
         'user_id': user.id,
         'nickname': nickname.isEmpty ? 'Путник' : nickname,
-        'bio': prefs.getString(_bioKey) ?? '',
+        'bio': prefs.getString(_bioKey) ?? 'Мой путь начинается сегодня.',
         'avatar_index': prefs.getInt(_avatarKey) ?? 0,
         'frame_index': prefs.getInt(_frameKey) ?? 0,
         'xp': xp,
