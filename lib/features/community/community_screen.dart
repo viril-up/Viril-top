@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/viril_colors.dart';
-import 'public_profile_screen.dart';
+import '../viril_identity/presentation/public_profile_screen.dart';
 
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key, this.initialTab = 0});
