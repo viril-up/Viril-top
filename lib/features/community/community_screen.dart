@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/viril_colors.dart';
+import '../viril_identity/presentation/public_profile_screen.dart';
 
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key, this.initialTab = 0});
@@ -127,6 +128,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
     } catch (e) { _message(_friendlyError(e)); }
   }
 
+  Future<void> _openPublicProfile(Map<String, dynamic> person) async {
+    final userId = person['user_id']?.toString() ?? '';
+    if (userId.isEmpty || !mounted) return;
+    await Navigator.push(context, MaterialPageRoute(
+      builder: (_) => PublicProfileScreen(person: person),
+    ));
+  }
+
   Future<void> _openChat(Map<String, dynamic> person) async {
     try {
       final id = await _db.rpc('viril_create_dm', params: {'p_friend_id': person['user_id']});
@@ -163,12 +172,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         titleSpacing: 20,
-        title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Личные сообщения', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.4)),
-          SizedBox(height: 2),
-          Text('ТВОЁ ПРОСТРАНСТВО ДЛЯ ОБЩЕНИЯ',
-            style: TextStyle(fontSize: 9, letterSpacing: 1.5, color: VirilColors.muted, fontWeight: FontWeight.w800)),
-        ]),
+        title: const Text('Личные сообщения',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.4)),
         actions: [
           IconButton(tooltip: 'Обновить', onPressed: _refresh,
             icon: const Icon(Icons.refresh_rounded, color: VirilColors.ice)),
@@ -178,31 +183,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       body: SafeArea(top: false, child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [Color(0xFF1D3047), Color(0xFF111923), Color(0xFF0B1017)]),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .28)),
-              boxShadow: [BoxShadow(color: VirilColors.navy.withValues(alpha: .22), blurRadius: 22, offset: const Offset(0, 8))],
-            ),
-            child: Row(children: [
-              Container(width: 48, height: 48,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: VirilColors.chartBlue.withValues(alpha: .15),
-                  border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .4))),
-                child: const Icon(Icons.forum_rounded, color: VirilColors.chartBlueLight, size: 25)),
-              const SizedBox(width: 13),
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('На связи с близкими', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                SizedBox(height: 4),
-                Text('Общайся с друзьями в своём кругу Viril.',
-                  style: TextStyle(fontSize: 12, height: 1.35, color: VirilColors.muted)),
-              ])),
-            ]),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(color: VirilColors.black.withValues(alpha: .82),
@@ -320,14 +301,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       minVerticalPadding: 8,
-      leading: CircleAvatar(
-        radius: 27,
-        backgroundColor: VirilColors.navyLight,
-        backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
-        child: avatarUrl.isEmpty
-          ? Text(name.isEmpty ? 'V' : name[0].toUpperCase(),
-              style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 19, fontWeight: FontWeight.w900))
-          : null,
+      leading: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openPublicProfile(p),
+        child: CircleAvatar(
+          radius: 27,
+          backgroundColor: VirilColors.navyLight,
+          backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+          child: avatarUrl.isEmpty
+            ? Text(name.isEmpty ? 'V' : name[0].toUpperCase(),
+                style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 19, fontWeight: FontWeight.w900))
+            : null,
+        ),
       ),
       title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: -.2)),

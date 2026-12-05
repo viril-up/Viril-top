@@ -8,6 +8,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/viril_store.dart';
 import '../../features/goals/data/goal_store.dart';
+import '../../features/habits/data/habit_store.dart';
+import '../../features/viril_identity/data/public_profile_service.dart';
 
 class ProgressSyncService {
   ProgressSyncService._();
@@ -34,6 +36,7 @@ class ProgressSyncService {
     try {
       await VirilStore.instance.initialize();
       await GoalStore.instance.initialize();
+      await HabitStore.instance.initialize();
       final prefs = await SharedPreferences.getInstance();
       final localOwner = prefs.getString(_ownerKey);
 
@@ -46,6 +49,7 @@ class ProgressSyncService {
           _syncedUserId = user.id;
           await prefs.setString(_ownerKey, user.id);
           _attachListeners();
+          await PublicProfileService.publishCurrentUser();
           return;
         }
       }
@@ -62,6 +66,7 @@ class ProgressSyncService {
         _syncedUserId = user.id;
         await prefs.setString(_ownerKey, user.id);
         _attachListeners();
+        await PublicProfileService.publishCurrentUser();
         return;
       }
 
@@ -121,6 +126,7 @@ class ProgressSyncService {
     if (_listenersAttached) return;
     VirilStore.instance.addListener(_scheduleUpload);
     GoalStore.instance.addListener(_scheduleUpload);
+    HabitStore.instance.addListener(_scheduleUpload);
     _listenersAttached = true;
   }
 
@@ -146,6 +152,7 @@ class ProgressSyncService {
       final saved = await _putSnapshot(token, await _buildSnapshot(), _revision);
       if (saved != null) {
         _revision = (saved['revision'] as num?)?.toInt() ?? (_revision + 1);
+        await PublicProfileService.publishCurrentUser();
         return;
       }
       final latest = await _getSnapshot(token);
