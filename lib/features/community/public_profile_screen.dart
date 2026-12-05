@@ -176,15 +176,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         ]),
                         const SizedBox(height: 8),
                         Row(children: [
-                          Expanded(child: _metric('\${_number('active_days')}', 'АКТИВНЫХ ДНЕЙ', Icons.local_fire_department_rounded, VirilColors.lava)),
+                          Expanded(child: _metric('${_number('active_days')}', 'АКТИВНЫХ ДНЕЙ', Icons.local_fire_department_rounded, VirilColors.lava)),
                           const SizedBox(width: 8),
-                          Expanded(child: _metric('\${_number('completed_tasks')}', 'ВЫПОЛНЕНО ЗАДАЧ', Icons.task_alt_rounded, VirilColors.ice)),
+                          Expanded(child: _metric('${_number('completed_tasks')}', 'ВЫПОЛНЕНО ЗАДАЧ', Icons.task_alt_rounded, VirilColors.ice)),
                         ]),
                         const SizedBox(height: 8),
                         Row(children: [
-                          Expanded(child: _metric('\${_number('completed_goals')}', 'ЗАВЕРШЕНО ЦЕЛЕЙ', Icons.flag_rounded, VirilColors.gold)),
+                          Expanded(child: _metric('${_number('completed_goals')}', 'ЗАВЕРШЕНО ЦЕЛЕЙ', Icons.flag_rounded, VirilColors.gold)),
                           const SizedBox(width: 8),
-                          Expanded(child: _metric('\${_number('habit_completions')}', 'ОТМЕТОК ПРИВЫЧЕК', Icons.repeat_rounded, VirilColors.violet)),
+                          Expanded(child: _metric('${_number('habit_completions')}', 'ОТМЕТОК ПРИВЫЧЕК', Icons.repeat_rounded, VirilColors.violet)),
                         ]),
                       ]),
                     ),
@@ -193,7 +193,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     const SizedBox(height: 12),
                     _sectionCard(
                       title: 'ДОСТИЖЕНИЯ',
-                      trailing: Text('\${achievements.length}',
+                      trailing: Text('${achievements.length}',
                           style: const TextStyle(color: VirilColors.gold, fontWeight: FontWeight.w900)),
                       child: achievements.isEmpty
                           ? const Text('Первые награды ещё впереди.',
@@ -240,7 +240,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     ],
                     const SizedBox(height: 12),
                     Center(child: Text(
-                      'VIRIL ID  \${publicId.isEmpty ? '—' : publicId}',
+                      'VIRIL ID  ${publicId.isEmpty ? '—' : publicId}',
                       style: const TextStyle(color: VirilColors.muted, fontSize: 9,
                           letterSpacing: 1.4, fontWeight: FontWeight.w800),
                     )),
@@ -288,7 +288,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         Text(nickname, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text('@\${(_profile['nickname'] ?? 'member').toString()}',
+        Text('@${(_profile['nickname'] ?? 'member').toString()}',
             style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 12, fontWeight: FontWeight.w700)),
         if (publicId.isNotEmpty) ...[
           const SizedBox(height: 5),
@@ -374,10 +374,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(league.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: VirilColors.gold)),
-            Text('Лига \${league.number} из 60 · Уровень \${LeagueSystem.globalLevelForXp(xp)}',
+            Text('Лига ${league.number} из 60 · Уровень ${LeagueSystem.globalLevelForXp(xp)}',
                 style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
           ])),
-          Text('ЭПОХА \${league.epochNumber}', style: const TextStyle(
+          Text('ЭПОХА ${league.epochNumber}', style: const TextStyle(
               color: VirilColors.ice, fontSize: 9, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 12),
@@ -390,7 +390,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
               backgroundColor: VirilColors.line, color: VirilColors.gold),
         ),
         const SizedBox(height: 5),
-        Text('\${xp % 300} / 300 XP до следующей лиги',
+        Text('${xp % 300} / 300 XP до следующей лиги',
             style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
       ]),
     );
