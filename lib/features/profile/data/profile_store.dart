@@ -152,6 +152,7 @@ class ProfileStore extends ChangeNotifier {
     _avatarIndex = 0;
     _frameIndex = 0;
     notifyListeners();
+    await PublicProfileService.publishCurrentUser();
   }
 
   @override
