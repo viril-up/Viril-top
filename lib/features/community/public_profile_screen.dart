@@ -260,7 +260,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     final avatarIndex = (_stats['avatar_index'] as num?)?.toInt() ?? 0;
     final frameIndex = (_stats['frame_index'] as num?)?.toInt() ?? -1;
     final avatarUrl = (_profile['avatar_url'] ?? '').toString();
-    final icon = avatarIndex < 0 ? null : _avatarIcons[avatarIndex.clamp(0, _avatarIcons.length - 1)];
+    final icon = avatarIndex < 0 ? null : _avatarIcons[avatarIndex.clamp(0, _avatarIcons.length - 1).toInt()];
     final avatar = SizedBox(
       width: 92,
       height: 92,
