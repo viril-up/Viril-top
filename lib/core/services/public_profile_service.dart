@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,13 +17,17 @@ class PublicProfileService {
   static const _bioKey = 'viril.profile.bio.v1';
   static const _avatarKey = 'viril.profile.avatar.v1';
   static const _frameKey = 'viril.profile.frame.v1';
+  static bool _listenersAttached = false;
+  static bool _publishing = false;
+  static Timer? _publishTimer;
 
   static Future<void> publishCurrentUser() async {
     if (!SupabaseService.isInitialized) return;
     final client = SupabaseService.client;
     final user = client.auth.currentUser;
-    if (user == null || (user.isAnonymous)) return;
+    if (user == null || user.isAnonymous || _publishing) return;
 
+    _publishing = true;
     try {
       await Future.wait([
         VirilStore.instance.initialize(),
@@ -32,6 +38,7 @@ class PublicProfileService {
       final stats = VirilStore.instance;
       final goals = GoalStore.instance;
       final habits = HabitStore.instance;
+      _attachListeners();
       final xp = stats.xp;
       final league = LeagueSystem.forXp(xp);
       final level = LeagueSystem.globalLevelForXp(xp);
@@ -71,7 +78,22 @@ class PublicProfileService {
     } catch (error) {
       // Public profile publishing must never interrupt local progress or messaging.
       debugPrint('Viril public profile sync skipped: $error');
+    } finally {
+      _publishing = false;
     }
+  }
+
+  static void _attachListeners() {
+    if (_listenersAttached) return;
+    VirilStore.instance.addListener(_schedulePublish);
+    GoalStore.instance.addListener(_schedulePublish);
+    HabitStore.instance.addListener(_schedulePublish);
+    _listenersAttached = true;
+  }
+
+  static void _schedulePublish() {
+    _publishTimer?.cancel();
+    _publishTimer = Timer(const Duration(milliseconds: 900), publishCurrentUser);
   }
 
   static List<String> _achievements({
