@@ -57,9 +57,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       final profileRow = await _db.from('profiles')
           .select('user_id,public_id,nickname,full_name,avatar_url')
           .eq('user_id', _userId).maybeSingle();
-      final statsRow = await _db.from('viril_public_profiles')
-          .select('nickname,bio,avatar_index,frame_index,xp,level,league_number,league_name,epoch_number,epoch_name,active_days,completed_tasks,completed_goals,completed_steps,habit_completions,achievement_count,achievements,updated_at')
-          .eq('user_id', _userId).maybeSingle();
+      Map<String, dynamic>? statsRow;
+      try {
+        statsRow = await _db.from('viril_public_profiles')
+            .select('nickname,bio,avatar_index,frame_index,xp,level,league_number,league_name,epoch_number,epoch_name,active_days,completed_tasks,completed_goals,completed_steps,habit_completions,achievement_count,achievements,updated_at')
+            .eq('user_id', _userId).maybeSingle();
+      } catch (_) {
+        // The public stats migration may not have been applied yet; keep basic profile viewing available.
+        statsRow = null;
+      }
 
       var isFriend = false;
       var requestSent = false;
@@ -288,7 +294,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         Text(nickname, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text('@${(_profile['nickname'] ?? 'member').toString()}',
+        Text('@${(_stats['nickname'] ?? _profile['nickname'] ?? 'member').toString()}',
             style: const TextStyle(color: VirilColors.chartBlueLight, fontSize: 12, fontWeight: FontWeight.w700)),
         if (publicId.isNotEmpty) ...[
           const SizedBox(height: 5),
