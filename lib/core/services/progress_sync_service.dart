@@ -9,7 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/viril_store.dart';
 import '../../features/goals/data/goal_store.dart';
 import '../../features/habits/data/habit_store.dart';
-import 'public_profile_service.dart';
+import '../../features/viril_identity/data/public_profile_service.dart';
 
 class ProgressSyncService {
   ProgressSyncService._();
