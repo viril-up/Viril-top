@@ -83,21 +83,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         FilledButton(style: FilledButton.styleFrom(backgroundColor: VirilColors.lavaDeep),
           onPressed: () => Navigator.pop(ctx, true), child: const Text('Подтвердить')),
       ]));
-  void _privacy() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _InfoPage(
-    title: 'Конфиденциальность', sections: [
-      ('Локальное хранение', 'На текущем этапе задачи, XP и данные профиля сохраняются локально на устройстве с помощью SharedPreferences.'),
-      ('Передача данных', 'Регистрация через Google и серверная синхронизация пока не подключены. Мировой рейтинг не получает персональные данные, так как серверная лига ещё не запущена.'),
-      ('Удаление', 'Локальные данные можно сбросить или удалить через настройки. Удаление приложения также может удалить локальные данные в зависимости от устройства.'),
-      ('Контакты', 'По вопросам конфиденциальности: VirilSupport@gmail.com.'),
-    ])));
-  void _about() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _InfoPage(
-    title: 'О приложении', sections: [
-      ('Viril', 'Viril — система комплексного саморазвития, дисциплины и целей.'),
-      ('Версия', 'Версия приложения: 1.0.0.'),
-      ('Разделы', 'Главная, Развитие, Ресурсы, Прогресс и Профиль.'),
-      ('Поддержка', 'VirilSupport@gmail.com · Telegram: @Virilgo.'),
-    ])));
-}
 class _GroupTitle extends StatelessWidget {
   const _GroupTitle(this.text); final String text;
   @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 10, left: 3),
