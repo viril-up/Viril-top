@@ -219,7 +219,6 @@ class VirilStore extends ChangeNotifier {
     final parts = dayKey.split('-').map(int.parse).toList();
     final date = DateTime(parts[0], parts[1], parts[2]);
     await _preferences?.setStringList(_habitRewardsKey, _habitRewards.toList());
-    await _preferences?.setStringList(_achievementRewardsKey, _achievementRewards.toList());
     await _preferences?.setInt(_xpKey, _xp);
     await _recordActivity(xpDelta: 5, date: date); notifyListeners(); return true;
   }
