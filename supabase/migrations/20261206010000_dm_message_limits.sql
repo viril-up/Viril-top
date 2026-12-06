@@ -17,6 +17,8 @@ begin
     raise exception 'Invalid message sender';
   end if;
 
+  new.created_at := clock_timestamp();
+
   if new.body is null or char_length(btrim(new.body)) = 0 then
     raise exception 'DM message cannot be empty';
   end if;
@@ -32,6 +34,7 @@ begin
     into v_last_message_at
     from public.dm_messages m
    where m.sender_id = v_user
+     and m.conversation_id = new.conversation_id
    order by m.created_at desc
    limit 1;
 
