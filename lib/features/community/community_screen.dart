@@ -367,7 +367,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
     final next = _nextSendAt;
     if (next == null) return 0;
     final milliseconds = next.difference(DateTime.now()).inMilliseconds;
-    return ((milliseconds + 999) ~/ 1000).clamp(0, 30);
+    return ((milliseconds + 999) ~/ 1000).clamp(0, 30).toInt();
   }
 
   @override
