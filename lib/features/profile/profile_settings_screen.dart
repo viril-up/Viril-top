@@ -54,12 +54,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         subtitle: 'Удалить XP, задачи, активность и записи', color: VirilColors.lava, onTap: _confirmReset),
       _SettingTile(icon: Icons.delete_forever_rounded, title: 'Удаление аккаунта',
         subtitle: 'Удалить локальный профиль и прогресс', color: VirilColors.lava, onTap: _confirmDelete),
-      const SizedBox(height: 16),
-      const _GroupTitle('ИНФОРМАЦИЯ'),
-      _SettingTile(icon: Icons.lock_outline_rounded, title: 'Конфиденциальность',
-        subtitle: 'Как хранятся и используются данные', onTap: _privacy),
-      _SettingTile(icon: Icons.info_outline_rounded, title: 'О приложении',
-        subtitle: 'Версия, назначение и контакты', onTap: _about),
     ]),
   );
   Future<void> _confirmReset() async {
