@@ -83,6 +83,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         FilledButton(style: FilledButton.styleFrom(backgroundColor: VirilColors.lavaDeep),
           onPressed: () => Navigator.pop(ctx, true), child: const Text('Подтвердить')),
       ]));
+}
+
 class _GroupTitle extends StatelessWidget {
   const _GroupTitle(this.text); final String text;
   @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 10, left: 3),
