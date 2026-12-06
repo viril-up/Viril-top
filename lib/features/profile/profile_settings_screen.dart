@@ -100,22 +100,6 @@ class _SettingTile extends StatelessWidget {
       subtitle: Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
       trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted))));
 }
-class _InfoPage extends StatelessWidget {
-  const _InfoPage({required this.title, required this.sections});
-  final String title; final List<(String,String)> sections;
-  @override Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), ),
-    body: ListView(padding: const EdgeInsets.all(18), children: [
-      for (final section in sections) Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(17), border: Border.all(color: VirilColors.line)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(section.$1, style: const TextStyle(color: VirilColors.gold, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 8), Text(section.$2, style: const TextStyle(color: VirilColors.muted, height: 1.5, fontSize: 12)),
-        ])),
-    ]));
-}
-
-
 class _MusicSettingsCard extends StatelessWidget {
   const _MusicSettingsCard();
 
