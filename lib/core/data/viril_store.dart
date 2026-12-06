@@ -16,6 +16,7 @@ class VirilStore extends ChangeNotifier {
   static const _vcoinKey = 'viril.vcoin.v1';
   static const _coinRewardedTasksKey = 'viril.vcoin_rewarded_tasks.v1';
   static const _purchasedItemsKey = 'viril.store_purchases.v1';
+  static const _achievementRewardsKey = 'viril.achievement_rewards.v1';
   SharedPreferences? _preferences;
   List<VirilTask> _tasks = [];
   int _xp = 0;
@@ -23,6 +24,7 @@ class VirilStore extends ChangeNotifier {
   final Set<String> _coinRewardedTasks = <String>{};
   final Set<String> _purchasedItems = <String>{};
   final Set<String> _habitRewards = <String>{};
+  final Set<String> _achievementRewards = <String>{};
   final Set<String> _activeDays = <String>{};
   final Map<String, int> _dailyXp = <String, int>{};
   final List<Map<String, String>> _journalEntries = [];
@@ -38,6 +40,18 @@ class VirilStore extends ChangeNotifier {
   int get vcoins => _vcoins;
   bool ownsStoreItem(String id) => _purchasedItems.contains(id);
   int get purchasedItemsCount => _purchasedItems.length;
+  Set<String> get earnedAchievements => Set.unmodifiable(_achievementRewards);
+
+  Future<bool> awardAchievement(String achievementId) async {
+    await initialize();
+    final id = achievementId.trim();
+    if (id.isEmpty || !_achievementRewards.add(id)) return false;
+    _vcoins = (_vcoins + 1).clamp(0, 999999).toInt();
+    await _preferences?.setInt(_vcoinKey, _vcoins);
+    await _preferences?.setStringList(_achievementRewardsKey, _achievementRewards.toList()..sort());
+    notifyListeners();
+    return true;
+  }
   Future<bool> purchaseStoreItem(String id, int price) async {
     await initialize();
     if (_purchasedItems.contains(id)) return true;
@@ -107,6 +121,7 @@ class VirilStore extends ChangeNotifier {
     _coinRewardedTasks.addAll(_preferences!.getStringList(_coinRewardedTasksKey) ?? <String>[]);
     _purchasedItems.addAll(_preferences!.getStringList(_purchasedItemsKey) ?? <String>[]);
     _habitRewards.addAll(_preferences!.getStringList(_habitRewardsKey) ?? <String>[]);
+    _achievementRewards.addAll(_preferences!.getStringList(_achievementRewardsKey) ?? <String>[]);
     _activeDays.addAll(_preferences!.getStringList(_activeDaysKey) ?? <String>[]);
     final rawDaily = _preferences!.getString(_dailyXpKey);
     if (rawDaily != null) {
@@ -179,11 +194,6 @@ class VirilStore extends ChangeNotifier {
     } else {
       final completedAt = DateTime.now();
       _tasks[index] = task.copyWith(completed: true, completedAt: completedAt);
-      if (_coinRewardedTasks.add(task.id)) {
-        _vcoins = (_vcoins + 1).clamp(0, 999999).toInt();
-        await _preferences?.setInt(_vcoinKey, _vcoins);
-        await _preferences?.setStringList(_coinRewardedTasksKey, _coinRewardedTasks.toList());
-      }
       _xp = (_xp + task.xpReward).clamp(0, 999999).toInt();
       await _recordActivity(xpDelta: task.xpReward, date: completedAt);
     }
@@ -206,11 +216,10 @@ class VirilStore extends ChangeNotifier {
     await initialize();
     final rewardKey = '$habitId:$dayKey'; if (!_habitRewards.add(rewardKey)) return false;
     _xp = (_xp + 5).clamp(0, 999999).toInt();
-    _vcoins = (_vcoins + 1).clamp(0, 999999).toInt();
-    await _preferences?.setInt(_vcoinKey, _vcoins);
     final parts = dayKey.split('-').map(int.parse).toList();
     final date = DateTime(parts[0], parts[1], parts[2]);
     await _preferences?.setStringList(_habitRewardsKey, _habitRewards.toList());
+    await _preferences?.setStringList(_achievementRewardsKey, _achievementRewards.toList());
     await _preferences?.setInt(_xpKey, _xp);
     await _recordActivity(xpDelta: 5, date: date); notifyListeners(); return true;
   }
@@ -229,6 +238,7 @@ class VirilStore extends ChangeNotifier {
     'coinRewardedTasks': _coinRewardedTasks.toList(),
     'purchasedItems': _purchasedItems.toList(),
     'habitRewards': _habitRewards.toList(),
+    'achievementRewards': _achievementRewards.toList(),
     'activeDays': _activeDays.toList(),
     'dailyXp': _dailyXp,
     'journalEntries': _journalEntries,
@@ -251,6 +261,9 @@ class VirilStore extends ChangeNotifier {
     _habitRewards
       ..clear()
       ..addAll((data['habitRewards'] as List<dynamic>? ?? []).whereType<String>());
+    _achievementRewards
+      ..clear()
+      ..addAll((data['achievementRewards'] as List<dynamic>? ?? []).whereType<String>());
     _activeDays
       ..clear()
       ..addAll((data['activeDays'] as List<dynamic>? ?? []).whereType<String>());
@@ -284,9 +297,9 @@ class VirilStore extends ChangeNotifier {
   Future<void> resetProgress() async {
     await initialize();
     _tasks.clear(); _xp = 0; _vcoins = 0; _coinRewardedTasks.clear();
-    _purchasedItems.clear(); _habitRewards.clear(); _activeDays.clear();
+    _purchasedItems.clear(); _habitRewards.clear(); _achievementRewards.clear(); _activeDays.clear();
     _dailyXp.clear(); _journalEntries.clear(); _gratitudeEntries.clear();
-    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey]) {
+    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey]) {
       await _preferences?.remove(key);
     }
     notifyListeners();
