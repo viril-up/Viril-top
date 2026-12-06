@@ -65,30 +65,15 @@ class _VirilSplashScreenState extends State<VirilSplashScreen>
             scale: _scale,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRect(
-                  child: SizedBox(
-                    width: 300,
-                    height: 300,
-                    child: Image.asset(
-                      'assets/splash/splash-logo.png .png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.change_history_rounded,
-                        color: Colors.white,
-                        size: 132,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Viril',
+              children: const [
+                Text(
+                  'V',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 5.5,
+                    fontSize: 190,
+                    height: 1,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -12,
                   ),
                 ),
               ],
