@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/supabase_service.dart';
@@ -358,10 +359,58 @@ class _DirectChatScreen extends StatefulWidget {
 class _DirectChatScreenState extends State<_DirectChatScreen> {
   final _controller = TextEditingController();
   bool _sending = false;
+  DateTime? _nextSendAt;
+  Timer? _cooldownTimer;
   SupabaseClient get _db => SupabaseService.client;
 
+  int get _secondsRemaining {
+    final next = _nextSendAt;
+    if (next == null) return 0;
+    return next.difference(DateTime.now()).inSeconds.clamp(0, 30);
+  }
+
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void initState() {
+    super.initState();
+    _loadCooldown();
+  }
+
+  Future<void> _loadCooldown() async {
+    final user = _db.auth.currentUser;
+    if (user == null) return;
+    try {
+      final row = await _db.from('dm_messages').select('created_at')
+          .eq('conversation_id', widget.conversationId)
+          .eq('sender_id', user.id)
+          .order('created_at', ascending: false).limit(1).maybeSingle();
+      if (!mounted || row == null) return;
+      _startCooldown(DateTime.parse(row['created_at'].toString()));
+    } catch (_) {
+      // The database trigger remains authoritative if cooldown history cannot be loaded.
+    }
+  }
+
+  void _startCooldown(DateTime sentAt) {
+    _nextSendAt = sentAt.add(const Duration(seconds: 30));
+    _cooldownTimer?.cancel();
+    if (_secondsRemaining == 0) return;
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _secondsRemaining == 0) {
+        timer.cancel();
+        return;
+      }
+      setState(() {});
+    });
+  }
+
+  Future<void> _openProfile() async {
+    await Navigator.push(context, MaterialPageRoute(
+      builder: (_) => PublicProfileScreen(person: widget.person),
+    ));
+  }
+
+  @override
+  void dispose() { _cooldownTimer?.cancel(); _controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -379,12 +428,19 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
             child: avatarUrl.isEmpty ? Text(name.isEmpty ? 'V' : name[0].toUpperCase(),
               style: const TextStyle(color: VirilColors.chartBlueLight, fontWeight: FontWeight.w900)) : null),
           const SizedBox(width: 11),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            Text('@${widget.person['nickname'] ?? ''}  ·  ЛИЧНЫЙ ДИАЛОГ',
-              style: const TextStyle(fontSize: 10, letterSpacing: .5, color: VirilColors.muted)),
-          ])),
+          Expanded(child: InkWell(
+            onTap: _openProfile,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                Text('@${widget.person['nickname'] ?? ''}  ·  ЛИЧНЫЙ ДИАЛОГ',
+                  style: const TextStyle(fontSize: 10, letterSpacing: .5, color: VirilColors.muted)),
+              ]),
+            ),
+          )),
         ]),
       ),
       body: Column(children: [
@@ -426,12 +482,18 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
             border: Border(top: BorderSide(color: VirilColors.line.withValues(alpha: .8)))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(child: TextField(
-              controller: _controller, minLines: 1, maxLines: 5,
+              controller: _controller, minLines: 1, maxLines: 2,
+              maxLength: 30,
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(fontSize: 15, height: 1.4),
               decoration: InputDecoration(
                 hintText: 'Написать сообщение…',
                 hintStyle: const TextStyle(fontSize: 14, color: VirilColors.subdued),
+                helperText: _secondsRemaining > 0
+                    ? 'Следующее сообщение через ${_secondsRemaining} сек.'
+                    : 'До 30 символов · интервал 30 секунд',
+                helperStyle: const TextStyle(color: VirilColors.muted, fontSize: 10),
+                counterStyle: const TextStyle(color: VirilColors.subdued, fontSize: 10),
                 filled: true, fillColor: VirilColors.stone,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(22),
@@ -444,7 +506,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
             )),
             const SizedBox(width: 9),
             SizedBox(width: 50, height: 50, child: IconButton.filled(
-              onPressed: _sending ? null : _send,
+              onPressed: (_sending || _secondsRemaining > 0) ? null : _send,
               icon: _sending ? const SizedBox(width: 19, height: 19,
                 child: CircularProgressIndicator(strokeWidth: 2, color: VirilColors.black))
                 : const Icon(Icons.arrow_upward_rounded, size: 23),
@@ -477,17 +539,33 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
     final body = _controller.text.trim();
     final user = _db.auth.currentUser;
     if (body.isEmpty || user == null || _sending) return;
+    if (body.runes.length > 30) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Сообщение должно содержать не более 30 символов.')));
+      return;
+    }
+    if (_secondsRemaining > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Подожди ещё ${_secondsRemaining} секунд перед отправкой.')));
+      return;
+    }
     setState(() => _sending = true);
     try {
-      await _db.from('dm_messages').insert({
+      final inserted = await _db.from('dm_messages').insert({
         'conversation_id': widget.conversationId,
         'sender_id': user.id,
         'body': body,
-      });
+      }).select('created_at').single();
       _controller.clear();
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сообщение не отправлено. Проверь подключение.')));
+      _startCooldown(DateTime.parse(inserted['created_at'].toString()));
+    } catch (error) {
+      final text = error.toString();
+      final message = text.contains('DM message rate limit')
+          ? 'Подожди 30 секунд между сообщениями.'
+          : text.contains('DM message too long')
+              ? 'Сообщение должно содержать не более 30 символов.'
+              : 'Сообщение не отправлено. Проверь подключение.';
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     } finally { if (mounted) setState(() => _sending = false); }
   }
 }
