@@ -54,12 +54,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         subtitle: 'Удалить XP, задачи, активность и записи', color: VirilColors.lava, onTap: _confirmReset),
       _SettingTile(icon: Icons.delete_forever_rounded, title: 'Удаление аккаунта',
         subtitle: 'Удалить локальный профиль и прогресс', color: VirilColors.lava, onTap: _confirmDelete),
-      const SizedBox(height: 16),
-      const _GroupTitle('ИНФОРМАЦИЯ'),
-      _SettingTile(icon: Icons.lock_outline_rounded, title: 'Конфиденциальность',
-        subtitle: 'Как хранятся и используются данные', onTap: _privacy),
-      _SettingTile(icon: Icons.info_outline_rounded, title: 'О приложении',
-        subtitle: 'Версия, назначение и контакты', onTap: _about),
     ]),
   );
   Future<void> _confirmReset() async {
@@ -89,21 +83,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         FilledButton(style: FilledButton.styleFrom(backgroundColor: VirilColors.lavaDeep),
           onPressed: () => Navigator.pop(ctx, true), child: const Text('Подтвердить')),
       ]));
-  void _privacy() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _InfoPage(
-    title: 'Конфиденциальность', sections: [
-      ('Локальное хранение', 'На текущем этапе задачи, XP и данные профиля сохраняются локально на устройстве с помощью SharedPreferences.'),
-      ('Передача данных', 'Регистрация через Google и серверная синхронизация пока не подключены. Мировой рейтинг не получает персональные данные, так как серверная лига ещё не запущена.'),
-      ('Удаление', 'Локальные данные можно сбросить или удалить через настройки. Удаление приложения также может удалить локальные данные в зависимости от устройства.'),
-      ('Контакты', 'По вопросам конфиденциальности: VirilSupport@gmail.com.'),
-    ])));
-  void _about() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _InfoPage(
-    title: 'О приложении', sections: [
-      ('Viril', 'Viril — система комплексного саморазвития, дисциплины и целей.'),
-      ('Версия', 'Версия приложения: 1.0.0.'),
-      ('Разделы', 'Главная, Развитие, Ресурсы, Прогресс и Профиль.'),
-      ('Поддержка', 'VirilSupport@gmail.com · Telegram: @Virilgo.'),
-    ])));
 }
+
 class _GroupTitle extends StatelessWidget {
   const _GroupTitle(this.text); final String text;
   @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 10, left: 3),
@@ -119,22 +100,6 @@ class _SettingTile extends StatelessWidget {
       subtitle: Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
       trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted))));
 }
-class _InfoPage extends StatelessWidget {
-  const _InfoPage({required this.title, required this.sections});
-  final String title; final List<(String,String)> sections;
-  @override Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), ),
-    body: ListView(padding: const EdgeInsets.all(18), children: [
-      for (final section in sections) Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(17), border: Border.all(color: VirilColors.line)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(section.$1, style: const TextStyle(color: VirilColors.gold, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 8), Text(section.$2, style: const TextStyle(color: VirilColors.muted, height: 1.5, fontSize: 12)),
-        ])),
-    ]));
-}
-
-
 class _MusicSettingsCard extends StatelessWidget {
   const _MusicSettingsCard();
 
