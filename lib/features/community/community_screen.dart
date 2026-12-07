@@ -361,6 +361,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
   bool _sending = false;
   DateTime? _nextSendAt;
   Timer? _cooldownTimer;
+  late final Stream<List<Map<String, dynamic>>> _messagesStream;
   SupabaseClient get _db => SupabaseService.client;
 
   int get _secondsRemaining {
@@ -373,6 +374,10 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
   @override
   void initState() {
     super.initState();
+    // Keep one stream for the lifetime of this chat. Rebuilding the countdown
+    // must not create a new Supabase subscription every second.
+    _messagesStream = _db.from('dm_messages').stream(primaryKey: ['id'])
+      .eq('conversation_id', widget.conversationId).order('created_at');
     _loadCooldown();
   }
 
@@ -394,13 +399,18 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
   void _startCooldown(DateTime sentAt) {
     _nextSendAt = sentAt.add(const Duration(seconds: 30));
     _cooldownTimer?.cancel();
+    if (mounted) setState(() {});
     if (_secondsRemaining == 0) return;
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted || _secondsRemaining == 0) {
+      if (!mounted) {
         timer.cancel();
         return;
       }
+      // Rebuild once more when the countdown reaches zero, otherwise the UI
+      // remains visually stuck at "1 sec." even though sending is unlocked.
+      final remaining = _secondsRemaining;
       setState(() {});
+      if (remaining == 0) timer.cancel();
     });
   }
 
@@ -416,8 +426,6 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
   @override
   Widget build(BuildContext context) {
     final name = (widget.person['full_name'] ?? widget.person['nickname'] ?? 'Пользователь').toString();
-    final stream = _db.from('dm_messages').stream(primaryKey: ['id'])
-      .eq('conversation_id', widget.conversationId).order('created_at');
     final avatarUrl = (widget.person['avatar_url'] ?? '').toString();
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -445,7 +453,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
         ]),
       ),
       body: Column(children: [
-        Expanded(child: StreamBuilder<List<Map<String,dynamic>>>(stream: stream,
+        Expanded(child: StreamBuilder<List<Map<String,dynamic>>>(stream: _messagesStream,
           builder: (context,snapshot) {
             if (snapshot.hasError) return const Center(child: Text('Не удалось загрузить сообщения.'));
             if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());

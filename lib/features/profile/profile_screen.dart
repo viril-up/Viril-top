@@ -80,7 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: profile.isSignedIn ? Icons.verified_user_rounded : Icons.person_add_alt_1_rounded,
             title: profile.isSignedIn ? 'Аккаунт подключён' : 'Войти / зарегистрироваться',
             subtitle: profile.isSignedIn
-                ? '${profile.accountEmail.isEmpty ? profile.accountName : profile.accountEmail} · ID ${profile.userId}'
+                ? 'Аккаунт Viril подключён'
                 : 'Google или электронная почта',
             onTap: () => profile.isSignedIn
                 ? _manageAccount(context)
