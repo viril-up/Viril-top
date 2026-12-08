@@ -43,8 +43,6 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     _AchievementGroup(id:'shop', title:'Коллекционер', description:'Собирай предметы магазина Viril', kind:_Kind.general, icon:Icons.inventory_2_rounded, milestones:[2,5,8], progress:(s,h,g)=>s.purchasedItemsCount),
   ];
 
-  static String _formatMilestone(int value) => value.toString();
-
   @override
   void initState() {
     super.initState();
