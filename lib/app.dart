@@ -3,6 +3,7 @@ import 'core/theme/viril_theme.dart';
 import 'core/widgets/particle_backdrop.dart';
 import 'core/widgets/viril_splash_screen.dart';
 import 'core/services/viril_audio_service.dart';
+import 'features/progress/achievements_screen.dart';
 
 class VirilApp extends StatefulWidget {
   const VirilApp({super.key});
@@ -37,7 +38,9 @@ class _VirilAppState extends State<VirilApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: VirilTheme.dark,
       builder: (context, child) => ParticleBackdrop(
-        child: child ?? const SizedBox.shrink(),
+        child: AchievementNotificationHost(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const VirilSplashScreen(),
     );
