@@ -252,7 +252,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       animation: Listenable.merge([store, habits, goals]),
       builder: (context, _) {
         final list=_awards;
-        final unlocked=_awards.where((a)=>a.test(store,habits,goals)).length;
+        final unlocked=_awards.where((a)=>store.earnedAchievements.contains(a.title) || a.test(store,habits,goals)).length;
         return Scaffold(
           appBar: AppBar(title: const Text('Твои достижения')),
           body: ListView(
@@ -276,7 +276,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 ]),
               ),
               const SizedBox(height:16),
-              Text('${list.where((a)=>a.test(store,habits,goals)).length} / ${list.length} открыто',style:const TextStyle(color:VirilColors.muted,fontSize:11,fontWeight:FontWeight.w700)),
+              Text('${list.where((a)=>store.earnedAchievements.contains(a.title) || a.test(store,habits,goals)).length} / ${list.length} открыто',style:const TextStyle(color:VirilColors.muted,fontSize:11,fontWeight:FontWeight.w700)),
               const SizedBox(height:8),
               for(final a in list) _awardTile(a,store,habits,goals),
             ],
@@ -287,7 +287,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   Widget _awardTile(_Award a,VirilStore s,HabitStore h,GoalStore g) {
-    final done=a.test(s,h,g);
+    final done=s.earnedAchievements.contains(a.title) || a.test(s,h,g);
     return Container(
       margin:const EdgeInsets.only(bottom:8),
       padding:const EdgeInsets.all(12),
