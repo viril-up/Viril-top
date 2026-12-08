@@ -117,7 +117,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               const SizedBox(height:5),
               Text(group.milestones[i].toString(),textAlign:TextAlign.center,style:TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:i<earned?const Color(0xFF43C58A):VirilColors.muted)),
               const SizedBox(height:2),
-              if(i<earned) const Icon(Icons.check_circle_rounded,color:Color(0xFF43C58A),size:13) else Row(mainAxisAlignment:MainAxisAlignment.center,children:[const VirilCoin(size:12,animate:false),const SizedBox(width:2),const Text('+1',style:TextStyle(fontSize:9,color:VirilColors.gold,fontWeight:FontWeight.w900))]),
+              if(i>=earned) Row(mainAxisAlignment:MainAxisAlignment.center,children:[const VirilCoin(size:12,animate:false),const SizedBox(width:2),const Text('+1',style:TextStyle(fontSize:9,color:VirilColors.gold,fontWeight:FontWeight.w900))]),
             ])),
             if(i<2) Expanded(child:Container(height:2,margin:const EdgeInsets.only(bottom:28),color:i<earned?const Color(0xFF43C58A):VirilColors.line)),
           ],
