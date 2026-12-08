@@ -121,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 10),
               _widgetSwitch('Уровень, лига и эпоха', 'XP и текущий уровень',
                 Icons.military_tech_rounded, level, (v) => refresh(() => level = v)),
-              _widgetSwitch('Мои цели', 'Задачи на день, неделю, месяц и год',
+              _widgetSwitch('Мои планы', 'Планы на день, неделю, месяц и год',
                 Icons.flag_rounded, goals, (v) => refresh(() => goals = v)),
               _widgetSwitch('Дневник', 'Личные записи и рефлексия',
                 Icons.menu_book_rounded, diary, (v) => refresh(() => diary = v)),
@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _topBar(store),
                 if (_showLevel) ...[
                   SizedBox(height: gap),
-                  _levelBar(store),
+                  Align(alignment: Alignment.center, child: FractionallySizedBox(widthFactor: .94, child: _levelBar(store))),
                 ],
                 if (_showGoals) ...[
                   SizedBox(height: gap),
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return GlassCard(
       radius: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -492,7 +492,7 @@ class _HomeScreenState extends State<HomeScreen> {
               LeagueEmblem(
                 number: leagueIndex + 1,
                 materialName: leagueName,
-                size: 46,
+                size: 42,
                 unlocked: true,
                 active: true,
               ),
@@ -597,7 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.all(compact ? 11 : 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('Мои цели', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text('Мои планы', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
           Text('${goals.where((task) => !task.completed).length} активные',
             style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
           const SizedBox(width: 7),
