@@ -47,16 +47,12 @@ class VirilStore extends ChangeNotifier {
   Future<bool> awardAchievement(String achievementId) async {
     await initialize();
     final id = achievementId.trim();
-    final today = dayKey(DateTime.now());
-    if (id.isEmpty || _lastAchievementRewardDay == today || _achievementRewards.contains(id)) {
-      return false;
-    }
+    if (id.isEmpty || _achievementRewards.contains(id)) return false;
     _achievementRewards.add(id);
-    _lastAchievementRewardDay = today;
     _vcoins = (_vcoins + 1).clamp(0, 999999).toInt();
     await _preferences?.setInt(_vcoinKey, _vcoins);
     await _preferences?.setStringList(_achievementRewardsKey, _achievementRewards.toList()..sort());
-    await _preferences?.setString(_achievementRewardDayKey, today);
+    
     notifyListeners();
     return true;
   }
