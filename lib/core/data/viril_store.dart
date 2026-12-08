@@ -17,6 +17,7 @@ class VirilStore extends ChangeNotifier {
   static const _coinRewardedTasksKey = 'viril.vcoin_rewarded_tasks.v1';
   static const _purchasedItemsKey = 'viril.store_purchases.v1';
   static const _achievementRewardsKey = 'viril.achievement_rewards.v1';
+  static const _achievementRewardDayKey = 'viril.achievement_reward_day.v1';
   SharedPreferences? _preferences;
   List<VirilTask> _tasks = [];
   int _xp = 0;
@@ -25,6 +26,7 @@ class VirilStore extends ChangeNotifier {
   final Set<String> _purchasedItems = <String>{};
   final Set<String> _habitRewards = <String>{};
   final Set<String> _achievementRewards = <String>{};
+  String? _lastAchievementRewardDay;
   final Set<String> _activeDays = <String>{};
   final Map<String, int> _dailyXp = <String, int>{};
   final List<Map<String, String>> _journalEntries = [];
@@ -45,10 +47,16 @@ class VirilStore extends ChangeNotifier {
   Future<bool> awardAchievement(String achievementId) async {
     await initialize();
     final id = achievementId.trim();
-    if (id.isEmpty || !_achievementRewards.add(id)) return false;
+    final today = dayKey(DateTime.now());
+    if (id.isEmpty || _lastAchievementRewardDay == today || _achievementRewards.contains(id)) {
+      return false;
+    }
+    _achievementRewards.add(id);
+    _lastAchievementRewardDay = today;
     _vcoins = (_vcoins + 1).clamp(0, 999999).toInt();
     await _preferences?.setInt(_vcoinKey, _vcoins);
     await _preferences?.setStringList(_achievementRewardsKey, _achievementRewards.toList()..sort());
+    await _preferences?.setString(_achievementRewardDayKey, today);
     notifyListeners();
     return true;
   }
@@ -122,6 +130,7 @@ class VirilStore extends ChangeNotifier {
     _purchasedItems.addAll(_preferences!.getStringList(_purchasedItemsKey) ?? <String>[]);
     _habitRewards.addAll(_preferences!.getStringList(_habitRewardsKey) ?? <String>[]);
     _achievementRewards.addAll(_preferences!.getStringList(_achievementRewardsKey) ?? <String>[]);
+    _lastAchievementRewardDay = _preferences!.getString(_achievementRewardDayKey);
     _activeDays.addAll(_preferences!.getStringList(_activeDaysKey) ?? <String>[]);
     final rawDaily = _preferences!.getString(_dailyXpKey);
     if (rawDaily != null) {
@@ -238,6 +247,7 @@ class VirilStore extends ChangeNotifier {
     'purchasedItems': _purchasedItems.toList(),
     'habitRewards': _habitRewards.toList(),
     'achievementRewards': _achievementRewards.toList(),
+    'achievementRewardDay': _lastAchievementRewardDay,
     'activeDays': _activeDays.toList(),
     'dailyXp': _dailyXp,
     'journalEntries': _journalEntries,
@@ -263,6 +273,7 @@ class VirilStore extends ChangeNotifier {
     _achievementRewards
       ..clear()
       ..addAll((data['achievementRewards'] as List<dynamic>? ?? []).whereType<String>());
+    _lastAchievementRewardDay = data['achievementRewardDay'] as String?;
     _activeDays
       ..clear()
       ..addAll((data['activeDays'] as List<dynamic>? ?? []).whereType<String>());
@@ -287,6 +298,11 @@ class VirilStore extends ChangeNotifier {
     await _preferences?.setStringList(_purchasedItemsKey, _purchasedItems.toList());
     await _preferences?.setStringList(_habitRewardsKey, _habitRewards.toList());
     await _preferences?.setStringList(_activeDaysKey, _activeDays.toList());
+    if (_lastAchievementRewardDay == null) {
+      await _preferences?.remove(_achievementRewardDayKey);
+    } else {
+      await _preferences?.setString(_achievementRewardDayKey, _lastAchievementRewardDay!);
+    }
     await _preferences?.setString(_dailyXpKey, jsonEncode(_dailyXp));
     await _saveEntries(_journalKey, _journalEntries);
     await _saveEntries(_gratitudeKey, _gratitudeEntries);
@@ -297,8 +313,9 @@ class VirilStore extends ChangeNotifier {
     await initialize();
     _tasks.clear(); _xp = 0; _vcoins = 0; _coinRewardedTasks.clear();
     _purchasedItems.clear(); _habitRewards.clear(); _achievementRewards.clear(); _activeDays.clear();
+    _lastAchievementRewardDay = null;
     _dailyXp.clear(); _journalEntries.clear(); _gratitudeEntries.clear();
-    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey]) {
+    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey, _achievementRewardDayKey]) {
       await _preferences?.remove(key);
     }
     notifyListeners();
