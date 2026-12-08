@@ -253,14 +253,6 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       builder: (context, _) {
         final list=_awards;
         final unlocked=_awards.where((a)=>a.test(store,habits,goals)).length;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          for (final award in _awards) {
-            if (award.test(store, habits, goals) &&
-                !store.earnedAchievements.contains(award.title)) {
-              store.awardAchievement(award.title);
-            }
-          }
-        });
         return Scaffold(
           appBar: AppBar(title: const Text('Твои достижения')),
           body: ListView(
