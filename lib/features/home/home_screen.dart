@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _topBar(store),
                 if (_showLevel) ...[
                   SizedBox(height: gap),
-                  Align(alignment: Alignment.center, child: FractionallySizedBox(widthFactor: .94, child: _levelBar(store))),
+                  Align(alignment: Alignment.center, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: _levelBar(store))),
                 ],
                 if (_showGoals) ...[
                   SizedBox(height: gap),
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return GlassCard(
       radius: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -492,7 +492,7 @@ class _HomeScreenState extends State<HomeScreen> {
               LeagueEmblem(
                 number: leagueIndex + 1,
                 materialName: leagueName,
-                size: 42,
+                size: 46,
                 unlocked: true,
                 active: true,
               ),
