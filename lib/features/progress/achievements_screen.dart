@@ -17,6 +17,16 @@ class _Award {
   final _Tier tier;
   final IconData icon;
   final bool Function(VirilStore, HabitStore, GoalStore) test;
+
+  int get requiredActiveDays => switch (tier) {
+    _Tier.easy => 7,
+    _Tier.medium => 14,
+    _Tier.hard => 30,
+    _Tier.extreme => 60,
+  };
+
+  bool isUnlocked(VirilStore store, HabitStore habits, GoalStore goals) =>
+      store.activeDaysCount >= requiredActiveDays && test(store, habits, goals);
 }
 
 class AchievementsScreen extends StatefulWidget {
@@ -56,13 +66,13 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     _Award('Исследователь', 'Выполни 75 задач', _Kind.intellectual, _Tier.hard, Icons.travel_explore_rounded, (s,h,g)=>s.completedCount>=75),
     _Award('Энциклопедист', 'Выполни 200 задач', _Kind.intellectual, _Tier.extreme, Icons.auto_stories_rounded, (s,h,g)=>s.completedCount>=200),
     _Award('Первые 500 XP', 'Набери 500 очков опыта', _Kind.intellectual, _Tier.medium, Icons.stars_rounded, (s,h,g)=>s.xp>=500),
-    _Award('Тысячник', 'Набери 1 000 XP', _Kind.intellectual, _Tier.hard, Icons.bolt_rounded, (s,h,g)=>s.xp>=2500),
+    _Award('Тысячник', 'Набери 2 500 XP', _Kind.intellectual, _Tier.hard, Icons.bolt_rounded, (s,h,g)=>s.xp>=2500),
     _Award('Мастер опыта', 'Набери 5 000 XP', _Kind.intellectual, _Tier.extreme, Icons.workspace_premium_rounded, (s,h,g)=>s.xp>=5000),
 
     _Award('Начало пути', 'Создай 5 планов или задач', _Kind.general, _Tier.easy, Icons.flag_rounded, (s,h,g)=>s.tasks.length>=5),
     _Award('Целеустремлённость', 'Заверши 3 долгосрочные цели', _Kind.general, _Tier.medium, Icons.task_alt_rounded, (s,h,g)=>g.completedGoals>=3),
     _Award('Стратег', 'Заверши 5 целей и 25 шагов', _Kind.general, _Tier.hard, Icons.route_rounded, (s,h,g)=>g.completedGoals>=5 && g.completedSteps>=25),
-    _Award('Архитектор планов', 'Заверши 10 долгосрочных целей', _Kind.general, _Tier.extreme, Icons.account_tree_rounded, (s,h,g)=>g.completedGoals>=20),
+    _Award('Архитектор планов', 'Заверши 20 долгосрочных целей', _Kind.general, _Tier.extreme, Icons.account_tree_rounded, (s,h,g)=>g.completedGoals>=20),
     _Award('Первый уровень', 'Достигни 3-го уровня Viril', _Kind.general, _Tier.easy, Icons.trending_up_rounded, (s,h,g)=>s.level>=3),
     _Award('Десятый уровень', 'Достигни 10-го уровня Viril', _Kind.general, _Tier.medium, Icons.military_tech_rounded, (s,h,g)=>s.level>=10),
     _Award('Покоритель уровней', 'Достигни 25-го уровня Viril', _Kind.general, _Tier.hard, Icons.emoji_events_rounded, (s,h,g)=>s.level>=25),
@@ -78,7 +88,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     _Award('Бронзовая лига', 'Набери 500 XP и достигни Серебряной лиги', _Kind.general, _Tier.medium, Icons.shield_rounded, (s,h,g)=>s.xp>=500),
     _Award('Золотая лига', 'Набери 1 000 XP', _Kind.general, _Tier.hard, Icons.military_tech_rounded, (s,h,g)=>s.xp>=1000),
     _Award('Обсидиановая лига', 'Набери 2 000 XP', _Kind.general, _Tier.extreme, Icons.diamond_rounded, (s,h,g)=>s.xp>=2000),
-    _Award('Постоянный участник', 'Набери 30 активных дней', _Kind.general, _Tier.medium, Icons.calendar_month_rounded, (s,h,g)=>s.activeDaysCount>=70),
+    _Award('Постоянный участник', 'Набери 70 активных дней', _Kind.general, _Tier.medium, Icons.calendar_month_rounded, (s,h,g)=>s.activeDaysCount>=70),
     _Award('Полгода движения', 'Набери 180 активных дней', _Kind.general, _Tier.hard, Icons.event_available_rounded, (s,h,g)=>s.activeDaysCount>=180),
     _Award('Легенда Viril', '5 000 XP, 90 активных дней, 100 задач, 150 отметок привычек и 10 завершённых целей', _Kind.general, _Tier.extreme, Icons.emoji_events_rounded, (s,h,g)=>s.xp>=5000 && s.activeDaysCount>=90 && s.completedCount>=100 && h.totalCompletions>=150 && g.completedGoals>=10),
     _Award('Планировщик', 'Создай 5 задач', _Kind.general, _Tier.easy, Icons.playlist_add_check_rounded, (s,h,g)=>s.tasks.length>=5),
@@ -101,7 +111,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     _Award('Уровень 15', 'Достигни 15-го уровня Viril', _Kind.general, _Tier.medium, Icons.military_tech_rounded, (s,h,g)=>s.level>=15),
     _Award('Уровень 30', 'Достигни 30-го уровня Viril', _Kind.general, _Tier.hard, Icons.workspace_premium_rounded, (s,h,g)=>s.level>=30),
     _Award('Уровень 75', 'Достигни 75-го уровня Viril', _Kind.general, _Tier.extreme, Icons.diamond_rounded, (s,h,g)=>s.level>=75),
-    _Award('Три активных дня', 'Набери 7 активных дней', _Kind.general, _Tier.easy, Icons.calendar_today_rounded, (s,h,g)=>s.activeDaysCount>=3),
+    _Award('Три активных дня', 'Набери 3 активных дня', _Kind.general, _Tier.easy, Icons.calendar_today_rounded, (s,h,g)=>s.activeDaysCount>=3),
     _Award('Десять активных дней', 'Набери 10 активных дней', _Kind.general, _Tier.medium, Icons.date_range_rounded, (s,h,g)=>s.activeDaysCount>=10),
     _Award('Шестьдесят активных дней', 'Набери 60 активных дней', _Kind.general, _Tier.hard, Icons.calendar_month_rounded, (s,h,g)=>s.activeDaysCount>=60),
     _Award('Триста активных дней', 'Набери 300 активных дней', _Kind.general, _Tier.extreme, Icons.event_available_rounded, (s,h,g)=>s.activeDaysCount>=300),
@@ -252,7 +262,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       animation: Listenable.merge([store, habits, goals]),
       builder: (context, _) {
         final list=_awards;
-        final unlocked=_awards.where((a)=>store.earnedAchievements.contains(a.title) || a.test(store,habits,goals)).length;
+        final unlocked=_awards.where((a)=>store.earnedAchievements.contains(a.title)).length;
         return Scaffold(
           appBar: AppBar(title: const Text('Твои достижения')),
           body: ListView(
@@ -276,7 +286,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 ]),
               ),
               const SizedBox(height:16),
-              Text('${list.where((a)=>store.earnedAchievements.contains(a.title) || a.test(store,habits,goals)).length} / ${list.length} открыто',style:const TextStyle(color:VirilColors.muted,fontSize:11,fontWeight:FontWeight.w700)),
+              Text('${list.where((a)=>store.earnedAchievements.contains(a.title)).length} / ${list.length} открыто',style:const TextStyle(color:VirilColors.muted,fontSize:11,fontWeight:FontWeight.w700)),
               const SizedBox(height:8),
               for(final a in list) _awardTile(a,store,habits,goals),
             ],
@@ -287,7 +297,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   Widget _awardTile(_Award a,VirilStore s,HabitStore h,GoalStore g) {
-    final done=s.earnedAchievements.contains(a.title) || a.test(s,h,g);
+    final done=s.earnedAchievements.contains(a.title);
     return Container(
       margin:const EdgeInsets.only(bottom:8),
       padding:const EdgeInsets.all(12),
@@ -298,19 +308,17 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(a.title,style:TextStyle(fontSize:12,fontWeight:FontWeight.w900,color:done?VirilColors.text:VirilColors.muted)),
           const SizedBox(height:3),
-          Text(a.description,style:const TextStyle(fontSize:10,color:VirilColors.muted,height:1.35)),
+          Text('${a.description} · ${a.requiredActiveDays} активных дней',style:const TextStyle(fontSize:10,color:VirilColors.muted,height:1.35)),
         ])),
         const SizedBox(width:8),
-        Column(mainAxisSize: MainAxisSize.min, children: [
+        if (done)
+          const Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 21)
+        else
           Row(mainAxisSize: MainAxisSize.min, children: [
             const VirilCoin(size: 17, animate: false),
             const SizedBox(width: 3),
             const Text('+1', style: TextStyle(color: VirilColors.gold, fontSize: 11, fontWeight: FontWeight.w900)),
           ]),
-          const SizedBox(height: 5),
-          Icon(done ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
-            color: done ? Colors.greenAccent : VirilColors.subdued, size: 19),
-        ]),
       ]),
     );
   }
@@ -433,7 +441,7 @@ class _AchievementNotificationHostState extends State<AchievementNotificationHos
 
       final newlyUnlocked = <String>[];
       for (final award in _AchievementsScreenState._awards) {
-        if (award.test(_store, _habits, _goals)) {
+        if (award.isUnlocked(_store, _habits, _goals)) {
           final wasAwarded = await _store.awardAchievement(award.title);
           if (wasAwarded) newlyUnlocked.add(award.title);
         }
