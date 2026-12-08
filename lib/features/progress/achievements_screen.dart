@@ -97,7 +97,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   Widget _groupTile(_AchievementGroup group,VirilStore store,HabitStore habits,GoalStore goals) {
     final current = group.progress(store, habits, goals);
     final earned = group.milestones.asMap().entries.where((entry) => store.earnedAchievements.contains(group.achievementId(entry.key))).length;
-    final nextTarget = group.milestones[earned.clamp(0, 2)];
+    final nextTarget = group.milestones[earned < 3 ? earned : 2];
     final progress = (current / nextTarget).clamp(0.0, 1.0);
     return Container(
       margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(13),
