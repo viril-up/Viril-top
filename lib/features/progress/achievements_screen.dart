@@ -113,7 +113,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         Row(children:[
           for(var i=0;i<3;i++) ...[
             Expanded(child:Column(children:[
-              Container(width:30,height:30,decoration:BoxDecoration(shape:BoxShape.circle,color:i<earned?const Color(0xFF43C58A).withValues(alpha:.16):VirilColors.background,border:Border.all(color:i<earned?const Color(0xFF43C58A):VirilColors.subdued,width:1.4)),child:i<earned?const Icon(Icons.check_rounded,color:Color(0xFF43C58A),size:19):const Icon(Icons.circle_outlined,color:VirilColors.subdued,size:17)),
+              Container(width:30,height:30,decoration:BoxDecoration(shape:BoxShape.circle,color:i<earned?const Color(0xFF43C58A).withValues(alpha:.16):VirilColors.voidBlack,border:Border.all(color:i<earned?const Color(0xFF43C58A):VirilColors.subdued,width:1.4)),child:i<earned?const Icon(Icons.check_rounded,color:Color(0xFF43C58A),size:19):const Icon(Icons.circle_outlined,color:VirilColors.subdued,size:17)),
               const SizedBox(height:5),
               Text(group.milestones[i].toString(),textAlign:TextAlign.center,style:TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:i<earned?const Color(0xFF43C58A):VirilColors.muted)),
               const SizedBox(height:2),
