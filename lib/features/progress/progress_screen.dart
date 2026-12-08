@@ -156,10 +156,20 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 const SizedBox(height: 9),
                 for (final task in selectedDailyTasks)
                   _HistoryRow(
-                    icon: task.completed ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                    color: task.completed ? const Color(0xFF43C58A) : VirilColors.lava,
+                    icon: task.completed
+                        ? Icons.check_circle_rounded
+                        : Icons.cancel_rounded,
+                    color: task.completed
+                        ? const Color(0xFF43C58A)
+                        : selected.isBefore(_dateOnly(now))
+                            ? VirilColors.lava
+                            : VirilColors.subdued,
                     title: task.title,
-                    subtitle: task.completed ? 'Выполнено · +${task.xpReward} XP' : 'Не выполнено',
+                    subtitle: task.completed
+                        ? 'Выполнено · +${task.xpReward} XP'
+                        : selected.isBefore(_dateOnly(now))
+                            ? 'Пропущено'
+                            : 'Ожидает выполнения',
                   ),
               ] else if (selectedTasks.isNotEmpty) ...[
                 const SizedBox(height: 9),
