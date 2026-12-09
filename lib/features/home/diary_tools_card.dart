@@ -71,14 +71,88 @@ class _CompactHomeLauncher extends StatelessWidget {
 
 enum _DiarySection { thoughts, words, gratitude }
 
-class DiaryToolsPage extends StatefulWidget {
+class DiaryToolsPage extends StatelessWidget {
   const DiaryToolsPage({super.key});
 
   @override
-  State<DiaryToolsPage> createState() => _DiaryToolsPageState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Дневник')),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+      children: [
+        const Text('ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
+          color: VirilColors.gold, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 7),
+        const Text('Место для мыслей, открытий и благодарности',
+          style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
+        const SizedBox(height: 18),
+        _DiaryEntryCard(title: 'Дневник', subtitle: 'Мысли, заметки и голосовые записи',
+          icon: Icons.menu_book_rounded, accent: VirilColors.ice,
+          onTap: () => _open(context, _DiarySection.thoughts)),
+        const SizedBox(height: 11),
+        _DiaryEntryCard(title: 'Новые слова', subtitle: 'Сохраняй слово и его значение',
+          icon: Icons.translate_rounded, accent: VirilColors.gold,
+          onTap: () => _open(context, _DiarySection.words)),
+        const SizedBox(height: 11),
+        _DiaryEntryCard(title: 'Благодарность', subtitle: 'Замечай хорошее и сохраняй важное',
+          icon: Icons.favorite_border_rounded, accent: VirilColors.violet,
+          onTap: () => _open(context, _DiarySection.gratitude)),
+      ],
+    ),
+  );
+
+  void _open(BuildContext context, _DiarySection section) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _DiaryWorkspacePage(initialSection: section),
+    ));
+  }
 }
 
-class _DiaryToolsPageState extends State<DiaryToolsPage> {
+class _DiaryEntryCard extends StatelessWidget {
+  const _DiaryEntryCard({required this.title, required this.subtitle,
+    required this.icon, required this.accent, required this.onTap});
+  final String title, subtitle;
+  final IconData icon;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: GlassCard(
+        radius: 18,
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          Container(width: 48, height: 48,
+            decoration: BoxDecoration(color: accent.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: accent.withValues(alpha: .32))),
+            child: Icon(icon, color: accent, size: 24)),
+          const SizedBox(width: 13),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
+          ])),
+          const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.muted, size: 15),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _DiaryWorkspacePage extends StatefulWidget {
+  const _DiaryWorkspacePage({super.key, required this.initialSection});
+  final _DiarySection initialSection;
+
+  @override
+  State<_DiaryWorkspacePage> createState() => _DiaryWorkspacePageState();
+}
+
+class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   static const _audioKey = 'viril.audio_entries.v1';
   final _textController = TextEditingController();
   final _wordController = TextEditingController();
@@ -89,7 +163,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
   final List<Uint8List> _audioChunks = [];
   StreamSubscription<Uint8List>? _audioSubscription;
   List<Map<String, String>> _audioEntries = [];
-  _DiarySection _section = _DiarySection.thoughts;
+  late _DiarySection _section;
   DateTime _selectedDate = DateTime.now();
   bool _recording = false;
   bool _playing = false;
@@ -97,6 +171,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
   @override
   void initState() {
     super.initState();
+    _section = widget.initialSection;
     _loadAudioEntries();
     _player.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = false);
@@ -283,7 +358,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Дневник'),
+      title: Text(_sectionName(_section)),
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
@@ -305,14 +380,6 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
                   icon: const Icon(Icons.calendar_month_rounded, color: VirilColors.ice, size: 19),
                 ),
               ]),
-              Row(children: [
-                for (final section in _DiarySection.values)
-                  Expanded(child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: _sectionTab(section),
-                  )),
-              ]),
-              const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: Text(
                   '${_sectionName(_section)} · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
