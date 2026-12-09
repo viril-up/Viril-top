@@ -155,8 +155,6 @@ class _DiaryWorkspacePage extends StatefulWidget {
 class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   static const _audioKey = 'viril.audio_entries.v1';
   final _textController = TextEditingController();
-  final _journalSearchController = TextEditingController();
-  bool _favoritesOnly = false;
   final _wordController = TextEditingController();
   final _meaningController = TextEditingController();
   String _wordKind = 'native';
@@ -169,7 +167,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   StreamSubscription<Uint8List>? _audioSubscription;
   List<Map<String, String>> _audioEntries = [];
   late _DiarySection _section;
-  DateTime _selectedDate = DateTime.now();
   bool _recording = false;
   bool _playing = false;
   String? _playingEntryId;
@@ -340,31 +337,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _chooseDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Выбери день для просмотра записей',
-    );
-    if (date != null) setState(() => _selectedDate = date);
-  }
-
-  void _showInfo() {
-    final details = switch (_section) {
-      _DiarySection.thoughts => ('Дневник мыслей', 'Записывай идеи, переживания и выводы. Регулярные записи помогают лучше понимать себя, замечать повторяющиеся мысли и отслеживать личные изменения.'),
-      _DiarySection.words => ('Новые слова', 'Быстро сохраняй незнакомые слова и собственные объяснения. Каждая запись автоматически появится в разделе «Мой словарь».'),
-      _DiarySection.gratitude => ('Благодарность за всё', 'Отмечай то, за что благодарен сегодня. Это помогает замечать хорошие события и людей, которые поддерживают тебя.'),
-    };
-    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      backgroundColor: VirilColors.stone,
-      title: Text(details.$1),
-      content: Text(details.$2),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Понятно'))],
-    ));
-  }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -383,7 +355,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     _textController.dispose();
     _wordController.dispose();
     _meaningController.dispose();
-    _journalSearchController.dispose();
     super.dispose();
   }
 
@@ -446,17 +417,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
         const Text('За этот день записей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 11))
       else ...entries.map(_entryTile),
     ]);
-  }
-
-  List<Map<String, String>> get _visibleJournalEntries {
-    final query = _journalSearchController.text.trim().toLowerCase();
-    return VirilStore.instance.journalEntries.where((entry) {
-      final date = DateTime.tryParse(entry['createdAt'] ?? '');
-      final sameDay = date != null && _dateKey(date) == _dateKey(_selectedDate);
-      final favorite = !_favoritesOnly || entry['favorite'] == 'true';
-      final content = '${entry['title'] ?? ''} ${entry['text'] ?? ''}'.toLowerCase();
-      return sameDay && favorite && (query.isEmpty || content.contains(query));
-    }).toList();
   }
 
   Future<void> _openJournalEditor({Map<String, String>? entry}) async {
@@ -719,53 +679,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
         ),
     ],
   ]);
-
-  Widget _audioContent() {
-    final entries = _visibleAudioEntries;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text(
-          _recording ? 'Идёт запись…' : 'Голосовая заметка',
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-        )),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: _recording ? VirilColors.lava : VirilColors.violet),
-          onPressed: _toggleRecording,
-          icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded, size: 16),
-          label: Text(_recording ? 'Завершить' : 'Записать', style: const TextStyle(fontSize: 10)),
-        ),
-      ]),
-      const SizedBox(height: 5),
-      const Text('Аудиозаметки хранятся на этом устройстве. Для записи потребуется разрешение на микрофон.',
-        style: TextStyle(color: VirilColors.muted, fontSize: 9)),
-      _historyHeader(entries.length),
-      if (entries.isEmpty)
-        const Text('За этот день аудиозаписей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 9))
-      else
-        ...entries.map((entry) => ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.graphic_eq_rounded, color: VirilColors.violet, size: 19),
-          title: Text('Голосовая заметка · ${_formatTime(entry['createdAt'])}',
-            style: const TextStyle(fontSize: 10)),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Воспроизвести',
-              onPressed: () => _playAudio(entry),
-              icon: Icon(_playing && _playingEntryId == entry['id']
-                ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded, color: VirilColors.ice),
-            ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Удалить аудиозапись',
-              onPressed: () => _deleteAudioEntry(entry),
-              icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.muted, size: 18),
-            ),
-          ]),
-        )),
-    ]);
-  }
 
   Widget _historyHeader(int count) => Padding(
     padding: const EdgeInsets.only(top: 7, bottom: 3),
