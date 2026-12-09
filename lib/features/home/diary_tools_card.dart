@@ -69,7 +69,7 @@ class _CompactHomeLauncher extends StatelessWidget {
   );
 }
 
-enum _DiarySection { thoughts, audio, gratitude }
+enum _DiarySection { thoughts, words, gratitude }
 
 class DiaryToolsPage extends StatefulWidget {
   const DiaryToolsPage({super.key});
@@ -81,6 +81,9 @@ class DiaryToolsPage extends StatefulWidget {
 class _DiaryToolsPageState extends State<DiaryToolsPage> {
   static const _audioKey = 'viril.audio_entries.v1';
   final _textController = TextEditingController();
+  final _wordController = TextEditingController();
+  final _meaningController = TextEditingController();
+  static const _dictionaryKey = 'viril.personal_dictionary.v1';
   final _recorder = AudioRecorder();
   final _player = AudioPlayer();
   final List<Uint8List> _audioChunks = [];
@@ -134,7 +137,10 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
   Future<void> _saveText() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
-    if (_section == _DiarySection.gratitude) {
+    if (_section == _DiarySection.words) {
+      _showMessage('Для добавления слова заполни оба поля.');
+      return;
+    } else if (_section == _DiarySection.gratitude) {
       await VirilStore.instance.saveGratitude(text);
     } else {
       await VirilStore.instance.saveJournalEntry(text);
@@ -242,7 +248,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
   void _showInfo() {
     final details = switch (_section) {
       _DiarySection.thoughts => ('Дневник мыслей', 'Записывай идеи, переживания и выводы. Регулярные записи помогают лучше понимать себя, замечать повторяющиеся мысли и отслеживать личные изменения.'),
-      _DiarySection.audio => ('Запись аудио', 'Записывай голосовые заметки, когда удобнее говорить, чем печатать. Записи сохраняются на этом устройстве и доступны в истории выбранного дня.'),
+      _DiarySection.words => ('Новые слова', 'Быстро сохраняй незнакомые слова и собственные объяснения. Каждая запись автоматически появится в разделе «Мой словарь».'),
       _DiarySection.gratitude => ('Благодарность за всё', 'Отмечай то, за что благодарен сегодня. Это помогает замечать хорошие события и людей, которые поддерживают тебя.'),
     };
     showDialog<void>(context: context, builder: (ctx) => AlertDialog(
@@ -259,7 +265,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
 
   String _sectionName(_DiarySection section) => switch (section) {
     _DiarySection.thoughts => 'Дневник',
-    _DiarySection.audio => 'Запись аудио',
+    _DiarySection.words => 'Новые слова',
     _DiarySection.gratitude => 'Благодарность',
   };
 
@@ -269,6 +275,8 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
     _recorder.dispose();
     _player.dispose();
     _textController.dispose();
+    _wordController.dispose();
+    _meaningController.dispose();
     super.dispose();
   }
 
@@ -317,7 +325,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
                   icon: const Icon(Icons.priority_high_rounded, color: VirilColors.gold, size: 19),
                 ),
               ]),
-              if (_section == _DiarySection.audio) _audioContent() else _textContent(),
+              if (_section == _DiarySection.words) _newWordContent() else _textContent(),
             ]),
           ),
         ),
@@ -329,7 +337,7 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
     final selected = _section == section;
     final icon = switch (section) {
       _DiarySection.thoughts => Icons.menu_book_rounded,
-      _DiarySection.audio => Icons.mic_none_rounded,
+      _DiarySection.words => Icons.translate_rounded,
       _DiarySection.gratitude => Icons.favorite_border_rounded,
     };
     return Material(
@@ -381,6 +389,10 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
         icon: const Icon(Icons.save_rounded, size: 15),
         label: const Text('Сохранить', style: TextStyle(fontSize: 10)),
       )),
+      if (_section == _DiarySection.thoughts) ...[
+        const SizedBox(height: 8),
+        _audioContent(),
+      ],
       _historyHeader(entries.length),
       if (entries.isEmpty)
         const Text('За этот день записей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 9))
@@ -388,6 +400,58 @@ class _DiaryToolsPageState extends State<DiaryToolsPage> {
         ...entries.take(2).map((entry) => _entryTile(entry)),
     ]);
   }
+
+  Future<void> _saveNewWord() async {
+    final word = _wordController.text.trim();
+    final meaning = _meaningController.text.trim();
+    if (word.isEmpty || meaning.isEmpty) {
+      _showMessage('Добавь слово и его значение.');
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    List<Map<String, dynamic>> words = [];
+    try {
+      final raw = prefs.getString(_dictionaryKey);
+      if (raw != null) words = (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } catch (_) { words = []; }
+    final now = DateTime.now();
+    words.insert(0, {
+      'id': now.microsecondsSinceEpoch.toString(),
+      'word': word,
+      'meaning': meaning,
+      'example': '',
+      'notes': 'Добавлено через раздел «Новые слова»',
+      'category': 'Из дневника',
+      'createdAt': now.toIso8601String(),
+      'reviewCount': 0,
+      'nextReviewAt': now.toIso8601String(),
+    });
+    await prefs.setString(_dictionaryKey, jsonEncode(words));
+    _wordController.clear();
+    _meaningController.clear();
+    if (mounted) {
+      setState(() {});
+      _showMessage('Слово добавлено в «Мой словарь»');
+    }
+  }
+
+  Widget _newWordContent() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    const Text('НОВОЕ СЛОВО', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 8),
+    TextField(controller: _wordController, textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(hintText: 'Напиши новое слово', filled: true,
+        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+    const SizedBox(height: 8),
+    TextField(controller: _meaningController, minLines: 2, maxLines: 4,
+      decoration: InputDecoration(hintText: 'Что оно означает? Запиши своими словами', filled: true,
+        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+    const SizedBox(height: 8),
+    Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _saveNewWord,
+      icon: const Icon(Icons.bookmark_add_rounded, size: 15), label: const Text('Сохранить слово'))),
+    const SizedBox(height: 8),
+    const Text('Сохранённые слова автоматически появятся в «Мой словарь» — там их можно искать и повторять.',
+      style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
+  ]);
 
   Widget _audioContent() {
     final entries = _visibleAudioEntries;
