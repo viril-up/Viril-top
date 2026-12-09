@@ -145,7 +145,7 @@ class _DiaryEntryCard extends StatelessWidget {
 }
 
 class _DiaryWorkspacePage extends StatefulWidget {
-  const _DiaryWorkspacePage({super.key, required this.initialSection});
+  const _DiaryWorkspacePage({required this.initialSection});
   final _DiarySection initialSection;
 
   @override
@@ -418,38 +418,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       ),
     ),
   );
-
-  Widget _sectionTab(_DiarySection section) {
-    final selected = _section == section;
-    final icon = switch (section) {
-      _DiarySection.thoughts => Icons.menu_book_rounded,
-      _DiarySection.words => Icons.translate_rounded,
-      _DiarySection.gratitude => Icons.favorite_border_rounded,
-    };
-    return Material(
-      color: selected ? VirilColors.ice.withValues(alpha: .15) : VirilColors.stoneLight.withValues(alpha: .45),
-      borderRadius: BorderRadius.circular(11),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(11),
-        onTap: () => setState(() => _section = section),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: selected ? VirilColors.ice.withValues(alpha: .5) : VirilColors.line),
-          ),
-          child: Column(children: [
-            Icon(icon, size: 17, color: selected ? VirilColors.ice : VirilColors.muted),
-            const SizedBox(height: 3),
-            Text(_sectionName(section), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 8, fontWeight: FontWeight.w700,
-                color: selected ? VirilColors.ice : VirilColors.muted)),
-          ]),
-        ),
-      ),
-    );
-  }
-
 
   Widget _textContent() {
     final entries = _visibleTextEntries;
