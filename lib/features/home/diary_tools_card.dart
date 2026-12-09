@@ -161,6 +161,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   final _meaningController = TextEditingController();
   String _wordKind = 'native';
   String _wordLanguage = 'Английский';
+  List<Map<String, dynamic>> _savedWords = [];
   static const _dictionaryKey = 'viril.personal_dictionary.v1';
   final _recorder = AudioRecorder();
   final _player = AudioPlayer();
@@ -178,9 +179,19 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     super.initState();
     _section = widget.initialSection;
     _loadAudioEntries();
+    _loadSavedWords();
     _player.onPlayerComplete.listen((_) {
       if (mounted) setState(() { _playing = false; _playingEntryId = null; });
     });
+  }
+
+  Future<void> _loadSavedWords() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = prefs.getString(_dictionaryKey);
+      if (raw != null) _savedWords = (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      if (mounted) setState(() {});
+    } catch (_) { _savedWords = []; }
   }
 
   Future<void> _loadAudioEntries() async {
@@ -611,6 +622,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       'nextReviewAt': now.toIso8601String(),
     });
     await prefs.setString(_dictionaryKey, jsonEncode(words));
+    _savedWords = words;
     _wordController.clear();
     _meaningController.clear();
     if (mounted) {
@@ -656,6 +668,25 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     const SizedBox(height: 8),
     const Text('Слова сохраняются в «Мой словарь». Значение можно посмотреть, нажав на название.',
       style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
+    if (_savedWords.isNotEmpty) ...[
+      const SizedBox(height: 16),
+      const Text('СОХРАНЁННЫЕ СЛОВА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 7),
+      for (final item in _savedWords.where((item) => item['notes'] == 'Добавлено через раздел «Новые слова»'))
+        Container(
+          margin: const EdgeInsets.only(bottom: 7),
+          decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .22), borderRadius: BorderRadius.circular(12), border: Border.all(color: VirilColors.line)),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            title: Text(item['word']?.toString() ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            subtitle: Text(_formatDateLabel(item['createdAt']?.toString()), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+            iconColor: VirilColors.gold,
+            collapsedIconColor: VirilColors.muted,
+            children: [Align(alignment: Alignment.centerLeft, child: Text(item['meaning']?.toString() ?? '', style: const TextStyle(fontSize: 12, height: 1.5)))],
+          ),
+        ),
+    ],
   ]);
 
   Widget _audioContent() {
@@ -722,6 +753,12 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       maxLines: 2, overflow: TextOverflow.ellipsis,
       style: const TextStyle(color: VirilColors.text, fontSize: 9, height: 1.3)),
   );
+
+  String _formatDateLabel(String? value) {
+    final date = DateTime.tryParse(value ?? '');
+    if (date == null) return '';
+    return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+  }
 
   String _formatTime(String? value) {
     final date = DateTime.tryParse(value ?? '');
