@@ -712,8 +712,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   TextSelection _selectionToFormat() {
     final current = _body.selection;
     if (current.isValid && !current.isCollapsed) return current;
-    if (!_bodyFocusNode.hasFocus &&
-        _lastBodySelection.isValid &&
+    if (_lastBodySelection.isValid &&
         !_lastBodySelection.isCollapsed &&
         _lastBodySelection.end <= _body.text.length) {
       return _lastBodySelection;
@@ -725,8 +724,8 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   void _applyMarkup(String opening, String closing) {
     final selection = _selectionToFormat();
     final value = _body.value;
-    final start = selection.start.clamp(0, value.text.length);
-    final end = selection.end.clamp(start, value.text.length);
+    final start = selection.start.clamp(0, value.text.length).toInt();
+    final end = selection.end.clamp(start, value.text.length).toInt();
     final selected = value.text.substring(start, end);
     final replacement = '$opening$selected$closing';
     final newText = value.text.replaceRange(start, end, replacement);
