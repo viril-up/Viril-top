@@ -159,6 +159,8 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   bool _favoritesOnly = false;
   final _wordController = TextEditingController();
   final _meaningController = TextEditingController();
+  String _wordKind = 'native';
+  String _wordLanguage = 'Английский';
   static const _dictionaryKey = 'viril.personal_dictionary.v1';
   final _recorder = AudioRecorder();
   final _player = AudioPlayer();
@@ -390,8 +392,8 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
             radius: 20,
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                const Expanded(child: Text('Твои личные записи', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
+              if (_section == _DiarySection.thoughts) Row(children: [
+                const Expanded(child: Text('Твои записи', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'История записей за выбранный день',
@@ -430,7 +432,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
           fillColor: VirilColors.stoneLight.withValues(alpha: .35),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
           contentPadding: const EdgeInsets.all(14)),
-        style: const TextStyle(fontSize: 14, height: 1.55)),
+        style: const TextStyle(fontSize: 16, height: 1.6)),
       const SizedBox(height: 9),
       Align(alignment: Alignment.centerRight, child: FilledButton.icon(
         onPressed: _saveText, icon: const Icon(Icons.favorite_rounded, size: 15),
@@ -602,6 +604,8 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       'example': '',
       'notes': 'Добавлено через раздел «Новые слова»',
       'category': 'Из дневника',
+      'kind': _wordKind,
+      'language': _wordKind == 'foreign' ? _wordLanguage : '',
       'createdAt': now.toIso8601String(),
       'reviewCount': 0,
       'nextReviewAt': now.toIso8601String(),
@@ -615,21 +619,42 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     }
   }
 
+  static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
+
   Widget _newWordContent() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const Text('НОВОЕ СЛОВО', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 8),
+    const Text('КАКОЕ СЛОВО ТЫ ХОЧЕШЬ СОХРАНИТЬ?',
+      style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 10),
+    Wrap(spacing: 8, runSpacing: 8, children: [
+      ChoiceChip(label: const Text('Для изучения языка'), selected: _wordKind == 'foreign',
+        onSelected: (_) => setState(() => _wordKind = 'foreign')),
+      ChoiceChip(label: const Text('В словарный запас'), selected: _wordKind == 'native',
+        onSelected: (_) => setState(() => _wordKind = 'native')),
+    ]),
+    if (_wordKind == 'foreign') ...[
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        value: _wordLanguage,
+        decoration: const InputDecoration(labelText: 'Иностранный язык'),
+        items: _studyLanguages.map((language) => DropdownMenuItem(value: language, child: Text(language))).toList(),
+        onChanged: (value) => setState(() => _wordLanguage = value ?? 'Английский'),
+      ),
+    ],
+    const SizedBox(height: 10),
     TextField(controller: _wordController, textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(hintText: 'Напиши новое слово', filled: true,
-        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+      decoration: InputDecoration(labelText: _wordKind == 'foreign' ? 'Слово на выбранном языке' : 'Новое слово или термин',
+        filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .35),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
     const SizedBox(height: 8),
     TextField(controller: _meaningController, minLines: 2, maxLines: 4,
-      decoration: InputDecoration(hintText: 'Что оно означает? Запиши своими словами', filled: true,
-        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+      decoration: InputDecoration(labelText: _wordKind == 'foreign' ? 'Перевод' : 'Значение слова',
+        filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .35),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
     const SizedBox(height: 8),
     Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _saveNewWord,
       icon: const Icon(Icons.bookmark_add_rounded, size: 15), label: const Text('Сохранить слово'))),
     const SizedBox(height: 8),
-    const Text('Сохранённые слова автоматически появятся в «Мой словарь» — там их можно искать и повторять.',
+    const Text('Слова сохраняются в «Мой словарь». Значение можно посмотреть, нажав на название.',
       style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
   ]);
 
