@@ -155,19 +155,15 @@ class _DiaryWorkspacePage extends StatefulWidget {
 class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   static const _audioKey = 'viril.audio_entries.v1';
   final _textController = TextEditingController();
-  final _journalSearchController = TextEditingController();
-  bool _favoritesOnly = false;
   final _wordController = TextEditingController();
   final _meaningController = TextEditingController();
+  String _wordKind = 'native';
+  String _wordLanguage = 'Английский';
+  List<Map<String, dynamic>> _savedWords = [];
   static const _dictionaryKey = 'viril.personal_dictionary.v1';
-  final _recorder = AudioRecorder();
   final _player = AudioPlayer();
-  final List<Uint8List> _audioChunks = [];
-  StreamSubscription<Uint8List>? _audioSubscription;
   List<Map<String, String>> _audioEntries = [];
   late _DiarySection _section;
-  DateTime _selectedDate = DateTime.now();
-  bool _recording = false;
   bool _playing = false;
   String? _playingEntryId;
 
@@ -176,9 +172,19 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     super.initState();
     _section = widget.initialSection;
     _loadAudioEntries();
+    _loadSavedWords();
     _player.onPlayerComplete.listen((_) {
       if (mounted) setState(() { _playing = false; _playingEntryId = null; });
     });
+  }
+
+  Future<void> _loadSavedWords() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = prefs.getString(_dictionaryKey);
+      if (raw != null) _savedWords = (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      if (mounted) setState(() {});
+    } catch (_) { _savedWords = []; }
   }
 
   Future<void> _loadAudioEntries() async {
@@ -196,21 +202,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-
-  List<Map<String, String>> get _visibleTextEntries {
-    final entries = _section == _DiarySection.gratitude
-        ? VirilStore.instance.gratitudeEntries
-        : VirilStore.instance.journalEntries;
-    return entries.where((entry) {
-      final date = DateTime.tryParse(entry['createdAt'] ?? '');
-      return date != null && _dateKey(date) == _dateKey(_selectedDate);
-    }).toList();
-  }
-
-  List<Map<String, String>> get _visibleAudioEntries => _audioEntries.where((entry) {
-    final date = DateTime.tryParse(entry['createdAt'] ?? '');
-    return date != null && _dateKey(date) == _dateKey(_selectedDate);
-  }).toList();
 
   Future<void> _saveText() async {
     final text = _textController.text.trim();
@@ -230,73 +221,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
         const SnackBar(content: Text('Запись сохранена')),
       );
     }
-  }
-
-  Future<void> _toggleRecording() async {
-    if (_recording) {
-      await _audioSubscription?.cancel();
-      _audioSubscription = null;
-      await _recorder.stop();
-      final pcm = BytesBuilder(copy: false);
-      for (final chunk in _audioChunks) {
-        pcm.add(chunk);
-      }
-      final wav = _wavBytes(pcm.takeBytes(), sampleRate: 44100, channels: 1);
-      if (wav.length > 44) {
-        final entry = <String, String>{
-          'id': DateTime.now().microsecondsSinceEpoch.toString(),
-          'data': base64Encode(wav),
-          'createdAt': DateTime.now().toIso8601String(),
-        };
-        _audioEntries.insert(0, entry);
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_audioKey, jsonEncode(_audioEntries));
-      }
-      _audioChunks.clear();
-      if (mounted) setState(() => _recording = false);
-      return;
-    }
-
-    if (!await _recorder.hasPermission()) {
-      if (mounted) _showMessage('Нет доступа к микрофону. Разреши приложению использовать микрофон в настройках браузера или устройства.');
-      return;
-    }
-    try {
-      _audioChunks.clear();
-      final stream = await _recorder.startStream(const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: 44100,
-        numChannels: 1,
-      ));
-      _audioSubscription = stream.listen(_audioChunks.add);
-      if (mounted) setState(() => _recording = true);
-    } catch (error) {
-      if (mounted) _showMessage('Не удалось начать запись: $error');
-    }
-  }
-
-  Uint8List _wavBytes(Uint8List pcm, {required int sampleRate, required int channels}) {
-    final bytes = ByteData(44 + pcm.length);
-    void writeText(int offset, String value) {
-      for (var i = 0; i < value.length; i++) {
-        bytes.setUint8(offset + i, value.codeUnitAt(i));
-      }
-    }
-    writeText(0, 'RIFF');
-    bytes.setUint32(4, 36 + pcm.length, Endian.little);
-    writeText(8, 'WAVE');
-    writeText(12, 'fmt ');
-    bytes.setUint32(16, 16, Endian.little);
-    bytes.setUint16(20, 1, Endian.little);
-    bytes.setUint16(22, channels, Endian.little);
-    bytes.setUint32(24, sampleRate, Endian.little);
-    bytes.setUint32(28, sampleRate * channels * 2, Endian.little);
-    bytes.setUint16(32, channels * 2, Endian.little);
-    bytes.setUint16(34, 16, Endian.little);
-    writeText(36, 'data');
-    bytes.setUint32(40, pcm.length, Endian.little);
-    bytes.buffer.asUint8List().setRange(44, 44 + pcm.length, pcm);
-    return bytes.buffer.asUint8List();
   }
 
   Future<void> _playAudio(Map<String, String> entry) async {
@@ -327,31 +251,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _chooseDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Выбери день для просмотра записей',
-    );
-    if (date != null) setState(() => _selectedDate = date);
-  }
-
-  void _showInfo() {
-    final details = switch (_section) {
-      _DiarySection.thoughts => ('Дневник мыслей', 'Записывай идеи, переживания и выводы. Регулярные записи помогают лучше понимать себя, замечать повторяющиеся мысли и отслеживать личные изменения.'),
-      _DiarySection.words => ('Новые слова', 'Быстро сохраняй незнакомые слова и собственные объяснения. Каждая запись автоматически появится в разделе «Мой словарь».'),
-      _DiarySection.gratitude => ('Благодарность за всё', 'Отмечай то, за что благодарен сегодня. Это помогает замечать хорошие события и людей, которые поддерживают тебя.'),
-    };
-    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      backgroundColor: VirilColors.stone,
-      title: Text(details.$1),
-      content: Text(details.$2),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Понятно'))],
-    ));
-  }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -364,13 +263,10 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 
   @override
   void dispose() {
-    _audioSubscription?.cancel();
-    _recorder.dispose();
     _player.dispose();
     _textController.dispose();
     _wordController.dispose();
     _meaningController.dispose();
-    _journalSearchController.dispose();
     super.dispose();
   }
 
@@ -380,44 +276,53 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       title: Text(_sectionName(_section)),
       backgroundColor: Colors.transparent,
       elevation: 0,
-    ),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: AnimatedBuilder(
-          animation: VirilStore.instance,
-          builder: (context, _) => GlassCard(
-            radius: 20,
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                const Expanded(child: Text('Твои личные записи', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'История записей за выбранный день',
-                  onPressed: _chooseDate,
-                  icon: const Icon(Icons.calendar_month_rounded, color: VirilColors.ice, size: 19),
-                ),
-              ]),
-              Row(children: [
-                Expanded(child: Text(
-                  '${_sectionName(_section)} · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-                  style: const TextStyle(color: VirilColors.muted, fontSize: 9, fontWeight: FontWeight.w700),
-                )),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'Для чего этот раздел?',
-                  onPressed: _showInfo,
-                  icon: const Icon(Icons.priority_high_rounded, color: VirilColors.gold, size: 19),
-                ),
-              ]),
-              if (_section == _DiarySection.words) _newWordContent() else if (_section == _DiarySection.thoughts) _journalContent() else _textContent(),
-            ]),
+      actions: _section == _DiarySection.thoughts ? [
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: TextButton.icon(
+            onPressed: () => _openJournalEditor(),
+            icon: const Icon(Icons.add_rounded, color: VirilColors.ice, size: 23),
+            label: const Text('Добавить'),
+            style: TextButton.styleFrom(
+              foregroundColor: VirilColors.ice,
+              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            ),
           ),
         ),
-      ),
+      ] : null,
+    ),
+    body: SafeArea(
+      child: _section == _DiarySection.thoughts
+          ? AnimatedBuilder(
+              animation: VirilStore.instance,
+              builder: (context, _) {
+                final hasEntries = VirilStore.instance.journalEntries.isNotEmpty || _audioEntries.isNotEmpty;
+                if (!hasEntries) return const SizedBox.expand();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  child: _journalContent(),
+                );
+              },
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: GlassCard(
+                radius: 20,
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (_section == _DiarySection.words) _newWordContent() else _textContent(),
+                ]),
+              ),
+            ),
     ),
   );
+
+  List<Map<String, String>> get _visibleTextEntries {
+    final entries = VirilStore.instance.gratitudeEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    return entries;
+  }
 
   Widget _textContent() {
     final entries = _visibleTextEntries;
@@ -430,7 +335,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
           fillColor: VirilColors.stoneLight.withValues(alpha: .35),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
           contentPadding: const EdgeInsets.all(14)),
-        style: const TextStyle(fontSize: 14, height: 1.55)),
+        style: const TextStyle(fontSize: 16, height: 1.6)),
       const SizedBox(height: 9),
       Align(alignment: Alignment.centerRight, child: FilledButton.icon(
         onPressed: _saveText, icon: const Icon(Icons.favorite_rounded, size: 15),
@@ -442,29 +347,30 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     ]);
   }
 
-  List<Map<String, String>> get _visibleJournalEntries {
-    final query = _journalSearchController.text.trim().toLowerCase();
-    return VirilStore.instance.journalEntries.where((entry) {
-      final date = DateTime.tryParse(entry['createdAt'] ?? '');
-      final sameDay = date != null && _dateKey(date) == _dateKey(_selectedDate);
-      final favorite = !_favoritesOnly || entry['favorite'] == 'true';
-      final content = '${entry['title'] ?? ''} ${entry['text'] ?? ''}'.toLowerCase();
-      return sameDay && favorite && (query.isEmpty || content.contains(query));
-    }).toList();
-  }
-
   Future<void> _openJournalEditor({Map<String, String>? entry}) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _JournalEditorPage(
         entry: entry,
-        onSave: (title, text, mood, favorite) async {
-          if (entry == null) {
-            await VirilStore.instance.saveJournalEntry(text, title: title, mood: mood, favorite: favorite);
-          } else {
-            await VirilStore.instance.updateJournalEntry({
-              ...entry, 'title': title, 'text': text, 'mood': mood,
-              'favorite': favorite ? 'true' : 'false',
-            });
+        onSave: (title, text, mood, favorite, voiceBytes) async {
+          if (text.trim().isNotEmpty) {
+            if (entry == null) {
+              await VirilStore.instance.saveJournalEntry(text, title: title, mood: mood, favorite: favorite);
+            } else {
+              await VirilStore.instance.updateJournalEntry({
+                ...entry, 'title': title, 'text': text, 'mood': mood,
+                'favorite': favorite ? 'true' : 'false',
+              });
+            }
+          }
+          if (voiceBytes != null && voiceBytes.length > 44) {
+            final voiceEntry = <String, String>{
+              'id': DateTime.now().microsecondsSinceEpoch.toString(),
+              'data': base64Encode(voiceBytes),
+              'createdAt': DateTime.now().toIso8601String(),
+            };
+            _audioEntries.insert(0, voiceEntry);
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_audioKey, jsonEncode(_audioEntries));
           }
         },
       ),
@@ -497,51 +403,77 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   }
 
   Widget _journalContent() {
-    final entries = _visibleJournalEntries;
-    final count = VirilStore.instance.journalEntries.length;
+    final textEntries = VirilStore.instance.journalEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    final audioEntries = _audioEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    if (textEntries.isEmpty && audioEntries.isEmpty) return const SizedBox.shrink();
+
+    final dateKeys = <String>{
+      ...textEntries.map((entry) {
+        final date = DateTime.tryParse(entry['createdAt'] ?? '') ?? DateTime.now();
+        return _dateKey(date);
+      }),
+      ...audioEntries.map((entry) {
+        final date = DateTime.tryParse(entry['createdAt'] ?? '') ?? DateTime.now();
+        return _dateKey(date);
+      }),
+    }.toList()..sort((a, b) => b.compareTo(a));
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
-            color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 4),
-          Text('$count записей сохранено', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
-        ])),
-        FilledButton.icon(onPressed: () => _openJournalEditor(),
-          icon: const Icon(Icons.add_rounded, size: 17), label: const Text('Новая запись')),
-      ]),
-      const SizedBox(height: 13),
-      TextField(
-        controller: _journalSearchController, onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: 'Поиск по записям', prefixIcon: const Icon(Icons.search_rounded, size: 19),
-          filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .3),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none))),
-      const SizedBox(height: 8),
-      Row(children: [
-        Expanded(child: Text(
-          'ЗАПИСИ · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-          style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w900))),
-        TextButton.icon(
-          onPressed: () => setState(() => _favoritesOnly = !_favoritesOnly),
-          icon: Icon(_favoritesOnly ? Icons.star_rounded : Icons.star_border_rounded, color: VirilColors.gold, size: 17),
-          label: Text(_favoritesOnly ? 'Избранное' : 'Все записи', style: const TextStyle(fontSize: 10))),
-      ]),
-      if (entries.isEmpty)
-        Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: Column(children: [
-          Icon(Icons.auto_stories_outlined, size: 36, color: VirilColors.ice.withValues(alpha: .65)),
-          const SizedBox(height: 9),
-          Text(_favoritesOnly ? 'В избранном пока пусто' : 'На эту дату записей нет',
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          const Text('Создай первую запись — она останется в истории и будет доступна в любой день.',
-            textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
-        ]))
-      else ...entries.map(_journalEntryCard),
-      const SizedBox(height: 12),
-      _audioContent(),
+      for (final key in dateKeys) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Row(children: [
+            const Icon(Icons.calendar_today_rounded, size: 13, color: VirilColors.gold),
+            const SizedBox(width: 7),
+            Text(
+              key.split('-').reversed.join('.'),
+              style: const TextStyle(color: VirilColors.gold, fontSize: 11, fontWeight: FontWeight.w900),
+            ),
+          ]),
+        ),
+        for (final entry in textEntries.where((item) {
+          final date = DateTime.tryParse(item['createdAt'] ?? '');
+          return date != null && _dateKey(date) == key;
+        })) _journalEntryCard(entry),
+        for (final entry in audioEntries.where((item) {
+          final date = DateTime.tryParse(item['createdAt'] ?? '');
+          return date != null && _dateKey(date) == key;
+        })) _audioJournalEntry(entry),
+      ],
     ]);
   }
+
+  Widget _audioJournalEntry(Map<String, String> entry) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: GlassCard(
+      radius: 15,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      child: Row(children: [
+        const Icon(Icons.graphic_eq_rounded, color: VirilColors.violet, size: 21),
+        const SizedBox(width: 10),
+        Expanded(child: Text(
+          'Голосовая запись · ${_formatTime(entry['createdAt'])}',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        )),
+        IconButton(
+          tooltip: 'Воспроизвести',
+          onPressed: () => _playAudio(entry),
+          icon: Icon(
+            _playing && _playingEntryId == entry['id']
+              ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded,
+            color: VirilColors.ice,
+          ),
+        ),
+        IconButton(
+          tooltip: 'Удалить',
+          onPressed: () => _deleteAudioEntry(entry),
+          icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.muted, size: 19),
+        ),
+      ]),
+    ),
+  );
 
   Widget _journalEntryCard(Map<String, String> entry) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
@@ -602,11 +534,14 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       'example': '',
       'notes': 'Добавлено через раздел «Новые слова»',
       'category': 'Из дневника',
+      'kind': _wordKind,
+      'language': _wordKind == 'foreign' ? _wordLanguage : '',
       'createdAt': now.toIso8601String(),
       'reviewCount': 0,
       'nextReviewAt': now.toIso8601String(),
     });
     await prefs.setString(_dictionaryKey, jsonEncode(words));
+    _savedWords = words;
     _wordController.clear();
     _meaningController.clear();
     if (mounted) {
@@ -615,70 +550,63 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     }
   }
 
+  static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
+
   Widget _newWordContent() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const Text('НОВОЕ СЛОВО', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 8),
+    const Text('КАКОЕ СЛОВО ТЫ ХОЧЕШЬ СОХРАНИТЬ?',
+      style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 10),
+    Wrap(spacing: 8, runSpacing: 8, children: [
+      ChoiceChip(label: const Text('Для изучения языка'), selected: _wordKind == 'foreign',
+        onSelected: (_) => setState(() => _wordKind = 'foreign')),
+      ChoiceChip(label: const Text('В словарный запас'), selected: _wordKind == 'native',
+        onSelected: (_) => setState(() => _wordKind = 'native')),
+    ]),
+    if (_wordKind == 'foreign') ...[
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        value: _wordLanguage,
+        decoration: const InputDecoration(labelText: 'Иностранный язык'),
+        items: _studyLanguages.map((language) => DropdownMenuItem(value: language, child: Text(language))).toList(),
+        onChanged: (value) => setState(() => _wordLanguage = value ?? 'Английский'),
+      ),
+    ],
+    const SizedBox(height: 10),
     TextField(controller: _wordController, textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(hintText: 'Напиши новое слово', filled: true,
-        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+      decoration: InputDecoration(labelText: _wordKind == 'foreign' ? 'Слово на выбранном языке' : 'Новое слово или термин',
+        filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .35),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
     const SizedBox(height: 8),
     TextField(controller: _meaningController, minLines: 2, maxLines: 4,
-      decoration: InputDecoration(hintText: 'Что оно означает? Запиши своими словами', filled: true,
-        fillColor: VirilColors.stoneLight.withValues(alpha: .35), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+      decoration: InputDecoration(labelText: _wordKind == 'foreign' ? 'Перевод' : 'Значение слова',
+        filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .35),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
     const SizedBox(height: 8),
     Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _saveNewWord,
       icon: const Icon(Icons.bookmark_add_rounded, size: 15), label: const Text('Сохранить слово'))),
     const SizedBox(height: 8),
-    const Text('Сохранённые слова автоматически появятся в «Мой словарь» — там их можно искать и повторять.',
+    const Text('Слова сохраняются в «Мой словарь». Значение можно посмотреть, нажав на название.',
       style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
-  ]);
-
-  Widget _audioContent() {
-    final entries = _visibleAudioEntries;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text(
-          _recording ? 'Идёт запись…' : 'Голосовая заметка',
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-        )),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: _recording ? VirilColors.lava : VirilColors.violet),
-          onPressed: _toggleRecording,
-          icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded, size: 16),
-          label: Text(_recording ? 'Завершить' : 'Записать', style: const TextStyle(fontSize: 10)),
+    if (_savedWords.isNotEmpty) ...[
+      const SizedBox(height: 16),
+      const Text('СОХРАНЁННЫЕ СЛОВА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 7),
+      for (final item in _savedWords.where((item) => item['notes'] == 'Добавлено через раздел «Новые слова»'))
+        Container(
+          margin: const EdgeInsets.only(bottom: 7),
+          decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .22), borderRadius: BorderRadius.circular(12), border: Border.all(color: VirilColors.line)),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            title: Text(item['word']?.toString() ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            subtitle: Text(_formatDateLabel(item['createdAt']?.toString()), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+            iconColor: VirilColors.gold,
+            collapsedIconColor: VirilColors.muted,
+            children: [Align(alignment: Alignment.centerLeft, child: Text(item['meaning']?.toString() ?? '', style: const TextStyle(fontSize: 12, height: 1.5)))],
+          ),
         ),
-      ]),
-      const SizedBox(height: 5),
-      const Text('Аудиозаметки хранятся на этом устройстве. Для записи потребуется разрешение на микрофон.',
-        style: TextStyle(color: VirilColors.muted, fontSize: 9)),
-      _historyHeader(entries.length),
-      if (entries.isEmpty)
-        const Text('За этот день аудиозаписей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 9))
-      else
-        ...entries.map((entry) => ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.graphic_eq_rounded, color: VirilColors.violet, size: 19),
-          title: Text('Голосовая заметка · ${_formatTime(entry['createdAt'])}',
-            style: const TextStyle(fontSize: 10)),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Воспроизвести',
-              onPressed: () => _playAudio(entry),
-              icon: Icon(_playing && _playingEntryId == entry['id']
-                ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded, color: VirilColors.ice),
-            ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Удалить аудиозапись',
-              onPressed: () => _deleteAudioEntry(entry),
-              icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.muted, size: 18),
-            ),
-          ]),
-        )),
-    ]);
-  }
+    ],
+  ]);
 
   Widget _historyHeader(int count) => Padding(
     padding: const EdgeInsets.only(top: 7, bottom: 3),
@@ -698,6 +626,12 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       style: const TextStyle(color: VirilColors.text, fontSize: 9, height: 1.3)),
   );
 
+  String _formatDateLabel(String? value) {
+    final date = DateTime.tryParse(value ?? '');
+    if (date == null) return '';
+    return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+  }
+
   String _formatTime(String? value) {
     final date = DateTime.tryParse(value ?? '');
     if (date == null) return '';
@@ -708,7 +642,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 class _JournalEditorPage extends StatefulWidget {
   const _JournalEditorPage({this.entry, required this.onSave});
   final Map<String, String>? entry;
-  final Future<void> Function(String title, String text, String mood, bool favorite) onSave;
+  final Future<void> Function(String title, String text, String mood, bool favorite, Uint8List? voiceBytes) onSave;
 
   @override
   State<_JournalEditorPage> createState() => _JournalEditorPageState();
@@ -718,9 +652,16 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   static const _draftKey = 'viril.journal.draft.v1';
   late final _MarkupTextController _body;
   late final TextEditingController _title;
+  late final FocusNode _bodyFocusNode;
+  TextSelection _lastBodySelection = const TextSelection.collapsed(offset: 0);
   String _mood = '';
   bool _favorite = false;
   bool _saving = false;
+  bool _voiceRecording = false;
+  Uint8List? _voiceBytes;
+  final AudioRecorder _voiceRecorder = AudioRecorder();
+  final List<Uint8List> _voiceChunks = [];
+  StreamSubscription<Uint8List>? _voiceSubscription;
   Timer? _draftTimer;
 
   static const _moods = ['Спокойствие', 'Радость', 'Вдохновение', 'Благодарность', 'Размышления', 'Усталость'];
@@ -731,9 +672,11 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     final entry = widget.entry;
     _title = TextEditingController(text: entry?['title'] ?? '');
     _body = _MarkupTextController(text: entry?['text'] ?? '');
+    _bodyFocusNode = FocusNode();
     _mood = entry?['mood'] ?? '';
     _favorite = entry?['favorite'] == 'true';
     _body.addListener(_scheduleDraftSave);
+    _body.addListener(_captureBodySelection);
     _title.addListener(_scheduleDraftSave);
     if (entry == null) _restoreDraft();
   }
@@ -754,6 +697,12 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     } catch (_) {}
   }
 
+  void _captureBodySelection() {
+    if (_bodyFocusNode.hasFocus && _body.selection.isValid) {
+      _lastBodySelection = _body.selection;
+    }
+  }
+
   void _scheduleDraftSave() {
     if (widget.entry != null) return;
     _draftTimer?.cancel();
@@ -767,26 +716,114 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     if (mounted) setState(() {});
   }
 
-  void _formatSelection(String marker) {
-    final selection = _body.selection;
-    if (!selection.isValid || selection.isCollapsed) {
-      final value = _body.value;
-      final offset = selection.isValid ? selection.baseOffset : value.text.length;
-      final insert = '$marker$marker';
-      _body.value = value.copyWith(
-        text: value.text.replaceRange(offset, offset, insert),
-        selection: TextSelection.collapsed(offset: offset + marker.length),
+  TextSelection _selectionToFormat() {
+    final current = _body.selection;
+    if (current.isValid && !current.isCollapsed) return current;
+    if (_lastBodySelection.isValid &&
+        !_lastBodySelection.isCollapsed &&
+        _lastBodySelection.end <= _body.text.length) {
+      return _lastBodySelection;
+    }
+    if (current.isValid) return current;
+    return TextSelection.collapsed(offset: _body.text.length);
+  }
+
+  void _applyMarkup(String opening, String closing) {
+    final selection = _selectionToFormat();
+    final value = _body.value;
+    final start = selection.start.clamp(0, value.text.length).toInt();
+    final end = selection.end.clamp(start, value.text.length).toInt();
+    final selected = value.text.substring(start, end);
+    final replacement = '$opening$selected$closing';
+    final newText = value.text.replaceRange(start, end, replacement);
+    final nextSelection = selected.isEmpty
+        ? TextSelection.collapsed(offset: start + opening.length)
+        : TextSelection(baseOffset: start + opening.length, extentOffset: start + opening.length + selected.length);
+    _body.value = value.copyWith(
+      text: newText,
+      selection: nextSelection,
+      composing: TextRange.empty,
+    );
+    _lastBodySelection = nextSelection;
+    _bodyFocusNode.requestFocus();
+  }
+
+  void _formatSelection(String marker) => _applyMarkup(marker, marker);
+
+  Future<void> _toggleVoiceRecording() async {
+    if (_voiceRecording) {
+      await _voiceSubscription?.cancel();
+      _voiceSubscription = null;
+      await _voiceRecorder.stop();
+      final builder = BytesBuilder(copy: false);
+      for (final chunk in _voiceChunks) {
+        builder.add(chunk);
+      }
+      final pcm = builder.takeBytes();
+      if (pcm.isNotEmpty) _voiceBytes = _makeWav(pcm);
+      _voiceChunks.clear();
+      if (mounted) setState(() => _voiceRecording = false);
+      return;
+    }
+    if (!await _voiceRecorder.hasPermission()) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Разреши доступ к микрофону для голосовой записи.')),
       );
       return;
     }
-    final start = selection.start;
-    final end = selection.end;
-    final selected = _body.text.substring(start, end);
-    final wrapped = '$marker$selected$marker';
-    _body.value = _body.value.copyWith(
-      text: _body.text.replaceRange(start, end, wrapped),
-      selection: TextSelection(baseOffset: start + marker.length, extentOffset: start + marker.length + selected.length),
-    );
+    try {
+      _voiceChunks.clear();
+      final stream = await _voiceRecorder.startStream(const RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: 44100,
+        numChannels: 1,
+      ));
+      _voiceSubscription = stream.listen(_voiceChunks.add);
+      if (mounted) setState(() {
+        _voiceRecording = true;
+        _voiceBytes = null;
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось начать запись: $error')),
+      );
+    }
+  }
+
+  Uint8List _makeWav(Uint8List pcm) {
+    final bytes = ByteData(44 + pcm.length);
+    void writeText(int offset, String value) {
+      for (var i = 0; i < value.length; i++) {
+        bytes.setUint8(offset + i, value.codeUnitAt(i));
+      }
+    }
+    writeText(0, 'RIFF');
+    bytes.setUint32(4, 36 + pcm.length, Endian.little);
+    writeText(8, 'WAVE');
+    writeText(12, 'fmt ');
+    bytes.setUint32(16, 16, Endian.little);
+    bytes.setUint16(20, 1, Endian.little);
+    bytes.setUint16(22, 1, Endian.little);
+    bytes.setUint32(24, 44100, Endian.little);
+    bytes.setUint32(28, 88200, Endian.little);
+    bytes.setUint16(32, 2, Endian.little);
+    bytes.setUint16(34, 16, Endian.little);
+    writeText(36, 'data');
+    bytes.setUint32(40, pcm.length, Endian.little);
+    bytes.buffer.asUint8List().setRange(44, 44 + pcm.length, pcm);
+    return bytes.buffer.asUint8List();
+  }
+
+  void _formatSelectionPair(String opening, String closing) {
+    final selection = _selectionToFormat();
+    if (selection.isCollapsed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Сначала выдели фрагмент текста, который нужно перекрасить.')),
+      );
+      _bodyFocusNode.requestFocus();
+      return;
+    }
+    _applyMarkup(opening, closing);
   }
 
   void _insertBullet() {
@@ -800,16 +837,17 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_voiceRecording) await _toggleVoiceRecording();
     final text = _body.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && (_voiceBytes == null || _voiceBytes!.length <= 44)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сначала добавь текст записи')),
+        const SnackBar(content: Text('Добавь текст или запиши голосовую заметку.')),
       );
       return;
     }
     setState(() => _saving = true);
     try {
-      await widget.onSave(_title.text.trim(), text, _mood, _favorite);
+      await widget.onSave(_title.text.trim(), text, _mood, _favorite, _voiceBytes);
       if (widget.entry == null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove(_draftKey);
@@ -827,8 +865,12 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   @override
   void dispose() {
     _draftTimer?.cancel();
+    _voiceSubscription?.cancel();
+    _voiceRecorder.dispose();
     _body.removeListener(_scheduleDraftSave);
+    _body.removeListener(_captureBodySelection);
     _title.removeListener(_scheduleDraftSave);
+    _bodyFocusNode.dispose();
     _body.dispose();
     _title.dispose();
     super.dispose();
@@ -891,7 +933,19 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                   _FormatButton(icon: Icons.format_bold_rounded, label: 'Жирный', onTap: () => _formatSelection('**')),
                   _FormatButton(icon: Icons.format_italic_rounded, label: 'Курсив', onTap: () => _formatSelection('~~')),
                   _FormatButton(icon: Icons.format_underlined_rounded, label: 'Подчеркнуть', onTap: () => _formatSelection('__')),
-                  _FormatButton(icon: Icons.highlight_rounded, label: 'Выделить', onTap: () => _formatSelection('==')),
+                  _FormatButton(icon: Icons.highlight_rounded, label: 'Жёлтое выделение', onTap: () => _formatSelection('==')),
+                  PopupMenuButton<String>(
+                    tooltip: 'Цвет текста',
+                    icon: const Icon(Icons.palette_outlined, color: VirilColors.ice, size: 19),
+                    onSelected: (color) => _formatSelectionPair('{$color}', '{/$color}'),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'red', child: Text('Красный текст')),
+                      PopupMenuItem(value: 'blue', child: Text('Синий текст')),
+                      PopupMenuItem(value: 'green', child: Text('Зелёный текст')),
+                      PopupMenuItem(value: 'purple', child: Text('Фиолетовый текст')),
+                      PopupMenuItem(value: 'orange', child: Text('Оранжевый текст')),
+                    ],
+                  ),
                   _FormatButton(icon: Icons.format_list_bulleted_rounded, label: 'Список', onTap: _insertBullet),
                 ]),
               ),
@@ -907,6 +961,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
               ),
               child: TextField(
                 controller: _body,
+                focusNode: _bodyFocusNode,
                 minLines: 14,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
@@ -919,6 +974,20 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Row(children: [
+              FilledButton.tonalIcon(
+                onPressed: _toggleVoiceRecording,
+                icon: Icon(_voiceRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                  color: _voiceRecording ? VirilColors.lava : VirilColors.ice),
+                label: Text(_voiceRecording ? 'Остановить запись' : 'Записать голос'),
+              ),
+              const SizedBox(width: 9),
+              Expanded(child: Text(
+                _voiceRecording ? 'Идёт запись голоса…' : _voiceBytes != null ? 'Голосовая запись готова к сохранению' : 'Можно добавить голосовую заметку',
+                style: const TextStyle(color: VirilColors.muted, fontSize: 9),
+              )),
+            ]),
             const SizedBox(height: 8),
             Row(children: [
               const Icon(Icons.cloud_done_outlined, size: 14, color: VirilColors.ice),
@@ -974,29 +1043,48 @@ class _MarkupTextController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    final pattern = RegExp(r'(\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|~~[\s\S]*?~~)');
+    final pattern = RegExp(r'(\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|~~[\s\S]*?~~|\{(?:red|blue|green|purple|orange)\}[\s\S]*?\{/(?:red|blue|green|purple|orange)\})');
     final children = <TextSpan>[];
     var cursor = 0;
     for (final match in pattern.allMatches(text)) {
       if (match.start > cursor) children.add(TextSpan(text: text.substring(cursor, match.start)));
       final token = match.group(0)!;
       final marker = token.substring(0, 2);
-      final inner = token.substring(2, token.length - 2);
+      final isColor = token.startsWith('{');
+      final inner = isColor
+          ? token.substring(token.indexOf('}') + 1, token.lastIndexOf('{'))
+          : token.substring(2, token.length - 2);
+      final colorName = isColor ? token.substring(1, token.indexOf('}')) : '';
+      final textColor = switch (colorName) {
+        'red' => Colors.redAccent,
+        'blue' => Colors.lightBlueAccent,
+        'green' => Colors.lightGreenAccent,
+        'purple' => Colors.purpleAccent,
+        'orange' => Colors.orangeAccent,
+        _ => null,
+      };
       final decoration = marker == '__' ? TextDecoration.underline : TextDecoration.none;
-      final color = marker == '==' ? VirilColors.gold : null;
       const hiddenMarkerStyle = TextStyle(fontSize: 0, color: Colors.transparent, height: 0);
-      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      if (isColor) {
+        children.add(TextSpan(text: token.substring(0, token.indexOf('}') + 1), style: hiddenMarkerStyle));
+      } else {
+        children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      }
       children.add(TextSpan(
         text: inner,
         style: TextStyle(
           fontWeight: marker == '**' ? FontWeight.w900 : FontWeight.normal,
           fontStyle: marker == '~~' ? FontStyle.italic : FontStyle.normal,
           decoration: decoration,
-          color: color,
-          backgroundColor: marker == '==' ? VirilColors.gold.withValues(alpha: .16) : null,
+          color: marker == '==' ? Colors.black : textColor ?? (marker == '==' ? Colors.black : null),
+          backgroundColor: marker == '==' ? const Color(0xFFFFE45C) : null,
         ),
       ));
-      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      if (isColor) {
+        children.add(TextSpan(text: token.substring(token.lastIndexOf('{')), style: hiddenMarkerStyle));
+      } else {
+        children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      }
       cursor = match.end;
     }
     if (cursor < text.length) children.add(TextSpan(text: text.substring(cursor)));
