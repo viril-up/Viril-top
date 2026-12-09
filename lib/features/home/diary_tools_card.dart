@@ -393,6 +393,11 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       title: Text(_sectionName(_section)),
       backgroundColor: Colors.transparent,
       elevation: 0,
+      actions: _section == _DiarySection.thoughts ? [
+        IconButton(tooltip: 'Добавить запись', onPressed: () => _openJournalEditor(),
+          icon: const Icon(Icons.add_rounded, color: VirilColors.ice, size: 29)),
+        const SizedBox(width: 8),
+      ] : null,
     ),
     body: SafeArea(
       child: SingleChildScrollView(
@@ -403,27 +408,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
             radius: 20,
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_section == _DiarySection.thoughts) Row(children: [
-                const Expanded(child: Text('Твои записи', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'История записей за выбранный день',
-                  onPressed: _chooseDate,
-                  icon: const Icon(Icons.calendar_month_rounded, color: VirilColors.ice, size: 19),
-                ),
-              ]),
-              Row(children: [
-                Expanded(child: Text(
-                  '${_sectionName(_section)} · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-                  style: const TextStyle(color: VirilColors.muted, fontSize: 9, fontWeight: FontWeight.w700),
-                )),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'Для чего этот раздел?',
-                  onPressed: _showInfo,
-                  icon: const Icon(Icons.priority_high_rounded, color: VirilColors.gold, size: 19),
-                ),
-              ]),
               if (_section == _DiarySection.words) _newWordContent() else if (_section == _DiarySection.thoughts) _journalContent() else _textContent(),
             ]),
           ),
@@ -511,47 +495,15 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 
   Widget _journalContent() {
     final entries = _visibleJournalEntries;
-    final count = VirilStore.instance.journalEntries.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
-            color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 4),
-          Text('$count записей сохранено', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
-        ])),
-        FilledButton.icon(onPressed: () => _openJournalEditor(),
-          icon: const Icon(Icons.add_rounded, size: 17), label: const Text('Новая запись')),
-      ]),
-      const SizedBox(height: 13),
-      TextField(
-        controller: _journalSearchController, onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: 'Поиск по записям', prefixIcon: const Icon(Icons.search_rounded, size: 19),
-          filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .3),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none))),
-      const SizedBox(height: 8),
-      Row(children: [
+      if (entries.isNotEmpty) Row(children: [
         Expanded(child: Text(
-          'ЗАПИСИ · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-          style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w900))),
-        TextButton.icon(
-          onPressed: () => setState(() => _favoritesOnly = !_favoritesOnly),
-          icon: Icon(_favoritesOnly ? Icons.star_rounded : Icons.star_border_rounded, color: VirilColors.gold, size: 17),
-          label: Text(_favoritesOnly ? 'Избранное' : 'Все записи', style: const TextStyle(fontSize: 10))),
+          '${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
+          style: const TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w700))),
+        IconButton(tooltip: 'Выбрать дату', onPressed: _chooseDate,
+          icon: const Icon(Icons.calendar_month_rounded, color: VirilColors.ice)),
       ]),
-      if (entries.isEmpty)
-        Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: Column(children: [
-          Icon(Icons.auto_stories_outlined, size: 36, color: VirilColors.ice.withValues(alpha: .65)),
-          const SizedBox(height: 9),
-          Text(_favoritesOnly ? 'В избранном пока пусто' : 'На эту дату записей нет',
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          const Text('Создай первую запись — она останется в истории и будет доступна в любой день.',
-            textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
-        ]))
-      else ...entries.map(_journalEntryCard),
-      const SizedBox(height: 12),
+      if (entries.isNotEmpty) ...entries.map(_journalEntryCard),
       _audioContent(),
     ]);
   }
