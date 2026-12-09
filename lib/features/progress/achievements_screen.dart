@@ -279,13 +279,20 @@ class _AchievementNotificationHostState extends State<AchievementNotificationHos
   void _showNextNotice() {
     if (!mounted || _queue.isEmpty) return;
     setState(() => _activeNotice = _queue.removeAt(0));
+    _scheduleNoticeDismissal();
+  }
+
+  void _scheduleNoticeDismissal() {
     _dismissTimer?.cancel();
-    _dismissTimer = Timer(_activeNotice!.duration, () {
-      if (!mounted) return;
-      setState(() => _activeNotice = null);
-      _nextTimer?.cancel();
-      _nextTimer = Timer(const Duration(milliseconds: 420), _showNextNotice);
-    });
+    _dismissTimer = Timer(_activeNotice?.duration ?? const Duration(seconds: 4), _dismissActiveNotice);
+  }
+
+  void _dismissActiveNotice() {
+    if (!mounted || _activeNotice == null) return;
+    _dismissTimer?.cancel();
+    setState(() => _activeNotice = null);
+    _nextTimer?.cancel();
+    _nextTimer = Timer(const Duration(milliseconds: 420), _showNextNotice);
   }
 
   @override
@@ -306,8 +313,7 @@ class _AchievementNotificationHostState extends State<AchievementNotificationHos
         top: MediaQuery.paddingOf(context).top + 10,
         left: 14,
         right: 14,
-        child: IgnorePointer(
-          child: AnimatedSwitcher(
+        child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 420),
             reverseDuration: const Duration(milliseconds: 260),
             switchInCurve: Curves.easeOutBack,
@@ -321,12 +327,22 @@ class _AchievementNotificationHostState extends State<AchievementNotificationHos
             ),
             child: _activeNotice == null
                 ? const SizedBox.shrink(key: ValueKey('empty-notice'))
-                : _NoticeCard(
+                : Dismissible(
                     key: ValueKey('${_activeNotice!.kind}-${_activeNotice!.title}-${_activeNotice!.achievementNames.length}'),
-                    notice: _activeNotice!,
+                    direction: DismissDirection.up,
+                    dismissThresholds: const {DismissDirection.up: .18},
+                    resizeDuration: const Duration(milliseconds: 180),
+                    onDismissed: (_) => _dismissActiveNotice(),
+                    child: GestureDetector(
+                      onVerticalDragEnd: (details) {
+                        if ((details.primaryVelocity ?? 0) < -180) _dismissActiveNotice();
+                      },
+                      child: _NoticeCard(
+                        notice: _activeNotice!,
+                      ),
+                    ),
                   ),
           ),
-        ),
       ),
     ],
   );
