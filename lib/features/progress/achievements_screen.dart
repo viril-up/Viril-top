@@ -349,7 +349,7 @@ class _AchievementNotificationHostState extends State<AchievementNotificationHos
 }
 
 class _NoticeCard extends StatelessWidget {
-  const _NoticeCard({super.key, required this.notice});
+  const _NoticeCard({required this.notice});
   final _AchievementNotice notice;
 
   @override
