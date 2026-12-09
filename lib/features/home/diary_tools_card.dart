@@ -308,6 +308,12 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     ),
   );
 
+  List<Map<String, String>> get _visibleTextEntries {
+    final entries = VirilStore.instance.gratitudeEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    return entries;
+  }
+
   Widget _textContent() {
     final entries = _visibleTextEntries;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
