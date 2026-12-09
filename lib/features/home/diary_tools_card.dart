@@ -155,6 +155,8 @@ class _DiaryWorkspacePage extends StatefulWidget {
 class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   static const _audioKey = 'viril.audio_entries.v1';
   final _textController = TextEditingController();
+  final _journalSearchController = TextEditingController();
+  bool _favoritesOnly = false;
   final _wordController = TextEditingController();
   final _meaningController = TextEditingController();
   static const _dictionaryKey = 'viril.personal_dictionary.v1';
@@ -352,6 +354,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     _textController.dispose();
     _wordController.dispose();
     _meaningController.dispose();
+    _journalSearchController.dispose();
     super.dispose();
   }
 
@@ -392,7 +395,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
                   icon: const Icon(Icons.priority_high_rounded, color: VirilColors.gold, size: 19),
                 ),
               ]),
-              if (_section == _DiarySection.words) _newWordContent() else _textContent(),
+              if (_section == _DiarySection.words) _newWordContent() else if (_section == _DiarySection.thoughts) _journalContent() else _textContent(),
             ]),
           ),
         ),
@@ -431,42 +434,168 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     );
   }
 
+
   Widget _textContent() {
     final entries = _visibleTextEntries;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TextField(
-        controller: _textController,
-        minLines: 2,
-        maxLines: 3,
-        maxLength: 1200,
+        controller: _textController, minLines: 3, maxLines: 7, maxLength: 1200,
         decoration: InputDecoration(
-          hintText: _section == _DiarySection.gratitude
-              ? 'За что ты благодарен сегодня?'
-              : 'Запиши свои мысли, идеи и выводы...',
-          counterText: '',
-          filled: true,
+          hintText: 'За что ты благодарен сегодня? Запиши даже маленькую вещь…',
+          counterText: '', filled: true,
           fillColor: VirilColors.stoneLight.withValues(alpha: .35),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-          contentPadding: const EdgeInsets.all(10),
-        ),
-        style: const TextStyle(fontSize: 11),
-      ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          contentPadding: const EdgeInsets.all(14)),
+        style: const TextStyle(fontSize: 14, height: 1.55)),
+      const SizedBox(height: 9),
       Align(alignment: Alignment.centerRight, child: FilledButton.icon(
-        onPressed: _saveText,
-        icon: const Icon(Icons.save_rounded, size: 15),
-        label: const Text('Сохранить', style: TextStyle(fontSize: 10)),
-      )),
-      if (_section == _DiarySection.thoughts) ...[
-        const SizedBox(height: 8),
-        _audioContent(),
-      ],
+        onPressed: _saveText, icon: const Icon(Icons.favorite_rounded, size: 15),
+        label: const Text('Сохранить благодарность'))),
       _historyHeader(entries.length),
       if (entries.isEmpty)
-        const Text('За этот день записей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 9))
-      else
-        ...entries.take(2).map((entry) => _entryTile(entry)),
+        const Text('За этот день записей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 11))
+      else ...entries.map(_entryTile),
     ]);
   }
+
+  List<Map<String, String>> get _visibleJournalEntries {
+    final query = _journalSearchController.text.trim().toLowerCase();
+    return VirilStore.instance.journalEntries.where((entry) {
+      final date = DateTime.tryParse(entry['createdAt'] ?? '');
+      final sameDay = date != null && _dateKey(date) == _dateKey(_selectedDate);
+      final favorite = !_favoritesOnly || entry['favorite'] == 'true';
+      final content = '${entry['title'] ?? ''} ${entry['text'] ?? ''}'.toLowerCase();
+      return sameDay && favorite && (query.isEmpty || content.contains(query));
+    }).toList();
+  }
+
+  Future<void> _openJournalEditor({Map<String, String>? entry}) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _JournalEditorPage(
+        entry: entry,
+        onSave: (title, text, mood, favorite) async {
+          if (entry == null) {
+            await VirilStore.instance.saveJournalEntry(text, title: title, mood: mood, favorite: favorite);
+          } else {
+            await VirilStore.instance.updateJournalEntry({
+              ...entry, 'title': title, 'text': text, 'mood': mood,
+              'favorite': favorite ? 'true' : 'false',
+            });
+          }
+        },
+      ),
+    ));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleJournalFavorite(Map<String, String> entry) async {
+    await VirilStore.instance.updateJournalEntry({
+      ...entry, 'favorite': entry['favorite'] == 'true' ? 'false' : 'true',
+    });
+  }
+
+  Future<void> _deleteJournalEntry(Map<String, String> entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: VirilColors.stone,
+        title: const Text('Удалить запись?'),
+        content: const Text('Эту запись нельзя будет восстановить.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: VirilColors.lava),
+            onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+        ],
+      ),
+    );
+    if (confirmed == true) await VirilStore.instance.deleteJournalEntry(entry['id'] ?? '');
+  }
+
+  Widget _journalContent() {
+    final entries = _visibleJournalEntries;
+    final count = VirilStore.instance.journalEntries.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
+            color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text('$count записей сохранено', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
+        ])),
+        FilledButton.icon(onPressed: () => _openJournalEditor(),
+          icon: const Icon(Icons.add_rounded, size: 17), label: const Text('Новая запись')),
+      ]),
+      const SizedBox(height: 13),
+      TextField(
+        controller: _journalSearchController, onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: 'Поиск по записям', prefixIcon: const Icon(Icons.search_rounded, size: 19),
+          filled: true, fillColor: VirilColors.stoneLight.withValues(alpha: .3),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none))),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: Text(
+          'ЗАПИСИ · ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
+          style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w900))),
+        TextButton.icon(
+          onPressed: () => setState(() => _favoritesOnly = !_favoritesOnly),
+          icon: Icon(_favoritesOnly ? Icons.star_rounded : Icons.star_border_rounded, color: VirilColors.gold, size: 17),
+          label: Text(_favoritesOnly ? 'Избранное' : 'Все записи', style: const TextStyle(fontSize: 10))),
+      ]),
+      if (entries.isEmpty)
+        Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: Column(children: [
+          Icon(Icons.auto_stories_outlined, size: 36, color: VirilColors.ice.withValues(alpha: .65)),
+          const SizedBox(height: 9),
+          Text(_favoritesOnly ? 'В избранном пока пусто' : 'На эту дату записей нет',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5),
+          const Text('Создай первую запись — она останется в истории и будет доступна в любой день.',
+            textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
+        ]))
+      else ...entries.map(_journalEntryCard),
+      const SizedBox(height: 12),
+      _audioContent(),
+    ]);
+  }
+
+  Widget _journalEntryCard(Map<String, String> entry) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: GlassCard(radius: 15, padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text((entry['title'] ?? '').isEmpty ? 'Без названия' : entry['title']!,
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900))),
+          IconButton(visualDensity: VisualDensity.compact,
+            onPressed: () => _toggleJournalFavorite(entry),
+            icon: Icon(entry['favorite'] == 'true' ? Icons.star_rounded : Icons.star_border_rounded,
+              color: VirilColors.gold, size: 19)),
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'edit') _openJournalEditor(entry: entry);
+              if (value == 'delete') _deleteJournalEntry(entry);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('Редактировать')),
+              PopupMenuItem(value: 'delete', child: Text('Удалить')),
+            ]),
+        ]),
+        if ((entry['mood'] ?? '').isNotEmpty)
+          Text('Настроение: ${entry['mood']}', style: const TextStyle(color: VirilColors.gold, fontSize: 9)),
+        const SizedBox(height: 6),
+        _JournalMarkupView(text: entry['text'] ?? '', maxLines: 5),
+        const SizedBox(height: 7),
+        Row(children: [
+          const Icon(Icons.schedule_rounded, color: VirilColors.muted, size: 12),
+          const SizedBox(width: 4),
+          Text(_formatTime(entry['createdAt']), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+          const Spacer(),
+          TextButton(onPressed: () => _openJournalEditor(entry: entry),
+            child: const Text('Открыть запись', style: TextStyle(fontSize: 10))),
+        ]),
+      ])),
+  );
 
   Future<void> _saveNewWord() async {
     final word = _wordController.text.trim();
