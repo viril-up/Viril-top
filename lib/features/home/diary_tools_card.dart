@@ -203,21 +203,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-  List<Map<String, String>> get _visibleTextEntries {
-    final entries = _section == _DiarySection.gratitude
-        ? VirilStore.instance.gratitudeEntries
-        : VirilStore.instance.journalEntries;
-    return entries.where((entry) {
-      final date = DateTime.tryParse(entry['createdAt'] ?? '');
-      return date != null && _dateKey(date) == _dateKey(_selectedDate);
-    }).toList();
-  }
-
-  List<Map<String, String>> get _visibleAudioEntries => _audioEntries.where((entry) {
-    final date = DateTime.tryParse(entry['createdAt'] ?? '');
-    return date != null && _dateKey(date) == _dateKey(_selectedDate);
-  }).toList();
-
   Future<void> _saveText() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
