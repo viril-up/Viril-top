@@ -109,6 +109,25 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
     return user.isAnonymous != true;
   }
 
+  // Refresh an expired (or nearly expired) Supabase session before sending it
+  // to the Worker. A 401 retry can force this refresh if the server rejects it.
+  Future<String?> _getValidAccessToken({bool forceRefresh = false}) async {
+    final auth = Supabase.instance.client.auth;
+    var session = auth.currentSession;
+    if (session == null || session.user.isAnonymous == true) return null;
+
+    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final expiresAt = session.expiresAt;
+    if (forceRefresh || (expiresAt != null && expiresAt <= nowSeconds + 60)) {
+      session = (await auth.refreshSession()).session;
+    }
+
+    if (session == null || session.user.isAnonymous == true || session.accessToken.isEmpty) {
+      return null;
+    }
+    return session.accessToken;
+  }
+
   String _cleanUserInput(String value) {
     return value.replaceAll('*', '').trim();
   }
@@ -145,9 +164,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : needsContext
           ? '$text\n\n${_appContext()}'
           : text;
-      final accessToken = _hasRegisteredAccount()
-        ? Supabase.instance.client.auth.currentSession?.accessToken
-        : null;
+      final accessToken = await _getValidAccessToken();
       if (accessToken == null || accessToken.isEmpty) {
         _showSignInRequiredDialog();
         return;
@@ -163,12 +180,26 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         : <Map<String,String>>[{'role':'user','content':enriched}];
       outbound[outbound.length - 1] = {'role':'user','content':enriched};
       final uri = Uri.parse('${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/chat');
-      final response = await http.post(uri,
-        headers: {
-          'Content-Type':'application/json; charset=UTF-8',
-          'Authorization':'Bearer $accessToken',
-        },
-        body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
+      Future<http.Response> sendChatRequest(String token) {
+        return http.post(uri,
+          headers: {
+            'Content-Type':'application/json; charset=UTF-8',
+            'Authorization':'Bearer $token',
+          },
+          body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
+      }
+
+      var response = await sendChatRequest(accessToken);
+      // If the Worker rejects an old access token, refresh the Supabase
+      // session and retry once. This does not bypass server authentication.
+      if (response.statusCode == 401) {
+        final refreshedToken = await _getValidAccessToken(forceRefresh:true);
+        if (refreshedToken == null || refreshedToken.isEmpty) {
+          _showSignInRequiredDialog();
+          return;
+        }
+        response = await sendChatRequest(refreshedToken);
+      }
       final decoded = jsonDecode(response.body);
       if (response.statusCode == 429 && decoded is Map && decoded['limitReached'] == true) {
         await _recordLocalSuccessfulRequest(3);
