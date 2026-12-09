@@ -169,6 +169,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   DateTime _selectedDate = DateTime.now();
   bool _recording = false;
   bool _playing = false;
+  String? _playingEntryId;
 
   @override
   void initState() {
@@ -176,7 +177,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     _section = widget.initialSection;
     _loadAudioEntries();
     _player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _playing = false);
+      if (mounted) setState(() { _playing = false; _playingEntryId = null; });
     });
   }
 
@@ -243,6 +244,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       final wav = _wavBytes(pcm.takeBytes(), sampleRate: 44100, channels: 1);
       if (wav.length > 44) {
         final entry = <String, String>{
+          'id': DateTime.now().microsecondsSinceEpoch.toString(),
           'data': base64Encode(wav),
           'createdAt': DateTime.now().toIso8601String(),
         };
@@ -299,16 +301,30 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 
   Future<void> _playAudio(Map<String, String> entry) async {
     try {
-      if (_playing) {
+      if (_playing && _playingEntryId == entry['id']) {
         await _player.stop();
-        setState(() => _playing = false);
+        if (mounted) setState(() { _playing = false; _playingEntryId = null; });
+        return;
       }
+      if (_playing) await _player.stop();
       final bytes = base64Decode(entry['data'] ?? '');
       await _player.play(BytesSource(bytes));
-      if (mounted) setState(() => _playing = true);
+      if (mounted) setState(() { _playing = true; _playingEntryId = entry['id']; });
     } catch (error) {
       _showMessage('Не удалось воспроизвести запись: $error');
     }
+  }
+
+  Future<void> _deleteAudioEntry(Map<String, String> entry) async {
+    if (_playingEntryId == entry['id']) {
+      await _player.stop();
+      _playing = false;
+      _playingEntryId = null;
+    }
+    _audioEntries.removeWhere((item) => item['id'] == entry['id']);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_audioKey, jsonEncode(_audioEntries));
+    if (mounted) setState(() {});
   }
 
   Future<void> _chooseDate() async {
@@ -671,17 +687,27 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       if (entries.isEmpty)
         const Text('За этот день аудиозаписей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 9))
       else
-        ...entries.take(3).map((entry) => ListTile(
+        ...entries.map((entry) => ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.graphic_eq_rounded, color: VirilColors.violet, size: 19),
-          title: Text(_formatTime(entry['createdAt']), style: const TextStyle(fontSize: 10)),
-          trailing: IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _playAudio(entry),
-            icon: Icon(_playing ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded,
-              color: VirilColors.ice),
-          ),
+          title: Text('Голосовая заметка · ${_formatTime(entry['createdAt'])}',
+            style: const TextStyle(fontSize: 10)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Воспроизвести',
+              onPressed: () => _playAudio(entry),
+              icon: Icon(_playing && _playingEntryId == entry['id']
+                ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded, color: VirilColors.ice),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Удалить аудиозапись',
+              onPressed: () => _deleteAudioEntry(entry),
+              icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.muted, size: 18),
+            ),
+          ]),
         )),
     ]);
   }
