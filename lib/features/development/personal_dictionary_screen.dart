@@ -155,7 +155,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
             indicatorColor: VirilColors.gold,
             tabs: [
               Tab(text: 'Словарный запас'),
-              Tab(text: 'Иностранные'),
+              Tab(text: 'Иностранный язык'),
               Tab(text: 'Повторение'),
               Tab(text: 'Статистика'),
             ],
