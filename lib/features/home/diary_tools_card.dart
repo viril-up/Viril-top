@@ -277,9 +277,19 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       actions: _section == _DiarySection.thoughts ? [
-        IconButton(tooltip: 'Добавить запись', onPressed: () => _openJournalEditor(),
-          icon: const Icon(Icons.add_rounded, color: VirilColors.ice, size: 29)),
-        const SizedBox(width: 8),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: TextButton.icon(
+            onPressed: () => _openJournalEditor(),
+            icon: const Icon(Icons.add_rounded, color: VirilColors.ice, size: 23),
+            label: const Text('Добавить'),
+            style: TextButton.styleFrom(
+              foregroundColor: VirilColors.ice,
+              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            ),
+          ),
+        ),
       ] : null,
     ),
     body: SafeArea(
@@ -642,6 +652,8 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   static const _draftKey = 'viril.journal.draft.v1';
   late final _MarkupTextController _body;
   late final TextEditingController _title;
+  late final FocusNode _bodyFocusNode;
+  TextSelection _lastBodySelection = const TextSelection.collapsed(offset: 0);
   String _mood = '';
   bool _favorite = false;
   bool _saving = false;
@@ -660,6 +672,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     final entry = widget.entry;
     _title = TextEditingController(text: entry?['title'] ?? '');
     _body = _MarkupTextController(text: entry?['text'] ?? '');
+    _bodyFocusNode = FocusNode();
     _mood = entry?['mood'] ?? '';
     _favorite = entry?['favorite'] == 'true';
     _body.addListener(_scheduleDraftSave);
@@ -696,27 +709,40 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     if (mounted) setState(() {});
   }
 
-  void _formatSelection(String marker) {
-    final selection = _body.selection;
-    if (!selection.isValid || selection.isCollapsed) {
-      final value = _body.value;
-      final offset = selection.isValid ? selection.baseOffset : value.text.length;
-      final insert = '$marker$marker';
-      _body.value = value.copyWith(
-        text: value.text.replaceRange(offset, offset, insert),
-        selection: TextSelection.collapsed(offset: offset + marker.length),
-      );
-      return;
+  TextSelection _selectionToFormat() {
+    final current = _body.selection;
+    if (current.isValid && !current.isCollapsed) return current;
+    if (!_bodyFocusNode.hasFocus &&
+        _lastBodySelection.isValid &&
+        !_lastBodySelection.isCollapsed &&
+        _lastBodySelection.end <= _body.text.length) {
+      return _lastBodySelection;
     }
-    final start = selection.start;
-    final end = selection.end;
-    final selected = _body.text.substring(start, end);
-    final wrapped = '$marker$selected$marker';
-    _body.value = _body.value.copyWith(
-      text: _body.text.replaceRange(start, end, wrapped),
-      selection: TextSelection(baseOffset: start + marker.length, extentOffset: start + marker.length + selected.length),
-    );
+    if (current.isValid) return current;
+    return TextSelection.collapsed(offset: _body.text.length);
   }
+
+  void _applyMarkup(String opening, String closing) {
+    final selection = _selectionToFormat();
+    final value = _body.value;
+    final start = selection.start.clamp(0, value.text.length);
+    final end = selection.end.clamp(start, value.text.length);
+    final selected = value.text.substring(start, end);
+    final replacement = '$opening$selected$closing';
+    final newText = value.text.replaceRange(start, end, replacement);
+    final nextSelection = selected.isEmpty
+        ? TextSelection.collapsed(offset: start + opening.length)
+        : TextSelection(baseOffset: start + opening.length, extentOffset: start + opening.length + selected.length);
+    _body.value = value.copyWith(
+      text: newText,
+      selection: nextSelection,
+      composing: TextRange.empty,
+    );
+    _lastBodySelection = nextSelection;
+    _bodyFocusNode.requestFocus();
+  }
+
+  void _formatSelection(String marker) => _applyMarkup(marker, marker);
 
   Future<void> _toggleVoiceRecording() async {
     if (_voiceRecording) {
@@ -783,24 +809,15 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   }
 
   void _formatSelectionPair(String opening, String closing) {
-    final selection = _body.selection;
-    if (!selection.isValid || selection.isCollapsed) {
+    final selection = _selectionToFormat();
+    if (selection.isCollapsed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сначала выдели фрагмент текста.')),
+        const SnackBar(content: Text('Сначала выдели фрагмент текста, который нужно перекрасить.')),
       );
+      _bodyFocusNode.requestFocus();
       return;
     }
-    final start = selection.start;
-    final end = selection.end;
-    final selected = _body.text.substring(start, end);
-    final wrapped = '$opening$selected$closing';
-    _body.value = _body.value.copyWith(
-      text: _body.text.replaceRange(start, end, wrapped),
-      selection: TextSelection(
-        baseOffset: start + opening.length,
-        extentOffset: start + opening.length + selected.length,
-      ),
-    );
+    _applyMarkup(opening, closing);
   }
 
   void _insertBullet() {
@@ -846,6 +863,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     _voiceRecorder.dispose();
     _body.removeListener(_scheduleDraftSave);
     _title.removeListener(_scheduleDraftSave);
+    _bodyFocusNode.dispose();
     _body.dispose();
     _title.dispose();
     super.dispose();
@@ -936,6 +954,12 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
               ),
               child: TextField(
                 controller: _body,
+                focusNode: _bodyFocusNode,
+                onSelectionChanged: (selection, cause) {
+                  if (_bodyFocusNode.hasFocus && selection.isValid) {
+                    _lastBodySelection = selection;
+                  }
+                },
                 minLines: 14,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
