@@ -400,19 +400,28 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       ] : null,
     ),
     body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: AnimatedBuilder(
-          animation: VirilStore.instance,
-          builder: (context, _) => GlassCard(
-            radius: 20,
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_section == _DiarySection.words) _newWordContent() else if (_section == _DiarySection.thoughts) _journalContent() else _textContent(),
-            ]),
-          ),
-        ),
-      ),
+      child: _section == _DiarySection.thoughts
+          ? AnimatedBuilder(
+              animation: VirilStore.instance,
+              builder: (context, _) {
+                final hasEntries = VirilStore.instance.journalEntries.isNotEmpty || _audioEntries.isNotEmpty;
+                if (!hasEntries) return const SizedBox.expand();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  child: _journalContent(),
+                );
+              },
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: GlassCard(
+                radius: 20,
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (_section == _DiarySection.words) _newWordContent() else _textContent(),
+                ]),
+              ),
+            ),
     ),
   );
 
