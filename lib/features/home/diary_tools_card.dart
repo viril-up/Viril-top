@@ -710,3 +710,315 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 }
+
+class _JournalEditorPage extends StatefulWidget {
+  const _JournalEditorPage({this.entry, required this.onSave});
+  final Map<String, String>? entry;
+  final Future<void> Function(String title, String text, String mood, bool favorite) onSave;
+
+  @override
+  State<_JournalEditorPage> createState() => _JournalEditorPageState();
+}
+
+class _JournalEditorPageState extends State<_JournalEditorPage> {
+  static const _draftKey = 'viril.journal.draft.v1';
+  late final _MarkupTextController _body;
+  late final TextEditingController _title;
+  String _mood = '';
+  bool _favorite = false;
+  bool _saving = false;
+  Timer? _draftTimer;
+
+  static const _moods = ['Спокойствие', 'Радость', 'Вдохновение', 'Благодарность', 'Размышления', 'Усталость'];
+
+  @override
+  void initState() {
+    super.initState();
+    final entry = widget.entry;
+    _title = TextEditingController(text: entry?['title'] ?? '');
+    _body = _MarkupTextController(text: entry?['text'] ?? '');
+    _mood = entry?['mood'] ?? '';
+    _favorite = entry?['favorite'] == 'true';
+    _body.addListener(_scheduleDraftSave);
+    _title.addListener(_scheduleDraftSave);
+    if (entry == null) _restoreDraft();
+  }
+
+  Future<void> _restoreDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_draftKey);
+    if (raw == null || !mounted || _body.text.isNotEmpty || _title.text.isNotEmpty) return;
+    try {
+      final draft = jsonDecode(raw) as Map<String, dynamic>;
+      _title.text = draft['title'] as String? ?? '';
+      _body.text = draft['text'] as String? ?? '';
+      if (mounted && _body.text.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Черновик восстановлен')),
+        );
+      }
+    } catch (_) {}
+  }
+
+  void _scheduleDraftSave() {
+    if (widget.entry != null) return;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 650), () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_draftKey, jsonEncode({
+        'title': _title.text,
+        'text': _body.text,
+      }));
+    });
+    if (mounted) setState(() {});
+  }
+
+  void _formatSelection(String marker) {
+    final selection = _body.selection;
+    if (!selection.isValid || selection.isCollapsed) {
+      final value = _body.value;
+      final offset = selection.isValid ? selection.baseOffset : value.text.length;
+      final insert = '$marker$marker';
+      _body.value = value.copyWith(
+        text: value.text.replaceRange(offset, offset, insert),
+        selection: TextSelection.collapsed(offset: offset + marker.length),
+      );
+      return;
+    }
+    final start = selection.start;
+    final end = selection.end;
+    final selected = _body.text.substring(start, end);
+    final wrapped = '$marker$selected$marker';
+    _body.value = _body.value.copyWith(
+      text: _body.text.replaceRange(start, end, wrapped),
+      selection: TextSelection(baseOffset: start + marker.length, extentOffset: start + marker.length + selected.length),
+    );
+  }
+
+  void _insertBullet() {
+    final selection = _body.selection;
+    final offset = selection.isValid ? selection.start : _body.text.length;
+    final prefix = offset == 0 || _body.text[offset - 1] == '\n' ? '• ' : '\n• ';
+    _body.value = _body.value.copyWith(
+      text: _body.text.replaceRange(offset, offset, prefix),
+      selection: TextSelection.collapsed(offset: offset + prefix.length),
+    );
+  }
+
+  Future<void> _save() async {
+    final text = _body.text.trim();
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Сначала добавь текст записи')),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.onSave(_title.text.trim(), text, _mood, _favorite);
+      if (widget.entry == null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_draftKey);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось сохранить запись: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _draftTimer?.cancel();
+    _body.removeListener(_scheduleDraftSave);
+    _title.removeListener(_scheduleDraftSave);
+    _body.dispose();
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(widget.entry == null ? 'Новая запись' : 'Редактирование'),
+      backgroundColor: Colors.transparent,
+      actions: [
+        IconButton(
+          tooltip: _favorite ? 'Убрать из избранного' : 'В избранное',
+          onPressed: () => setState(() => _favorite = !_favorite),
+          icon: Icon(_favorite ? Icons.star_rounded : Icons.star_border_rounded, color: VirilColors.gold),
+        ),
+        const SizedBox(width: 6),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(children: [
+        Expanded(child: ListView(
+          padding: const EdgeInsets.fromLTRB(17, 8, 17, 16),
+          children: [
+            TextField(
+              controller: _title,
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+              decoration: const InputDecoration(
+                hintText: 'Название записи',
+                border: InputBorder.none,
+                hintStyle: TextStyle(color: VirilColors.muted, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const Divider(color: VirilColors.line, height: 12),
+            Row(children: [
+              const Icon(Icons.mood_rounded, color: VirilColors.gold, size: 17),
+              const SizedBox(width: 8),
+              Expanded(child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _mood.isEmpty ? null : _mood,
+                  isExpanded: true,
+                  hint: const Text('Какое у тебя настроение?', style: TextStyle(fontSize: 12)),
+                  items: _moods.map((mood) => DropdownMenuItem(value: mood, child: Text(mood))).toList(),
+                  onChanged: (value) => setState(() => _mood = value ?? ''),
+                ),
+              )),
+            ]),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+              decoration: BoxDecoration(
+                color: VirilColors.stoneLight.withValues(alpha: .28),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: VirilColors.line),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  _FormatButton(icon: Icons.format_bold_rounded, label: 'Жирный', onTap: () => _formatSelection('**')),
+                  _FormatButton(icon: Icons.format_italic_rounded, label: 'Курсив', onTap: () => _formatSelection('~~')),
+                  _FormatButton(icon: Icons.format_underlined_rounded, label: 'Подчеркнуть', onTap: () => _formatSelection('__')),
+                  _FormatButton(icon: Icons.highlight_rounded, label: 'Выделить', onTap: () => _formatSelection('==')),
+                  _FormatButton(icon: Icons.format_list_bulleted_rounded, label: 'Список', onTap: _insertBullet),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              constraints: const BoxConstraints(minHeight: 310),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: VirilColors.stoneLight.withValues(alpha: .22),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: VirilColors.line),
+              ),
+              child: TextField(
+                controller: _body,
+                minLines: 14,
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(fontSize: 15, height: 1.65, color: VirilColors.text),
+                decoration: const InputDecoration(
+                  hintText: 'Начни писать…\n\nЭто пространство только для твоих мыслей.',
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(color: VirilColors.muted, height: 1.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              const Icon(Icons.cloud_done_outlined, size: 14, color: VirilColors.ice),
+              const SizedBox(width: 5),
+              Expanded(child: Text(
+                widget.entry == null ? 'Черновик автоматически сохраняется на этом устройстве' : 'Изменения вступят в силу после сохранения',
+                style: const TextStyle(color: VirilColors.muted, fontSize: 9))),
+              Text('${_body.text.length} символов', style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+            ]),
+          ],
+        )),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(17, 8, 17, 12),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.bookmark_added_rounded, size: 18),
+              label: Text(_saving ? 'Сохраняем…' : 'Сохранить запись'),
+            ),
+          ),
+        ),
+      ]),
+    ),
+  );
+}
+
+class _FormatButton extends StatelessWidget {
+  const _FormatButton({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: IconButton(
+      visualDensity: VisualDensity.compact,
+      onPressed: onTap,
+      icon: Icon(icon, size: 19, color: VirilColors.ice),
+    ),
+  );
+}
+
+class _MarkupTextController extends TextEditingController {
+  _MarkupTextController({super.text});
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    final pattern = RegExp(r'(\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|~~[\s\S]*?~~)');
+    final children = <TextSpan>[];
+    var cursor = 0;
+    for (final match in pattern.allMatches(text)) {
+      if (match.start > cursor) children.add(TextSpan(text: text.substring(cursor, match.start)));
+      final token = match.group(0)!;
+      final marker = token.substring(0, 2);
+      final inner = token.substring(2, token.length - 2);
+      final decoration = marker == '__' ? TextDecoration.underline : TextDecoration.none;
+      final color = marker == '==' ? VirilColors.gold : null;
+      children.add(TextSpan(
+        text: inner,
+        style: TextStyle(
+          fontWeight: marker == '**' ? FontWeight.w900 : FontWeight.normal,
+          fontStyle: marker == '~~' ? FontStyle.italic : FontStyle.normal,
+          decoration: decoration,
+          color: color,
+          backgroundColor: marker == '==' ? VirilColors.gold.withValues(alpha: .16) : null,
+        ),
+      ));
+      cursor = match.end;
+    }
+    if (cursor < text.length) children.add(TextSpan(text: text.substring(cursor)));
+    return TextSpan(style: style, children: children);
+  }
+}
+
+class _JournalMarkupView extends StatelessWidget {
+  const _JournalMarkupView({required this.text, this.maxLines});
+  final String text;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _MarkupTextController(text: text);
+    final span = controller.buildTextSpan(context: context, style: const TextStyle(
+      color: VirilColors.text, fontSize: 12, height: 1.5), withComposing: false);
+    controller.dispose();
+    return RichText(text: span, maxLines: maxLines, overflow: TextOverflow.ellipsis);
+  }
+}
+
