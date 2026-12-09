@@ -18,6 +18,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
   List<_DictionaryWord> _words = [];
   bool _loading = true;
   String _search = '';
+  String _reviewKind = 'native';
   static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
 
   @override
@@ -146,6 +147,9 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
             const SizedBox(width: 6),
           ],
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelPadding: EdgeInsets.symmetric(horizontal: 13),
             labelColor: VirilColors.gold,
             unselectedLabelColor: VirilColors.muted,
             indicatorColor: VirilColors.gold,
@@ -228,31 +232,51 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
     ],
   );
 
-  Widget _reviewTab(List<_DictionaryWord> dueWords) => ListView(
-    padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
-    children: [
-      const Text('ВРЕМЯ ОСВЕЖИТЬ ПАМЯТЬ',
-        style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 6),
-      const Text('Повторяй свои записи, чтобы новые слова постепенно становились частью активного словарного запаса.',
-        style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
-      const SizedBox(height: 14),
-      if (dueWords.isEmpty)
-        const _EmptyDictionaryState(
-          icon: Icons.check_circle_outline_rounded,
-          title: 'Повторение завершено',
-          subtitle: 'Сейчас нет слов, которым подошло время повторения. Новые слова появятся здесь после добавления.',
-        )
-      else
-        for (final word in dueWords)
-          _ReviewWordCard(
-            word: word,
-            onRemembered: () => _review(word, remembered: true),
-            onLater: () => _review(word, remembered: false),
-            onOpen: () => _openWord(word),
+  Widget _reviewTab(List<_DictionaryWord> dueWords) {
+    final selectedWords = dueWords.where((word) =>
+      _reviewKind == 'foreign' ? word.kind == 'foreign' : word.kind != 'foreign'
+    ).toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
+      children: [
+        const Text('ВРЕМЯ ОСВЕЖИТЬ ПАМЯТЬ',
+          style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        const Text('Выбери, какие слова повторять. Два типа слов остаются раздельными.',
+          style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          ChoiceChip(
+            label: const Text('Словарный запас'),
+            selected: _reviewKind == 'native',
+            onSelected: (_) => setState(() => _reviewKind = 'native'),
           ),
-    ],
-  );
+          ChoiceChip(
+            label: const Text('Иностранный язык'),
+            selected: _reviewKind == 'foreign',
+            onSelected: (_) => setState(() => _reviewKind = 'foreign'),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        if (selectedWords.isEmpty)
+          _EmptyDictionaryState(
+            icon: Icons.check_circle_outline_rounded,
+            title: _reviewKind == 'foreign' ? 'Нет иностранных слов для повторения' : 'Нет слов для повторения',
+            subtitle: _reviewKind == 'foreign'
+              ? 'Добавь иностранные слова — они появятся здесь отдельно.'
+              : 'Добавь слова в словарный запас — они появятся здесь отдельно.',
+          )
+        else
+          for (final word in selectedWords)
+            _ReviewWordCard(
+              word: word,
+              onRemembered: () => _review(word, remembered: true),
+              onLater: () => _review(word, remembered: false),
+              onOpen: () => _openWord(word),
+            ),
+      ],
+    );
+  }
 
   Widget _statisticsTab() {
     final now = DateTime.now();
