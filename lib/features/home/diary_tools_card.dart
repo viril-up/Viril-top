@@ -676,6 +676,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     _mood = entry?['mood'] ?? '';
     _favorite = entry?['favorite'] == 'true';
     _body.addListener(_scheduleDraftSave);
+    _body.addListener(_captureBodySelection);
     _title.addListener(_scheduleDraftSave);
     if (entry == null) _restoreDraft();
   }
@@ -694,6 +695,12 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
         );
       }
     } catch (_) {}
+  }
+
+  void _captureBodySelection() {
+    if (_bodyFocusNode.hasFocus && _body.selection.isValid) {
+      _lastBodySelection = _body.selection;
+    }
   }
 
   void _scheduleDraftSave() {
@@ -861,6 +868,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     _voiceSubscription?.cancel();
     _voiceRecorder.dispose();
     _body.removeListener(_scheduleDraftSave);
+    _body.removeListener(_captureBodySelection);
     _title.removeListener(_scheduleDraftSave);
     _bodyFocusNode.dispose();
     _body.dispose();
@@ -954,11 +962,6 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
               child: TextField(
                 controller: _body,
                 focusNode: _bodyFocusNode,
-                onSelectionChanged: (selection, cause) {
-                  if (_bodyFocusNode.hasFocus && selection.isValid) {
-                    _lastBodySelection = selection;
-                  }
-                },
                 minLines: 14,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
