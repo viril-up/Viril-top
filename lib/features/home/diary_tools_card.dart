@@ -990,6 +990,8 @@ class _MarkupTextController extends TextEditingController {
       final inner = token.substring(2, token.length - 2);
       final decoration = marker == '__' ? TextDecoration.underline : TextDecoration.none;
       final color = marker == '==' ? VirilColors.gold : null;
+      const hiddenMarkerStyle = TextStyle(fontSize: 0, color: Colors.transparent, height: 0);
+      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
       children.add(TextSpan(
         text: inner,
         style: TextStyle(
@@ -1000,6 +1002,7 @@ class _MarkupTextController extends TextEditingController {
           backgroundColor: marker == '==' ? VirilColors.gold.withValues(alpha: .16) : null,
         ),
       ));
+      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
       cursor = match.end;
     }
     if (cursor < text.length) children.add(TextSpan(text: text.substring(cursor)));
