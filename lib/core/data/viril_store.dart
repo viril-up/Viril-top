@@ -135,6 +135,12 @@ class VirilStore extends ChangeNotifier {
       } catch (_) { _dailyXp.clear(); }
     }
     _readEntries(_journalKey, _journalEntries);
+    for (final entry in _journalEntries) {
+      entry.putIfAbsent('id', () => DateTime.now().microsecondsSinceEpoch.toString());
+      entry.putIfAbsent('title', () => '');
+      entry.putIfAbsent('mood', () => '');
+      entry.putIfAbsent('favorite', () => 'false');
+    }
     _readEntries(_gratitudeKey, _gratitudeEntries);
     final raw = _preferences!.getString(_tasksKey);
     if (raw != null) {
@@ -204,10 +210,41 @@ class VirilStore extends ChangeNotifier {
     }
     await _saveTasks(); await _preferences?.setInt(_xpKey, _xp); notifyListeners();
   }
-  Future<void> saveJournalEntry(String text) async {
+  Future<void> saveJournalEntry(String text, {String title = '', String mood = '', bool favorite = false}) async {
     final value = text.trim(); if (value.isEmpty) return;
-    await initialize(); _journalEntries.insert(0, {'text': value, 'createdAt': DateTime.now().toIso8601String()});
+    await initialize();
+    final now = DateTime.now().toIso8601String();
+    _journalEntries.insert(0, {
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'title': title.trim(),
+      'text': value,
+      'mood': mood,
+      'favorite': favorite ? 'true' : 'false',
+      'createdAt': now,
+      'updatedAt': now,
+    });
     await _saveEntries(_journalKey, _journalEntries); await _recordActivity(); notifyListeners();
+  }
+
+  Future<void> updateJournalEntry(Map<String, String> entry) async {
+    await initialize();
+    final id = entry['id'];
+    final index = id == null ? -1 : _journalEntries.indexWhere((item) => item['id'] == id);
+    if (index < 0) return;
+    _journalEntries[index] = {
+      ..._journalEntries[index],
+      ...entry,
+      'updatedAt': DateTime.now().toIso8601String(),
+    };
+    await _saveEntries(_journalKey, _journalEntries);
+    notifyListeners();
+  }
+
+  Future<void> deleteJournalEntry(String id) async {
+    await initialize();
+    _journalEntries.removeWhere((entry) => entry['id'] == id);
+    await _saveEntries(_journalKey, _journalEntries);
+    notifyListeners();
   }
   Future<void> saveGratitude(String text) async {
     final value = text.trim(); if (value.isEmpty) return;
