@@ -161,13 +161,9 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   String _wordLanguage = 'Английский';
   List<Map<String, dynamic>> _savedWords = [];
   static const _dictionaryKey = 'viril.personal_dictionary.v1';
-  final _recorder = AudioRecorder();
   final _player = AudioPlayer();
-  final List<Uint8List> _audioChunks = [];
-  StreamSubscription<Uint8List>? _audioSubscription;
   List<Map<String, String>> _audioEntries = [];
   late _DiarySection _section;
-  bool _recording = false;
   bool _playing = false;
   String? _playingEntryId;
 
@@ -242,73 +238,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     }
   }
 
-  Future<void> _toggleRecording() async {
-    if (_recording) {
-      await _audioSubscription?.cancel();
-      _audioSubscription = null;
-      await _recorder.stop();
-      final pcm = BytesBuilder(copy: false);
-      for (final chunk in _audioChunks) {
-        pcm.add(chunk);
-      }
-      final wav = _wavBytes(pcm.takeBytes(), sampleRate: 44100, channels: 1);
-      if (wav.length > 44) {
-        final entry = <String, String>{
-          'id': DateTime.now().microsecondsSinceEpoch.toString(),
-          'data': base64Encode(wav),
-          'createdAt': DateTime.now().toIso8601String(),
-        };
-        _audioEntries.insert(0, entry);
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_audioKey, jsonEncode(_audioEntries));
-      }
-      _audioChunks.clear();
-      if (mounted) setState(() => _recording = false);
-      return;
-    }
-
-    if (!await _recorder.hasPermission()) {
-      if (mounted) _showMessage('Нет доступа к микрофону. Разреши приложению использовать микрофон в настройках браузера или устройства.');
-      return;
-    }
-    try {
-      _audioChunks.clear();
-      final stream = await _recorder.startStream(const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: 44100,
-        numChannels: 1,
-      ));
-      _audioSubscription = stream.listen(_audioChunks.add);
-      if (mounted) setState(() => _recording = true);
-    } catch (error) {
-      if (mounted) _showMessage('Не удалось начать запись: $error');
-    }
-  }
-
-  Uint8List _wavBytes(Uint8List pcm, {required int sampleRate, required int channels}) {
-    final bytes = ByteData(44 + pcm.length);
-    void writeText(int offset, String value) {
-      for (var i = 0; i < value.length; i++) {
-        bytes.setUint8(offset + i, value.codeUnitAt(i));
-      }
-    }
-    writeText(0, 'RIFF');
-    bytes.setUint32(4, 36 + pcm.length, Endian.little);
-    writeText(8, 'WAVE');
-    writeText(12, 'fmt ');
-    bytes.setUint32(16, 16, Endian.little);
-    bytes.setUint16(20, 1, Endian.little);
-    bytes.setUint16(22, channels, Endian.little);
-    bytes.setUint32(24, sampleRate, Endian.little);
-    bytes.setUint32(28, sampleRate * channels * 2, Endian.little);
-    bytes.setUint16(32, channels * 2, Endian.little);
-    bytes.setUint16(34, 16, Endian.little);
-    writeText(36, 'data');
-    bytes.setUint32(40, pcm.length, Endian.little);
-    bytes.buffer.asUint8List().setRange(44, 44 + pcm.length, pcm);
-    return bytes.buffer.asUint8List();
-  }
-
   Future<void> _playAudio(Map<String, String> entry) async {
     try {
       if (_playing && _playingEntryId == entry['id']) {
@@ -349,8 +278,6 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 
   @override
   void dispose() {
-    _audioSubscription?.cancel();
-    _recorder.dispose();
     _player.dispose();
     _textController.dispose();
     _wordController.dispose();
