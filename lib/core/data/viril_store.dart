@@ -135,6 +135,12 @@ class VirilStore extends ChangeNotifier {
       } catch (_) { _dailyXp.clear(); }
     }
     _readEntries(_journalKey, _journalEntries);
+    for (final entry in _journalEntries) {
+      entry.putIfAbsent('id', () => DateTime.now().microsecondsSinceEpoch.toString());
+      entry.putIfAbsent('title', () => '');
+      entry.putIfAbsent('mood', () => '');
+      entry.putIfAbsent('favorite', () => 'false');
+    }
     _readEntries(_gratitudeKey, _gratitudeEntries);
     final raw = _preferences!.getString(_tasksKey);
     if (raw != null) {
