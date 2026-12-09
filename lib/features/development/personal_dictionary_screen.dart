@@ -18,6 +18,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
   List<_DictionaryWord> _words = [];
   bool _loading = true;
   String _search = '';
+  static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
 
   @override
   void initState() {
@@ -130,7 +131,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
     }).toList();
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         backgroundColor: VirilColors.voidBlack,
         appBar: AppBar(
@@ -149,7 +150,8 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
             unselectedLabelColor: VirilColors.muted,
             indicatorColor: VirilColors.gold,
             tabs: [
-              Tab(text: 'Мои слова'),
+              Tab(text: 'Словарный запас'),
+              Tab(text: 'Иностранные'),
               Tab(text: 'Повторение'),
               Tab(text: 'Статистика'),
             ],
@@ -159,7 +161,8 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
             ? const Center(child: CircularProgressIndicator(color: VirilColors.gold))
             : TabBarView(
                 children: [
-                  _myWordsTab(visibleWords),
+                  _myWordsTab(visibleWords.where((word) => word.kind != 'foreign').toList()),
+                  _foreignWordsTab(visibleWords.where((word) => word.kind == 'foreign').toList()),
                   _reviewTab(dueWords),
                   _statisticsTab(),
                 ],
@@ -205,6 +208,23 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
         for (final word in words)
           _WordListTile(word: word, onTap: () => _openWord(word)),
       ],
+    ],
+  );
+
+  Widget _foreignWordsTab(List<_DictionaryWord> words) => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 14, 18, 100),
+    children: [
+      const Text('ИНОСТРАННЫЕ СЛОВА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      if (words.isEmpty)
+        const _EmptyDictionaryState(icon: Icons.translate_rounded, title: 'Иностранных слов пока нет', subtitle: 'Добавляй слова через «Новые слова» или кнопку добавления и выбирай язык.')
+      else
+        for (final language in _studyLanguages) ...[
+          if (words.any((word) => word.language == language)) ...[
+            Padding(padding: const EdgeInsets.only(top: 10, bottom: 7), child: Text(language.toUpperCase(), style: const TextStyle(color: VirilColors.ice, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900))),
+            for (final word in words.where((item) => item.language == language)) _WordListTile(word: word, onTap: () => _openWord(word)),
+          ],
+        ],
     ],
   );
 
@@ -290,6 +310,8 @@ class _DictionaryWord {
     required this.example,
     required this.notes,
     required this.category,
+    this.kind = 'native',
+    this.language = '',
     required this.createdAt,
     required this.reviewCount,
     required this.nextReviewAt,
@@ -302,6 +324,8 @@ class _DictionaryWord {
   final String example;
   final String notes;
   final String category;
+  final String kind;
+  final String language;
   final DateTime createdAt;
   final int reviewCount;
   final DateTime nextReviewAt;
@@ -314,6 +338,8 @@ class _DictionaryWord {
     example: json['example'] as String? ?? '',
     notes: json['notes'] as String? ?? '',
     category: json['category'] as String? ?? '',
+    kind: json['kind'] as String? ?? 'native',
+    language: json['language'] as String? ?? '',
     createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
     reviewCount: json['reviewCount'] as int? ?? 0,
     nextReviewAt: DateTime.tryParse(json['nextReviewAt'] as String? ?? '') ?? DateTime.now(),
@@ -327,6 +353,8 @@ class _DictionaryWord {
     'example': example,
     'notes': notes,
     'category': category,
+    'kind': kind,
+    'language': language,
     'createdAt': createdAt.toIso8601String(),
     'reviewCount': reviewCount,
     'nextReviewAt': nextReviewAt.toIso8601String(),
@@ -344,6 +372,8 @@ class _DictionaryWord {
     example: example,
     notes: notes,
     category: category,
+    kind: kind,
+    language: language,
     createdAt: createdAt,
     reviewCount: reviewCount ?? this.reviewCount,
     lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
@@ -365,6 +395,8 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
   late final TextEditingController _example;
   late final TextEditingController _notes;
   late final TextEditingController _category;
+  String _kind = 'native';
+  String _language = 'Английский';
 
   @override
   void initState() {
@@ -375,6 +407,8 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
     _example = TextEditingController(text: item?.example ?? '');
     _notes = TextEditingController(text: item?.notes ?? '');
     _category = TextEditingController(text: item?.category ?? '');
+    _kind = item?.kind ?? 'native';
+    _language = item?.language.isNotEmpty == true ? item!.language : 'Английский';
   }
 
   @override
@@ -398,6 +432,8 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
       example: _example.text.trim(),
       notes: _notes.text.trim(),
       category: _category.text.trim(),
+      kind: _kind,
+      language: _kind == 'foreign' ? _language : '',
       createdAt: old?.createdAt ?? now,
       reviewCount: old?.reviewCount ?? 0,
       nextReviewAt: old?.nextReviewAt ?? now,
@@ -411,6 +447,17 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
     title: Text(widget.word == null ? 'Новое слово' : 'Редактировать слово'),
     content: SingleChildScrollView(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Wrap(spacing: 8, children: [
+          ChoiceChip(label: const Text('Обычное слово'), selected: _kind == 'native', onSelected: (_) => setState(() => _kind = 'native')),
+          ChoiceChip(label: const Text('Иностранный язык'), selected: _kind == 'foreign', onSelected: (_) => setState(() => _kind = 'foreign')),
+        ]),
+        if (_kind == 'foreign') ...[
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(value: _language, decoration: const InputDecoration(labelText: 'Язык'),
+            items: _studyLanguages.map((language) => DropdownMenuItem(value: language, child: Text(language))).toList(),
+            onChanged: (value) => setState(() => _language = value ?? 'Английский')),
+        ],
+        const SizedBox(height: 10),
         TextField(controller: _word, autofocus: true, textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(labelText: 'Слово или выражение *', hintText: 'Например: целеустремлённость')),
         const SizedBox(height: 10),
@@ -521,7 +568,7 @@ class _WordListTile extends StatelessWidget {
               Text(word.word, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text(word.meaning, maxLines: 2, overflow: TextOverflow.ellipsis,
+              Text(word.kind == 'foreign' ? word.language : 'Добавлено · ' + _dateLabel(word.createdAt), maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
               if (word.category.isNotEmpty) ...[
                 const SizedBox(height: 5),
