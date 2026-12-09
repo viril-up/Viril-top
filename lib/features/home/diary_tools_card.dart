@@ -454,14 +454,26 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _JournalEditorPage(
         entry: entry,
-        onSave: (title, text, mood, favorite) async {
-          if (entry == null) {
-            await VirilStore.instance.saveJournalEntry(text, title: title, mood: mood, favorite: favorite);
-          } else {
-            await VirilStore.instance.updateJournalEntry({
-              ...entry, 'title': title, 'text': text, 'mood': mood,
-              'favorite': favorite ? 'true' : 'false',
-            });
+        onSave: (title, text, mood, favorite, voiceBytes) async {
+          if (text.trim().isNotEmpty) {
+            if (entry == null) {
+              await VirilStore.instance.saveJournalEntry(text, title: title, mood: mood, favorite: favorite);
+            } else {
+              await VirilStore.instance.updateJournalEntry({
+                ...entry, 'title': title, 'text': text, 'mood': mood,
+                'favorite': favorite ? 'true' : 'false',
+              });
+            }
+          }
+          if (voiceBytes != null && voiceBytes.length > 44) {
+            final voiceEntry = <String, String>{
+              'id': DateTime.now().microsecondsSinceEpoch.toString(),
+              'data': base64Encode(voiceBytes),
+              'createdAt': DateTime.now().toIso8601String(),
+            };
+            _audioEntries.insert(0, voiceEntry);
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_audioKey, jsonEncode(_audioEntries));
           }
         },
       ),
@@ -494,19 +506,77 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   }
 
   Widget _journalContent() {
-    final entries = _visibleJournalEntries;
+    final textEntries = VirilStore.instance.journalEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    final audioEntries = _audioEntries.toList()
+      ..sort((a, b) => (b['createdAt'] ?? '').compareTo(a['createdAt'] ?? ''));
+    if (textEntries.isEmpty && audioEntries.isEmpty) return const SizedBox.shrink();
+
+    final dateKeys = <String>{
+      ...textEntries.map((entry) {
+        final date = DateTime.tryParse(entry['createdAt'] ?? '') ?? DateTime.now();
+        return _dateKey(date);
+      }),
+      ...audioEntries.map((entry) {
+        final date = DateTime.tryParse(entry['createdAt'] ?? '') ?? DateTime.now();
+        return _dateKey(date);
+      }),
+    }.toList()..sort((a, b) => b.compareTo(a));
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (entries.isNotEmpty) Row(children: [
-        Expanded(child: Text(
-          '${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-          style: const TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w700))),
-        IconButton(tooltip: 'Выбрать дату', onPressed: _chooseDate,
-          icon: const Icon(Icons.calendar_month_rounded, color: VirilColors.ice)),
-      ]),
-      if (entries.isNotEmpty) ...entries.map(_journalEntryCard),
-      _audioContent(),
+      for (final key in dateKeys) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Row(children: [
+            const Icon(Icons.calendar_today_rounded, size: 13, color: VirilColors.gold),
+            const SizedBox(width: 7),
+            Text(
+              key.split('-').reversed.join('.'),
+              style: const TextStyle(color: VirilColors.gold, fontSize: 11, fontWeight: FontWeight.w900),
+            ),
+          ]),
+        ),
+        for (final entry in textEntries.where((item) {
+          final date = DateTime.tryParse(item['createdAt'] ?? '');
+          return date != null && _dateKey(date) == key;
+        })) _journalEntryCard(entry),
+        for (final entry in audioEntries.where((item) {
+          final date = DateTime.tryParse(item['createdAt'] ?? '');
+          return date != null && _dateKey(date) == key;
+        })) _audioJournalEntry(entry),
+      ],
     ]);
   }
+
+  Widget _audioJournalEntry(Map<String, String> entry) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: GlassCard(
+      radius: 15,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      child: Row(children: [
+        const Icon(Icons.graphic_eq_rounded, color: VirilColors.violet, size: 21),
+        const SizedBox(width: 10),
+        Expanded(child: Text(
+          'Голосовая запись · ${_formatTime(entry['createdAt'])}',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        )),
+        IconButton(
+          tooltip: 'Воспроизвести',
+          onPressed: () => _playAudio(entry),
+          icon: Icon(
+            _playing && _playingEntryId == entry['id']
+              ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded,
+            color: VirilColors.ice,
+          ),
+        ),
+        IconButton(
+          tooltip: 'Удалить',
+          onPressed: () => _deleteAudioEntry(entry),
+          icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.muted, size: 19),
+        ),
+      ]),
+    ),
+  );
 
   Widget _journalEntryCard(Map<String, String> entry) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
@@ -722,7 +792,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
 class _JournalEditorPage extends StatefulWidget {
   const _JournalEditorPage({this.entry, required this.onSave});
   final Map<String, String>? entry;
-  final Future<void> Function(String title, String text, String mood, bool favorite) onSave;
+  final Future<void> Function(String title, String text, String mood, bool favorite, Uint8List? voiceBytes) onSave;
 
   @override
   State<_JournalEditorPage> createState() => _JournalEditorPageState();
@@ -735,6 +805,11 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   String _mood = '';
   bool _favorite = false;
   bool _saving = false;
+  bool _voiceRecording = false;
+  Uint8List? _voiceBytes;
+  final AudioRecorder _voiceRecorder = AudioRecorder();
+  final List<Uint8List> _voiceChunks = [];
+  StreamSubscription<Uint8List>? _voiceSubscription;
   Timer? _draftTimer;
 
   static const _moods = ['Спокойствие', 'Радость', 'Вдохновение', 'Благодарность', 'Размышления', 'Усталость'];
@@ -803,6 +878,91 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
     );
   }
 
+  Future<void> _toggleVoiceRecording() async {
+    if (_voiceRecording) {
+      await _voiceSubscription?.cancel();
+      _voiceSubscription = null;
+      await _voiceRecorder.stop();
+      final builder = BytesBuilder(copy: false);
+      for (final chunk in _voiceChunks) {
+        builder.add(chunk);
+      }
+      final pcm = builder.takeBytes();
+      if (pcm.isNotEmpty) _voiceBytes = _makeWav(pcm);
+      _voiceChunks.clear();
+      if (mounted) setState(() => _voiceRecording = false);
+      return;
+    }
+    if (!await _voiceRecorder.hasPermission()) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Разреши доступ к микрофону для голосовой записи.')),
+      );
+      return;
+    }
+    try {
+      _voiceChunks.clear();
+      final stream = await _voiceRecorder.startStream(const RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: 44100,
+        numChannels: 1,
+      ));
+      _voiceSubscription = stream.listen(_voiceChunks.add);
+      if (mounted) setState(() {
+        _voiceRecording = true;
+        _voiceBytes = null;
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось начать запись: $error')),
+      );
+    }
+  }
+
+  Uint8List _makeWav(Uint8List pcm) {
+    final bytes = ByteData(44 + pcm.length);
+    void writeText(int offset, String value) {
+      for (var i = 0; i < value.length; i++) {
+        bytes.setUint8(offset + i, value.codeUnitAt(i));
+      }
+    }
+    writeText(0, 'RIFF');
+    bytes.setUint32(4, 36 + pcm.length, Endian.little);
+    writeText(8, 'WAVE');
+    writeText(12, 'fmt ');
+    bytes.setUint32(16, 16, Endian.little);
+    bytes.setUint16(20, 1, Endian.little);
+    bytes.setUint16(22, 1, Endian.little);
+    bytes.setUint32(24, 44100, Endian.little);
+    bytes.setUint32(28, 88200, Endian.little);
+    bytes.setUint16(32, 2, Endian.little);
+    bytes.setUint16(34, 16, Endian.little);
+    writeText(36, 'data');
+    bytes.setUint32(40, pcm.length, Endian.little);
+    bytes.buffer.asUint8List().setRange(44, 44 + pcm.length, pcm);
+    return bytes.buffer.asUint8List();
+  }
+
+  void _formatSelectionPair(String opening, String closing) {
+    final selection = _body.selection;
+    if (!selection.isValid || selection.isCollapsed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Сначала выдели фрагмент текста.')),
+      );
+      return;
+    }
+    final start = selection.start;
+    final end = selection.end;
+    final selected = _body.text.substring(start, end);
+    final wrapped = '$opening$selected$closing';
+    _body.value = _body.value.copyWith(
+      text: _body.text.replaceRange(start, end, wrapped),
+      selection: TextSelection(
+        baseOffset: start + opening.length,
+        extentOffset: start + opening.length + selected.length,
+      ),
+    );
+  }
+
   void _insertBullet() {
     final selection = _body.selection;
     final offset = selection.isValid ? selection.start : _body.text.length;
@@ -814,16 +974,17 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_voiceRecording) await _toggleVoiceRecording();
     final text = _body.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && (_voiceBytes == null || _voiceBytes!.length <= 44)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сначала добавь текст записи')),
+        const SnackBar(content: Text('Добавь текст или запиши голосовую заметку.')),
       );
       return;
     }
     setState(() => _saving = true);
     try {
-      await widget.onSave(_title.text.trim(), text, _mood, _favorite);
+      await widget.onSave(_title.text.trim(), text, _mood, _favorite, _voiceBytes);
       if (widget.entry == null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove(_draftKey);
@@ -841,6 +1002,8 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
   @override
   void dispose() {
     _draftTimer?.cancel();
+    _voiceSubscription?.cancel();
+    _voiceRecorder.dispose();
     _body.removeListener(_scheduleDraftSave);
     _title.removeListener(_scheduleDraftSave);
     _body.dispose();
@@ -905,7 +1068,19 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                   _FormatButton(icon: Icons.format_bold_rounded, label: 'Жирный', onTap: () => _formatSelection('**')),
                   _FormatButton(icon: Icons.format_italic_rounded, label: 'Курсив', onTap: () => _formatSelection('~~')),
                   _FormatButton(icon: Icons.format_underlined_rounded, label: 'Подчеркнуть', onTap: () => _formatSelection('__')),
-                  _FormatButton(icon: Icons.highlight_rounded, label: 'Выделить', onTap: () => _formatSelection('==')),
+                  _FormatButton(icon: Icons.highlight_rounded, label: 'Жёлтое выделение', onTap: () => _formatSelection('==')),
+                  PopupMenuButton<String>(
+                    tooltip: 'Цвет текста',
+                    icon: const Icon(Icons.palette_outlined, color: VirilColors.ice, size: 19),
+                    onSelected: (color) => _formatSelectionPair('{$color}', '{/$color}'),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'red', child: Text('Красный текст')),
+                      PopupMenuItem(value: 'blue', child: Text('Синий текст')),
+                      PopupMenuItem(value: 'green', child: Text('Зелёный текст')),
+                      PopupMenuItem(value: 'purple', child: Text('Фиолетовый текст')),
+                      PopupMenuItem(value: 'orange', child: Text('Оранжевый текст')),
+                    ],
+                  ),
                   _FormatButton(icon: Icons.format_list_bulleted_rounded, label: 'Список', onTap: _insertBullet),
                 ]),
               ),
@@ -933,6 +1108,20 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Row(children: [
+              FilledButton.tonalIcon(
+                onPressed: _toggleVoiceRecording,
+                icon: Icon(_voiceRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                  color: _voiceRecording ? VirilColors.lava : VirilColors.ice),
+                label: Text(_voiceRecording ? 'Остановить запись' : 'Записать голос'),
+              ),
+              const SizedBox(width: 9),
+              Expanded(child: Text(
+                _voiceRecording ? 'Идёт запись голоса…' : _voiceBytes != null ? 'Голосовая запись готова к сохранению' : 'Можно добавить голосовую заметку',
+                style: const TextStyle(color: VirilColors.muted, fontSize: 9),
+              )),
+            ]),
             const SizedBox(height: 8),
             Row(children: [
               const Icon(Icons.cloud_done_outlined, size: 14, color: VirilColors.ice),
@@ -988,29 +1177,48 @@ class _MarkupTextController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    final pattern = RegExp(r'(\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|~~[\s\S]*?~~)');
+    final pattern = RegExp(r'(\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|~~[\s\S]*?~~|\{(?:red|blue|green|purple|orange)\}[\s\S]*?\{/(?:red|blue|green|purple|orange)\})');
     final children = <TextSpan>[];
     var cursor = 0;
     for (final match in pattern.allMatches(text)) {
       if (match.start > cursor) children.add(TextSpan(text: text.substring(cursor, match.start)));
       final token = match.group(0)!;
       final marker = token.substring(0, 2);
-      final inner = token.substring(2, token.length - 2);
+      final isColor = token.startsWith('{');
+      final inner = isColor
+          ? token.substring(token.indexOf('}') + 1, token.lastIndexOf('{'))
+          : token.substring(2, token.length - 2);
+      final colorName = isColor ? token.substring(1, token.indexOf('}')) : '';
+      final textColor = switch (colorName) {
+        'red' => Colors.redAccent,
+        'blue' => Colors.lightBlueAccent,
+        'green' => Colors.lightGreenAccent,
+        'purple' => Colors.purpleAccent,
+        'orange' => Colors.orangeAccent,
+        _ => null,
+      };
       final decoration = marker == '__' ? TextDecoration.underline : TextDecoration.none;
-      final color = marker == '==' ? VirilColors.gold : null;
       const hiddenMarkerStyle = TextStyle(fontSize: 0, color: Colors.transparent, height: 0);
-      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      if (isColor) {
+        children.add(TextSpan(text: token.substring(0, token.indexOf('}') + 1), style: hiddenMarkerStyle));
+      } else {
+        children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      }
       children.add(TextSpan(
         text: inner,
         style: TextStyle(
           fontWeight: marker == '**' ? FontWeight.w900 : FontWeight.normal,
           fontStyle: marker == '~~' ? FontStyle.italic : FontStyle.normal,
           decoration: decoration,
-          color: color,
-          backgroundColor: marker == '==' ? VirilColors.gold.withValues(alpha: .16) : null,
+          color: marker == '==' ? Colors.black : textColor ?? (marker == '==' ? Colors.black : null),
+          backgroundColor: marker == '==' ? const Color(0xFFFFE45C) : null,
         ),
       ));
-      children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      if (isColor) {
+        children.add(TextSpan(text: token.substring(token.lastIndexOf('{')), style: hiddenMarkerStyle));
+      } else {
+        children.add(TextSpan(text: marker, style: hiddenMarkerStyle));
+      }
       cursor = match.end;
     }
     if (cursor < text.length) children.add(TextSpan(text: text.substring(cursor)));
