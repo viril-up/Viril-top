@@ -390,6 +390,7 @@ class _WordEditorDialog extends StatefulWidget {
 }
 
 class _WordEditorDialogState extends State<_WordEditorDialog> {
+  static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
   late final TextEditingController _word;
   late final TextEditingController _meaning;
   late final TextEditingController _example;
