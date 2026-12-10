@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/viril_task.dart';
+import '../../features/profile/data/season_league_service.dart';
 
 class VirilStore extends ChangeNotifier {
   VirilStore._();
@@ -40,6 +41,13 @@ class VirilStore extends ChangeNotifier {
   List<VirilTask> tasksForDay(DateTime date) => dailyTasksFor(date);
   int get xp => _xp;
   int get vcoins => _vcoins;
+  Future<void> addVcoins(int amount) async {
+    if (amount <= 0) return;
+    await initialize();
+    _vcoins = (_vcoins + amount).clamp(0, 999999).toInt();
+    await _preferences?.setInt(_vcoinKey, _vcoins);
+    notifyListeners();
+  }
   bool ownsStoreItem(String id) => _purchasedItems.contains(id);
   int get purchasedItemsCount => _purchasedItems.length;
   Set<String> get earnedAchievements => Set.unmodifiable(_achievementRewards);
@@ -209,6 +217,9 @@ class VirilStore extends ChangeNotifier {
       await _recordActivity(xpDelta: task.xpReward, date: completedAt);
     }
     await _saveTasks(); await _preferences?.setInt(_xpKey, _xp); notifyListeners();
+    await SeasonLeagueService.recordEvent(
+      eventKey: 'task:$id', xp: task.xpReward, isActive: !task.completed,
+    );
   }
   Future<void> saveJournalEntry(String text, {String title = '', String mood = '', bool favorite = false}) async {
     final value = text.trim(); if (value.isEmpty) return;
@@ -262,7 +273,11 @@ class VirilStore extends ChangeNotifier {
     final date = DateTime(parts[0], parts[1], parts[2]);
     await _preferences?.setStringList(_habitRewardsKey, _habitRewards.toList());
     await _preferences?.setInt(_xpKey, _xp);
-    await _recordActivity(xpDelta: 5, date: date); notifyListeners(); return true;
+    await _recordActivity(xpDelta: 5, date: date); notifyListeners();
+    await SeasonLeagueService.recordEvent(
+      eventKey: 'habit:$habitId:$dayKey', xp: 5, isActive: true,
+    );
+    return true;
   }
   Future<void> removeTask(String id) async {
     await initialize(); _tasks.removeWhere((task) => task.id == id);
