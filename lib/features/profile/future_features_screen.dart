@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/services/referral_service.dart';
 import '../../core/theme/viril_colors.dart';
+import 'data/profile_store.dart';
 import '../../core/widgets/glass_card.dart';
 
 class MotivationGameScreen extends StatelessWidget {
@@ -50,31 +53,199 @@ class MotivationGameScreen extends StatelessWidget {
   );
 }
 
-class InviteFriendScreen extends StatelessWidget {
+class InviteFriendScreen extends StatefulWidget {
   const InviteFriendScreen({super.key});
-  @override Widget build(BuildContext context) => Scaffold(
-    backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text('Пригласить друга'), backgroundColor: Colors.transparent),
-    body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 30), children: [
-      GlassCard(child: Column(children: [
-        Container(width: 88, height: 88, decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25), gradient: LinearGradient(
-            colors: [VirilColors.gold.withValues(alpha: .24), VirilColors.lava.withValues(alpha: .12)]),
-          border: Border.all(color: VirilColors.gold.withValues(alpha: .4))),
-          child: const Icon(Icons.card_giftcard_rounded, color: VirilColors.gold, size: 43)),
-        const SizedBox(height: 16),
-        const Text('ПОДАРОК ДЛЯ ТВОЕГО ДРУГА', textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .5)),
-        const SizedBox(height: 9),
-        const Text('В будущем мы хотим добавить приглашения по персональной ссылке. Друг сможет присоединиться к Viril, а вы оба, возможно, получите специальные возможности или бонусы.',
-          textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
-        const SizedBox(height: 16),
-        Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
-          decoration: BoxDecoration(color: VirilColors.stoneLight, borderRadius: BorderRadius.circular(13), border: Border.all(color: VirilColors.line)),
-          child: const Text('Реферальная программа готовится', textAlign: TextAlign.center,
-            style: TextStyle(color: VirilColors.gold, fontSize: 10, fontWeight: FontWeight.w800))),
-      ])),
-    ]),
+
+  @override
+  State<InviteFriendScreen> createState() => _InviteFriendScreenState();
+}
+
+class _InviteFriendScreenState extends State<InviteFriendScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ProfileStore.instance.initialize();
+  }
+
+  String _inviteLink(String code) =>
+      Uri.https('viril-up.github.io', '/Viril-top/', {'ref': code}).toString();
+
+  Future<void> _copyLink(String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Пригласительная ссылка скопирована')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: ProfileStore.instance,
+    builder: (context, _) {
+      final profile = ProfileStore.instance;
+      final code = profile.isSignedIn ? profile.userId : '';
+      final link = code.length == 4 ? _inviteLink(code) : '';
+
+      return Scaffold(
+        backgroundColor: VirilColors.voidBlack,
+        appBar: AppBar(
+          title: const Text('Пригласить друга'),
+          backgroundColor: Colors.transparent,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 30),
+          children: [
+            GlassCard(
+              child: Column(
+                children: [
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25),
+                      gradient: LinearGradient(colors: [
+                        VirilColors.gold.withValues(alpha: .24),
+                        VirilColors.lava.withValues(alpha: .12),
+                      ]),
+                      border: Border.all(color: VirilColors.gold.withValues(alpha: .4)),
+                    ),
+                    child: const Icon(Icons.card_giftcard_rounded,
+                        color: VirilColors.gold, size: 43),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'ПРИГЛАШАЙ ДРУЗЕЙ · ПОЛУЧАЙ V-COIN',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .5),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Поделись персональной ссылкой. Когда новый пользователь перейдёт по ней и успешно зарегистрируется, вы оба получите по 1 V-Coin.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.55),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: VirilColors.stoneLight,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: VirilColors.line),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: const [
+                        _ReferralReward(label: 'ТЕБЕ', amount: '+1'),
+                        _ReferralReward(label: 'ДРУГУ', amount: '+1'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  if (link.isNotEmpty) ...[
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА',
+                        style: TextStyle(color: VirilColors.gold, fontSize: 10,
+                          letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: VirilColors.black.withValues(alpha: .55),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: VirilColors.line),
+                      ),
+                      child: SelectableText(link,
+                        style: const TextStyle(color: VirilColors.ice, fontSize: 11, height: 1.5)),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _copyLink(link),
+                        icon: const Icon(Icons.copy_rounded),
+                        label: const Text('Скопировать ссылку'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: VirilColors.gold,
+                          foregroundColor: VirilColors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                  ] else
+                    const Text(
+                      'Чтобы получить персональную ссылку, войди в зарегистрированный аккаунт Viril.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            const GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('КАК ПОЛУЧИТЬ НАГРАДУ',
+                    style: TextStyle(color: VirilColors.gold, fontSize: 10,
+                      letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 12),
+                  _ReferralStep(number: '01', text: 'Скопируй свою ссылку и отправь её другу.'),
+                  _ReferralStep(number: '02', text: 'Друг открывает ссылку и создаёт новый аккаунт.'),
+                  _ReferralStep(number: '03', text: 'После регистрации Viril начисляет по 1 V-Coin каждому.'),
+                  SizedBox(height: 8),
+                  Text(
+                    'Награда начисляется один раз за нового пользователя. Самоприглашение и повторное получение бонуса не допускаются.',
+                    style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _ReferralReward extends StatelessWidget {
+  const _ReferralReward({required this.label, required this.amount});
+  final String label;
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(label, style: const TextStyle(color: VirilColors.muted,
+        fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      const SizedBox(height: 5),
+      Text('$amount V-Coin', style: const TextStyle(color: VirilColors.gold,
+        fontSize: 16, fontWeight: FontWeight.w900)),
+    ],
+  );
+}
+
+class _ReferralStep extends StatelessWidget {
+  const _ReferralStep({required this.number, required this.text});
+  final String number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 11),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(number, style: const TextStyle(color: VirilColors.gold,
+          fontSize: 10, fontWeight: FontWeight.w900)),
+        const SizedBox(width: 11),
+        Expanded(child: Text(text, style: const TextStyle(
+          color: VirilColors.ice, fontSize: 11, height: 1.4))),
+      ],
+    ),
   );
 }
 
