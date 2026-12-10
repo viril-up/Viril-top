@@ -63,8 +63,8 @@ jobs:
                   <data android:scheme="viril" android:host="invite" />
               </intent-filter>
           '''
-          if "android:host=\\\"viril-up.github.io\\\"" not in content:
-              content = content.replace("</activity>", filters + "\\n            </activity>", 1)
+          if "viril-up.github.io" not in content:
+              content = content.replace("</activity>", filters + "\n            </activity>", 1)
           path.write_text(content)
           PY
       # Ensure Gradle plugin resolution checks Maven Central as well as the Plugin Portal.
