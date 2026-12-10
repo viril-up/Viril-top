@@ -4,7 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/data/viril_store.dart';
+import '../data/viril_store.dart';
 import 'supabase_service.dart';
 
 class ReferralService {
