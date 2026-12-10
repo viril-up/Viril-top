@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/progress_sync_service.dart';
+import '../../../core/services/referral_service.dart';
 import '../../viril_identity/data/public_profile_service.dart';
 
 class ProfileStore extends ChangeNotifier {
@@ -111,6 +112,7 @@ class ProfileStore extends ChangeNotifier {
     }
     notifyListeners();
     // Progress is synchronized only after Supabase has supplied a verified user.
+    await ReferralService.instance.claimForCurrentUser();
     await ProgressSyncService.instance.syncForCurrentUser();
     await PublicProfileService.publishCurrentUser();
   }
