@@ -20,7 +20,12 @@ Future<void> main() async {
   // Local storage remains available even if the network service is unavailable.
   try {
     await VirilStore.instance.initialize();
-    await ReferralService.instance.initialize();
+    try {
+      await ReferralService.instance.initialize();
+    } catch (error, stackTrace) {
+      debugPrint('Referral link initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
     await ProfileStore.instance.initialize();
   } catch (error, stackTrace) {
     debugPrint('Viril startup storage initialization failed: $error');
