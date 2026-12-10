@@ -360,7 +360,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
       child: ClipOval(
         child: url.startsWith('https://')
           ? Image.network(url, fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(icons[index.clamp(0, icons.length - 1)], color: VirilColors.gold, size: size * .55))
+              errorBuilder: (_, __, ___) => Icon(icons[index.clamp(0, icons.length - 1).toInt()], color: VirilColors.gold, size: size * .55))
           : Icon(icons[index.clamp(0, icons.length - 1)], color: VirilColors.gold, size: size * .55),
       ),
     );
@@ -377,7 +377,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
   static String _month(int month) => const [
     'ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ',
     'ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'
-  ][(month - 1).clamp(0, 11)];
+  ][(month - 1).clamp(0, 11).toInt()];
 
 }
 
@@ -410,7 +410,7 @@ class _PodiumPlayer extends StatelessWidget {
         border: Border.all(color: color, width: 1.6)),
       child: ClipOval(child: url.startsWith('https://')
         ? Image.network(url, fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(avatarIcons[avatarIndex.clamp(0, avatarIcons.length - 1)], color: color))
+          errorBuilder: (_, __, ___) => Icon(avatarIcons[avatarIndex.clamp(0, avatarIcons.length - 1).toInt()], color: color))
         : Icon(avatarIcons[avatarIndex.clamp(0, avatarIcons.length - 1)], color: color)),
     );
 
