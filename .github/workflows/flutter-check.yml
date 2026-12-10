@@ -68,6 +68,36 @@ jobs:
           path.write_text(content)
           PY
 
+      - name: Configure Viril referral deep links
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text()
+          filters = '''
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="https" android:host="viril-up.github.io" android:pathPrefix="/Viril-top/" />
+                  </intent-filter>
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="viril" android:host="invite" />
+                  </intent-filter>
+          '''
+          start = content.find("<activity")
+          end = content.find("</activity>", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not find MainActivity in AndroidManifest.xml")
+          activity = content[start:end]
+          if "viril-up.github.io" not in activity:
+              content = content[:end] + filters + content[end:]
+          path.write_text(content)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 

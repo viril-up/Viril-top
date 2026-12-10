@@ -5,11 +5,11 @@ void main() {
   testWidgets('Viril opens with five main sections', (tester) async {
     await tester.pumpWidget(const VirilApp());
 
-    // The app now shows a 1.5-second splash screen before opening the shell.
+    // Wait for the splash screen to finish and the main shell to settle.
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Мои цели'), findsOneWidget);
+    expect(find.text('Мои планы'), findsOneWidget);
     expect(find.text('Главная'), findsOneWidget);
     expect(find.text('Развитие'), findsOneWidget);
     expect(find.text('Ресурсы'), findsOneWidget);
