@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../core/services/referral_service.dart';
 import '../../core/theme/viril_colors.dart';
 import 'data/profile_store.dart';
 import '../../core/widgets/glass_card.dart';
