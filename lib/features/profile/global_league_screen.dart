@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
 import '../viril_identity/presentation/public_profile_screen.dart';
-import 'data/league_data.dart';
 import 'data/season_league_service.dart';
 import 'league_path_screen.dart';
 
