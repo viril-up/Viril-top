@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -484,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return GlassCard(
       radius: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -549,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
@@ -559,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> {
               valueColor: const AlwaysStoppedAnimation(VirilColors.ice),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 3),
           Row(
             children: [
               Text(
@@ -592,7 +593,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final goals = (_period == 'day'
       ? store.dailyTasksFor(DateTime.now())
       : store.tasks.where((task) => task.period == _period).toList())
-      .where((task) => !task.completed)
+      .where((task) => _period == 'day' || !task.completed)
       .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return GlassCard(
@@ -604,15 +605,29 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('${goals.length} активные',
             style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
           const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'История планов',
-            visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-            padding: EdgeInsets.zero,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PlanHistoryScreen()),
+          Material(
+            color: VirilColors.ice.withValues(alpha: .13),
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PlanHistoryScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: VirilColors.ice.withValues(alpha: .35)),
+                ),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.history_rounded, color: VirilColors.ice, size: 16),
+                  SizedBox(width: 5),
+                  Text('История', style: TextStyle(
+                    color: VirilColors.ice, fontSize: 10, fontWeight: FontWeight.w800,
+                  )),
+                ]),
+              ),
             ),
-            icon: const Icon(Icons.history_rounded, color: VirilColors.ice, size: 21),
           ),
           Material(
             color: VirilColors.ice.withValues(alpha: .14),
@@ -1105,30 +1120,106 @@ class _GoalTileState extends State<_GoalTile> {
     if (_completing || widget.task.completed) return;
     setState(() => _completing = true);
     await Future<void>.delayed(const Duration(milliseconds: 520));
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger != null) {
-      messenger.hideCurrentMaterialBanner();
-      messenger.showMaterialBanner(MaterialBanner(
-        backgroundColor: VirilColors.stoneLight,
-        leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A)),
-        content: Text(
-          'План выполнен · +${widget.task.xpReward} XP',
-          style: const TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800),
-        ),
-        actions: [
-          TextButton(
-            onPressed: messenger.hideCurrentMaterialBanner,
-            child: const Text('ОК'),
-          ),
-        ],
-      ));
-    }
+    _showCompletionNotice();
     await VirilStore.instance.toggleTask(widget.task.id);
-    if (messenger != null) {
-      Future<void>.delayed(const Duration(milliseconds: 2600), () {
-        if (messenger.mounted) messenger.hideCurrentMaterialBanner();
-      });
-    }
+  }
+
+  OverlayEntry? _completionEntry;
+  Timer? _completionTimer;
+
+  void _showCompletionNotice() {
+    _completionTimer?.cancel();
+    _completionEntry?.remove();
+    final overlay = Overlay.of(context, rootOverlay: true);
+    _completionEntry = OverlayEntry(
+      builder: (overlayContext) => Positioned(
+        top: MediaQuery.paddingOf(overlayContext).top + 10,
+        left: 14,
+        right: 14,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.easeOutBack,
+          builder: (context, value, child) => Opacity(
+            opacity: value.clamp(0, 1),
+            child: Transform.translate(
+              offset: Offset(0, -14 * (1 - value)),
+              child: Transform.scale(scale: .96 + .04 * value, child: child),
+            ),
+          ),
+          child: GestureDetector(
+            onVerticalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) < -150) _removeCompletionNotice();
+            },
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 520),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF18382F), Color(0xFF17212D), Color(0xFF0B111A)],
+                ),
+                border: Border.all(color: const Color(0xFF43C58A).withValues(alpha: .65)),
+                boxShadow: [
+                  BoxShadow(color: const Color(0xFF43C58A).withValues(alpha: .18),
+                    blurRadius: 22, spreadRadius: 1),
+                  const BoxShadow(color: Color(0x99000000), blurRadius: 22,
+                    offset: Offset(0, 9)),
+                ],
+              ),
+              child: Row(children: [
+                Container(
+                  width: 40, height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF43C58A).withValues(alpha: .14),
+                    border: Border.all(color: const Color(0xFF43C58A).withValues(alpha: .5)),
+                  ),
+                  child: const Icon(Icons.check_rounded,
+                    color: Color(0xFF43C58A), size: 24),
+                ),
+                const SizedBox(width: 11),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('ПЛАН ВЫПОЛНЕН',
+                      style: TextStyle(color: Color(0xFF75D9A7), fontSize: 10,
+                        fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                    const SizedBox(height: 4),
+                    Text(widget.task.title,
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: VirilColors.text,
+                        fontSize: 12, fontWeight: FontWeight.w800)),
+                  ],
+                )),
+                const SizedBox(width: 8),
+                Text('+${widget.task.xpReward} XP',
+                  style: const TextStyle(color: Color(0xFF75D9A7),
+                    fontSize: 12, fontWeight: FontWeight.w900)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(_completionEntry!);
+    _completionTimer = Timer(const Duration(milliseconds: 3000), _removeCompletionNotice);
+  }
+
+  void _removeCompletionNotice() {
+    _completionTimer?.cancel();
+    _completionTimer = null;
+    _completionEntry?.remove();
+    _completionEntry = null;
+  }
+
+  @override
+  void dispose() {
+    _removeCompletionNotice();
+    super.dispose();
   }
 
   @override
