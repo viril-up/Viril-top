@@ -14,6 +14,7 @@ import '../profile/data/global_league_data.dart';
 import '../profile/widgets/league_emblem.dart';
 import '../profile/widgets/profile_avatar.dart';
 import '../profile/viril_store_screen.dart';
+import 'plan_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onOpenProfile});
@@ -591,6 +592,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final goals = (_period == 'day'
       ? store.dailyTasksFor(DateTime.now())
       : store.tasks.where((task) => task.period == _period).toList())
+      .where((task) => !task.completed)
+      .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return GlassCard(
       radius: 22,
@@ -598,9 +601,19 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Expanded(child: Text('Мои планы', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
-          Text('${goals.where((task) => !task.completed).length} активные',
+          Text('${goals.length} активные',
             style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
-          const SizedBox(width: 7),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'История планов',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PlanHistoryScreen()),
+            ),
+            icon: const Icon(Icons.history_rounded, color: VirilColors.ice, size: 21),
+          ),
           Material(
             color: VirilColors.ice.withValues(alpha: .14),
             borderRadius: BorderRadius.circular(12),
@@ -1076,15 +1089,54 @@ class _ActivityFlameState extends State<_ActivityFlame> with SingleTickerProvide
   );
 }
 
-class _GoalTile extends StatelessWidget {
+class _GoalTile extends StatefulWidget {
   const _GoalTile({required this.task, required this.number});
   final VirilTask task;
   final int number;
 
   @override
+  State<_GoalTile> createState() => _GoalTileState();
+}
+
+class _GoalTileState extends State<_GoalTile> {
+  bool _completing = false;
+
+  Future<void> _completeTask() async {
+    if (_completing || widget.task.completed) return;
+    setState(() => _completing = true);
+    await Future<void>.delayed(const Duration(milliseconds: 520));
+    await VirilStore.instance.toggleTask(widget.task.id);
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger.hideCurrentMaterialBanner();
+    messenger.showMaterialBanner(MaterialBanner(
+      backgroundColor: VirilColors.stoneLight,
+      leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A)),
+      content: Text(
+        'План выполнен · +${widget.task.xpReward} XP',
+        style: const TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800),
+      ),
+      actions: [
+        TextButton(
+          onPressed: messenger.hideCurrentMaterialBanner,
+          child: const Text('ОК'),
+        ),
+      ],
+    ));
+    Future<void>.delayed(const Duration(milliseconds: 2600), () {
+      if (messenger.mounted) messenger.hideCurrentMaterialBanner();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final task = widget.task;
     final store = VirilStore.instance;
-    return Container(
+    final completedVisual = task.completed || _completing;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
       decoration: BoxDecoration(
@@ -1102,26 +1154,58 @@ class _GoalTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: VirilColors.gold.withValues(alpha: .30)),
           ),
-          child: Text('$number', style: const TextStyle(
+          child: Text('${widget.number}', style: const TextStyle(
             color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
         ),
-        if (task.isPriority) const Padding(padding: EdgeInsets.only(right: 3), child: Icon(Icons.star_rounded, color: VirilColors.gold, size: 17)),
-        Checkbox(
-          value: task.completed,
-          activeColor: const Color(0xFF43C58A),
-          visualDensity: VisualDensity.compact,
-          onChanged: (_) => store.toggleTask(task.id),
+        if (task.isPriority) const Padding(
+          padding: EdgeInsets.only(right: 3),
+          child: Icon(Icons.star_rounded, color: VirilColors.gold, size: 17),
+        ),
+        Semantics(
+          button: true,
+          label: completedVisual ? 'План выполнен' : 'Отметить план выполненным',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(7),
+            onTap: _completeTask,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              width: 22, height: 22,
+              margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+              decoration: BoxDecoration(
+                color: completedVisual ? const Color(0xFF43C58A) : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: completedVisual ? const Color(0xFF43C58A) : VirilColors.muted,
+                  width: 1.5,
+                ),
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: completedVisual
+                    ? const Icon(Icons.check_rounded, key: ValueKey('done'),
+                        color: Colors.white, size: 17)
+                    : const SizedBox(key: ValueKey('empty')),
+              ),
+            ),
+          ),
         ),
         Expanded(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOut,
               style: TextStyle(
                 fontSize: 15, height: 1.25, fontWeight: FontWeight.w700,
-                decoration: task.completed ? TextDecoration.lineThrough : null,
-                color: task.completed ? VirilColors.muted : VirilColors.text,
-              )),
+                decoration: completedVisual ? TextDecoration.lineThrough : TextDecoration.none,
+                color: completedVisual ? VirilColors.muted : VirilColors.text,
+              ),
+              child: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
             if (task.plannedStartAt != null || task.plannedEndAt != null) ...[
               const SizedBox(height: 3),
               Text([
@@ -1143,7 +1227,7 @@ class _GoalTile extends StatelessWidget {
         ),
         const SizedBox(width: 5),
         Text('${task.xpReward} XP', style: TextStyle(
-          color: task.completed ? VirilColors.ice : VirilColors.muted,
+          color: completedVisual ? VirilColors.ice : VirilColors.muted,
           fontSize: 10, fontWeight: FontWeight.w800,
         )),
         IconButton(
@@ -1158,4 +1242,3 @@ class _GoalTile extends StatelessWidget {
     );
   }
 }
-
