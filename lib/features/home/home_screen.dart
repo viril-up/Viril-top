@@ -1105,29 +1105,30 @@ class _GoalTileState extends State<_GoalTile> {
     if (_completing || widget.task.completed) return;
     setState(() => _completing = true);
     await Future<void>.delayed(const Duration(milliseconds: 520));
-    await VirilStore.instance.toggleTask(widget.task.id);
-    if (!mounted) return;
-
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger.hideCurrentMaterialBanner();
-    messenger.showMaterialBanner(MaterialBanner(
-      backgroundColor: VirilColors.stoneLight,
-      leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A)),
-      content: Text(
-        'План выполнен · +${widget.task.xpReward} XP',
-        style: const TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800),
-      ),
-      actions: [
-        TextButton(
-          onPressed: messenger.hideCurrentMaterialBanner,
-          child: const Text('ОК'),
+    if (messenger != null) {
+      messenger.hideCurrentMaterialBanner();
+      messenger.showMaterialBanner(MaterialBanner(
+        backgroundColor: VirilColors.stoneLight,
+        leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A)),
+        content: Text(
+          'План выполнен · +${widget.task.xpReward} XP',
+          style: const TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800),
         ),
-      ],
-    ));
-    Future<void>.delayed(const Duration(milliseconds: 2600), () {
-      if (messenger.mounted) messenger.hideCurrentMaterialBanner();
-    });
+        actions: [
+          TextButton(
+            onPressed: messenger.hideCurrentMaterialBanner,
+            child: const Text('ОК'),
+          ),
+        ],
+      ));
+    }
+    await VirilStore.instance.toggleTask(widget.task.id);
+    if (messenger != null) {
+      Future<void>.delayed(const Duration(milliseconds: 2600), () {
+        if (messenger.mounted) messenger.hideCurrentMaterialBanner();
+      });
+    }
   }
 
   @override
