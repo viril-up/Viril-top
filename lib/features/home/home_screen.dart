@@ -1141,7 +1141,7 @@ class _GoalTileState extends State<_GoalTile> {
           duration: const Duration(milliseconds: 380),
           curve: Curves.easeOutBack,
           builder: (context, value, child) => Opacity(
-            opacity: value.clamp(0, 1),
+            opacity: value.clamp(0.0, 1.0).toDouble(),
             child: Transform.translate(
               offset: Offset(0, -14 * (1 - value)),
               child: Transform.scale(scale: .96 + .04 * value, child: child),
@@ -1214,12 +1214,6 @@ class _GoalTileState extends State<_GoalTile> {
     _completionTimer = null;
     _completionEntry?.remove();
     _completionEntry = null;
-  }
-
-  @override
-  void dispose() {
-    _removeCompletionNotice();
-    super.dispose();
   }
 
   @override
