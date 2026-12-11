@@ -144,7 +144,7 @@ class _VirilShellState extends State<VirilShell> {
                     border: Border.all(color: VirilColors.gold.withValues(alpha: .42)),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const VirilCoin(size: 24, animate: false),
+                    const VirilCoin(size: 17, animate: false),
                     const SizedBox(width: 4),
                     Text('${VirilStore.instance.vcoins}', style: const TextStyle(
                       color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
