@@ -6,6 +6,7 @@ import '../habits/data/habit_store.dart';
 import '../goals/data/goal_store.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/viril_coin.dart';
 import 'achievements_screen.dart';
 import '../profile/data/profile_store.dart';
 
@@ -86,6 +87,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Row(children: [
                 const Expanded(child: Text('Динамика развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
                 Text('${store.todayPercent}% сегодня', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
+                const SizedBox(width: 10),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  const VirilCoin(size: 19, animate: false),
+                  const SizedBox(width: 4),
+                  Text('${store.vcoins}', style: const TextStyle(
+                    color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
+                ]),
               ]),
               const SizedBox(height: 12),
               Row(children: [
