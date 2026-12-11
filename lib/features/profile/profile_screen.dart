@@ -290,99 +290,210 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Icons.rocket_launch_rounded, Icons.nights_stay_rounded, Icons.public_rounded,
       Icons.diamond_rounded, Icons.emoji_events_rounded,
     ];
-    final result = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setDialogState) => AlertDialog(
+
+    Future<int?> chooseAvatar(int current) => showDialog<int>(
+      context: context,
+      builder: (pickerContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Мой профиль'),
-        content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            const Text('НИКНЕЙМ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 6),
-            TextField(controller: nameController, maxLength: 24, decoration: const InputDecoration(hintText: 'Твой никнейм')),
-            const SizedBox(height: 12),
-            const Text('ЛИЧНАЯ ЦИТАТА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 6),
-            TextField(controller: quoteController, maxLength: 110, maxLines: 2,
-              decoration: const InputDecoration(hintText: 'Фраза, которая отражает твой путь')),
-            const SizedBox(height: 14),
-            const Text('ВЫБЕРИ СИМВОЛ АВАТАРА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 9),
-            GridView.builder(
-              shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 8, crossAxisSpacing: 8),
-              itemCount: avatarIcons.length + 1,
-              itemBuilder: (_, i) {
-                final selected = avatar == i - 1;
-                return Tooltip(
-                  message: i == 0 ? 'Без аватарки' : 'Выбрать аватар',
-                  child: InkWell(
-                  borderRadius: BorderRadius.circular(13),
-                  onTap: () => setDialogState(() => avatar = i - 1),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 260),
-                    decoration: BoxDecoration(
-                      color: selected ? VirilColors.gold.withValues(alpha: .2) : VirilColors.stoneLight,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: selected ? VirilColors.gold : VirilColors.line, width: selected ? 1.6 : 1),
-                    ),
-                    child: Icon(i == 0 ? Icons.person_off_rounded : avatarIcons[i - 1],
-                      color: selected ? VirilColors.gold : VirilColors.muted, size: 25),
-                  ),
-                  ),
-                );
-              },
+        title: const Text('Изменить аватарку'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: GridView.builder(
+            shrinkWrap: true,
+            itemCount: avatarIcons.length + 1,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4, mainAxisSpacing: 9, crossAxisSpacing: 9,
             ),
-            const SizedBox(height: 16),
-            const Text('ВЫБЕРИ РАМКУ ПРОФИЛЯ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 9),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 2.65,
-              ),
-              itemCount: ProfileFrame.styles.length + 1,
-              itemBuilder: (_, i) {
-                final selected = frame == i - 1;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(13),
-                  onTap: () => setDialogState(() => frame = i - 1),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: selected ? VirilColors.gold.withValues(alpha: .12) : VirilColors.stoneLight,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: selected ? VirilColors.gold : VirilColors.line, width: selected ? 1.5 : 1),
+            itemBuilder: (_, index) {
+              final value = index - 1;
+              final selected = current == value;
+              return InkWell(
+                borderRadius: BorderRadius.circular(13),
+                onTap: () => Navigator.pop(pickerContext, value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  decoration: BoxDecoration(
+                    color: selected ? VirilColors.gold.withValues(alpha: .2) : VirilColors.stoneLight,
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: selected ? VirilColors.gold : VirilColors.line,
+                      width: selected ? 1.6 : 1,
                     ),
-                    child: Row(children: [
-                      if (i == 0)
-                        const SizedBox(width: 32, height: 32, child: Icon(Icons.circle_outlined, color: VirilColors.muted, size: 23))
-                      else
-                        ProfileFrame(frameIndex: i - 1, size: 32,
-                          child: const Icon(Icons.auto_awesome_rounded, size: 15, color: Colors.white)),
-                      const SizedBox(width: 7),
-                      Expanded(child: Text(i == 0 ? 'Без рамки' : ProfileFrame.styles[i - 1].name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
-                          color: selected ? VirilColors.gold : VirilColors.text))),
-                      if (selected) const Icon(Icons.check_circle_rounded, color: VirilColors.gold, size: 14),
-                    ]),
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-            const Text('20 тематических образов: интеллект, физическая сила, осознанность, духовность, знания и другие направления.',
-              style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
-          ],
-        ))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Сохранить')),
-        ],
+                  child: Icon(
+                    index == 0 ? Icons.person_off_rounded : avatarIcons[index - 1],
+                    color: selected ? VirilColors.gold : VirilColors.muted,
+                    size: 25,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: const Text('Закрыть'))],
       ),
-    ));
+    );
+
+    Future<int?> chooseFrame(int current) => showDialog<int>(
+      context: context,
+      builder: (pickerContext) => AlertDialog(
+        backgroundColor: VirilColors.stone,
+        title: const Text('Рамка профиля'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: GridView.builder(
+            shrinkWrap: true,
+            itemCount: ProfileFrame.styles.length + 1,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 2.55,
+            ),
+            itemBuilder: (_, index) {
+              final value = index - 1;
+              final selected = current == value;
+              return InkWell(
+                borderRadius: BorderRadius.circular(13),
+                onTap: () => Navigator.pop(pickerContext, value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: selected ? VirilColors.gold.withValues(alpha: .12) : VirilColors.stoneLight,
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: selected ? VirilColors.gold : VirilColors.line,
+                      width: selected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(children: [
+                    if (index == 0)
+                      const SizedBox(
+                        width: 32, height: 32,
+                        child: Icon(Icons.circle_outlined, color: VirilColors.muted, size: 23),
+                      )
+                    else
+                      ProfileFrame(
+                        frameIndex: index - 1, size: 32,
+                        child: const Icon(Icons.auto_awesome_rounded, size: 15, color: Colors.white),
+                      ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        index == 0 ? 'Без рамки' : ProfileFrame.styles[index - 1].name,
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.w800,
+                          color: selected ? VirilColors.gold : VirilColors.text,
+                        ),
+                      ),
+                    ),
+                    if (selected) const Icon(Icons.check_circle_rounded, color: VirilColors.gold, size: 14),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: const Text('Закрыть'))],
+      ),
+    );
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          Widget selectionTile({
+            required String title,
+            required String value,
+            required IconData icon,
+            required VoidCallback onTap,
+          }) => Material(
+            color: VirilColors.stoneLight.withValues(alpha: .8),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                child: Row(children: [
+                  Icon(icon, color: VirilColors.ice, size: 19),
+                  const SizedBox(width: 9),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: const TextStyle(
+                        color: VirilColors.text, fontSize: 11, fontWeight: FontWeight.w800,
+                      )),
+                      const SizedBox(height: 2),
+                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+                    ],
+                  )),
+                  const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 19),
+                ]),
+              ),
+            ),
+          );
+
+          return AlertDialog(
+            backgroundColor: VirilColors.stone,
+            title: const Text('Мой профиль'),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('НИКНЕЙМ', style: TextStyle(
+                      color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
+                    )),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: nameController, maxLength: 24,
+                      decoration: const InputDecoration(hintText: 'Твой никнейм'),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text('ЛИЧНАЯ ЦИТАТА', style: TextStyle(
+                      color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
+                    )),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: quoteController, maxLength: 110, maxLines: 2,
+                      decoration: const InputDecoration(hintText: 'Фраза, которая отражает твой путь'),
+                    ),
+                    const SizedBox(height: 12),
+                    selectionTile(
+                      title: 'Изменить аватарку',
+                      value: avatar < 0 ? 'Без аватарки' : 'Выбрана аватарка ' + (avatar + 1).toString() + ' из ' + avatarIcons.length.toString(),
+                      icon: Icons.account_circle_rounded,
+                      onTap: () async {
+                        final selected = await chooseAvatar(avatar);
+                        if (selected != null) setDialogState(() => avatar = selected);
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    selectionTile(
+                      title: 'Рамка профиля',
+                      value: frame < 0 ? 'Без рамки' : ProfileFrame.styles[frame].name,
+                      icon: Icons.crop_free_rounded,
+                      onTap: () async {
+                        final selected = await chooseFrame(frame);
+                        if (selected != null) setDialogState(() => frame = selected);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Сохранить')),
+            ],
+          );
+        },
+      ),
+    );
+
     if (result == true) {
       final nickname = nameController.text.trim().replaceAll('@', '').toLowerCase();
       const demoNicknames = <String>{
@@ -390,11 +501,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'timur', 'timur.focus', 'eldar', 'eldar_move', 'alex', 'alex.mind',
       };
       if (nickname.isEmpty) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Никнейм не может быть пустым.')));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Никнейм не может быть пустым.')),
+        );
       } else if (demoNicknames.contains(nickname)) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Этот никнейм уже занят. Выбери другой.')));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Этот никнейм уже занят. Выбери другой.')),
+        );
       } else {
-        await profile.updateProfile(name: nameController.text, bio: quoteController.text, avatarIndex: avatar, frameIndex: frame);
+        await profile.updateProfile(
+          name: nameController.text, bio: quoteController.text,
+          avatarIndex: avatar, frameIndex: frame,
+        );
       }
     }
     nameController.dispose();
