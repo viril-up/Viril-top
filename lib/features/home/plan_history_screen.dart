@@ -22,10 +22,10 @@ class PlanHistoryScreen extends StatelessWidget {
     final dates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
 
     return Scaffold(
-      backgroundColor: VirilColors.background,
+      backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(
         title: const Text('История планов'),
-        backgroundColor: VirilColors.background,
+        backgroundColor: VirilColors.voidBlack,
       ),
       body: SafeArea(
         child: dates.isEmpty
@@ -148,10 +148,10 @@ class PlanHistoryDayScreen extends StatelessWidget {
         .fold<int>(0, (sum, task) => sum + task.xpReward);
 
     return Scaffold(
-      backgroundColor: VirilColors.background,
+      backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(
         title: Text(_dateLabel),
-        backgroundColor: VirilColors.background,
+        backgroundColor: VirilColors.voidBlack,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
