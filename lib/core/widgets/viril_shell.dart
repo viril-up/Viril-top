@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/viril_store.dart';
 import '../theme/viril_colors.dart';
 import 'viril_animated_stack.dart';
+import 'viril_coin.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/development/development_screen.dart';
 import '../../features/resources/resources_screen.dart';
@@ -143,7 +144,7 @@ class _VirilShellState extends State<VirilShell> {
                     border: Border.all(color: VirilColors.gold.withValues(alpha: .42)),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.toll_rounded, color: VirilColors.gold, size: 17),
+                    const VirilCoin(size: 19, animate: false),
                     const SizedBox(width: 4),
                     Text('${VirilStore.instance.vcoins}', style: const TextStyle(
                       color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
