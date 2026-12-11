@@ -7,6 +7,7 @@ import '../../core/data/viril_store.dart';
 import '../../core/models/viril_task.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/viril_coin.dart';
 import 'diary_tools_card.dart';
 import 'tools_screen.dart';
 import '../ai/viril_ai_screen.dart';
@@ -294,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           border: Border.all(color: VirilColors.gold.withValues(alpha: .42)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.toll_rounded, color: VirilColors.gold, size: 17),
+                          const VirilCoin(size: 19, animate: false),
                           const SizedBox(width: 4),
                           Text('${store.vcoins}', style: const TextStyle(
                             color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
@@ -629,6 +630,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          const SizedBox(width: 10),
           Material(
             color: VirilColors.ice.withValues(alpha: .14),
             borderRadius: BorderRadius.circular(12),
