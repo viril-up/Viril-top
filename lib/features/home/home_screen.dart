@@ -1140,7 +1140,7 @@ class _HomeQuickRail extends StatelessWidget {
               child: Icon(Icons.keyboard_arrow_down_rounded, color: VirilColors.muted, size: 18))),
         ]),
         const SizedBox(height: 3),
-        ...entries.map((entry) => Padding(
+        ...entries.reversed.map((entry) => Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Material(
             color: VirilColors.stoneLight.withValues(alpha: .24),
