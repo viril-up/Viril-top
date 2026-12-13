@@ -6,8 +6,9 @@ import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 
 class ToolsLauncherCard extends StatelessWidget {
-  const ToolsLauncherCard({super.key, required this.onTap});
+  const ToolsLauncherCard({super.key, required this.onTap, this.expanded = false});
   final VoidCallback onTap;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -32,7 +33,8 @@ class ToolsLauncherCard extends StatelessWidget {
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             ],
           )),
-          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 17),
+          Icon(expanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
+            color: VirilColors.muted, size: 19),
           ]),
         ),
       ),
