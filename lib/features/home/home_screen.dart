@@ -1247,9 +1247,20 @@ class _QuickDiaryDialogState extends State<_QuickDiaryDialog> {
         final raw = prefs.getString(key);
         final entries = raw == null ? <Map<String, dynamic>>[] :
             (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        entries.insert(0, {'word': _word.text.trim(), 'meaning': _meaning.text.trim(),
-          'language': 'Английский', 'kind': 'native',
-          'createdAt': DateTime.now().toIso8601String()});
+        final now = DateTime.now();
+        entries.insert(0, {
+          'id': now.microsecondsSinceEpoch.toString(),
+          'word': _word.text.trim(),
+          'meaning': _meaning.text.trim(),
+          'example': '',
+          'notes': 'Добавлено через быстрый доступ',
+          'category': 'Из дневника',
+          'language': '',
+          'kind': 'native',
+          'createdAt': now.toIso8601String(),
+          'reviewCount': 0,
+          'nextReviewAt': now.toIso8601String(),
+        });
         await prefs.setString(key, jsonEncode(entries));
       }
       if (mounted) Navigator.of(context).pop();
