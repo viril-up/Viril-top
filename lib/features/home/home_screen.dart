@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showGoals = true;
   bool _showDiary = true;
   bool _showTools = true;
+  String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
 
   @override
@@ -187,18 +188,39 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: gap),
                   Align(alignment: Alignment.center, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: _levelBar(store))),
                 ],
-                if (_showGoals) ...[
-                  SizedBox(height: gap),
-                  Expanded(child: _goalsCard(store, compact)),
-                ] else
-                  Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
-                    const SizedBox(height: 8),
-                    const Text('Рабочий стол настроен', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    const Text('Добавь нужные блоки через «Виджеты»', textAlign: TextAlign.center,
-                      style: TextStyle(color: VirilColors.muted, fontSize: 11)),
-                  ]))),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: _showGoals
+                            ? _goalsCard(store, compact)
+                            : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
+                                const SizedBox(height: 8),
+                                const Text('Рабочий стол настроен', style: TextStyle(fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 4),
+                                const Text('Добавь нужные блоки через «Виджеты»', textAlign: TextAlign.center,
+                                  style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+                              ])),
+                      ),
+                      if (_expandedQuickRail != null)
+                        Positioned(
+                          left: 0, right: 0, bottom: 8,
+                          child: _HomeQuickRail(
+                            type: _expandedQuickRail!,
+                            onClose: () => setState(() => _expandedQuickRail = null),
+                            onSelect: (item) {
+                              if (_expandedQuickRail == 'tools') {
+                                _openQuickTool(item);
+                              } else {
+                                _openQuickDiary(item);
+                              }
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 SizedBox(height: gap),
                 if (_showDiary || _showTools)
                   Row(
@@ -1031,15 +1053,42 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openDiary() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const DiaryToolsPage(),
-    ));
+    setState(() => _expandedQuickRail =
+        _expandedQuickRail == 'diary' ? null : 'diary');
   }
 
   void _openTools() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const ToolsScreen(),
-    ));
+    setState(() => _expandedQuickRail =
+        _expandedQuickRail == 'tools' ? null : 'tools');
+  }
+
+  void _openQuickTool(String item) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: VirilColors.stone,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: VirilColors.line)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 420,
+            maxHeight: MediaQuery.of(dialogContext).size.height * .72),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: item == 'stopwatch'
+                ? const _CompactStopwatch()
+                : const PomodoroTool(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openQuickDiary(String item) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => _QuickDiaryDialog(section: item),
+    );
   }
 
   void _showInfo(String title, String message) {
@@ -1053,6 +1102,196 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+
+class _HomeQuickRail extends StatelessWidget {
+  const _HomeQuickRail({required this.type, required this.onSelect, required this.onClose});
+  final String type;
+  final ValueChanged<String> onSelect;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTools = type == 'tools';
+    final entries = isTools
+        ? const [('stopwatch', 'Секундомер', Icons.timer_outlined), ('pomodoro', 'Помодоро', Icons.hourglass_bottom_rounded)]
+        : const [('journal', 'Дневник', Icons.menu_book_rounded), ('words', 'Новые слова', Icons.translate_rounded), ('gratitude', 'Благодарность', Icons.favorite_border_rounded)];
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xF20C1420),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: VirilColors.ice.withValues(alpha: .30)),
+          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 7))],
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Expanded(child: Text(isTools ? 'ИНСТРУМЕНТЫ' : 'ДНЕВНИК',
+              style: const TextStyle(color: VirilColors.gold, fontSize: 9,
+                letterSpacing: 1.2, fontWeight: FontWeight.w900))),
+            InkWell(onTap: onClose, borderRadius: BorderRadius.circular(20),
+              child: const Padding(padding: EdgeInsets.all(3),
+                child: Icon(Icons.keyboard_arrow_down_rounded, color: VirilColors.muted, size: 20))),
+          ]),
+          const SizedBox(height: 5),
+          ...entries.map((entry) => Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Material(
+              color: VirilColors.stoneLight.withValues(alpha: .42),
+              borderRadius: BorderRadius.circular(11),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(11),
+                onTap: () => onSelect(entry.$1),
+                child: SizedBox(height: 38, child: Row(children: [
+                  const SizedBox(width: 10),
+                  Icon(entry.$3, color: isTools ? VirilColors.ice : VirilColors.gold, size: 17),
+                  const SizedBox(width: 9),
+                  Expanded(child: Text(entry.$2, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
+                  const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.muted, size: 11),
+                  const SizedBox(width: 10),
+                ])),
+              ),
+            ),
+          )),
+        ]),
+      ),
+    );
+  }
+}
+
+class _CompactStopwatch extends StatefulWidget {
+  const _CompactStopwatch();
+  @override
+  State<_CompactStopwatch> createState() => _CompactStopwatchState();
+}
+
+class _CompactStopwatchState extends State<_CompactStopwatch> {
+  Timer? _timer;
+  final Stopwatch _watch = Stopwatch();
+  String get _display {
+    final ms = _watch.elapsedMilliseconds;
+    final minutes = (ms ~/ 60000).toString().padLeft(2, '0');
+    final seconds = ((ms ~/ 1000) % 60).toString().padLeft(2, '0');
+    final centiseconds = ((ms % 1000) ~/ 10).toString().padLeft(2, '0');
+    return '$minutes:$seconds.$centiseconds';
+  }
+  void _toggle() {
+    if (_watch.isRunning) {
+      _watch.stop(); _timer?.cancel();
+    } else {
+      _watch.start();
+      _timer = Timer.periodic(const Duration(milliseconds: 30), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+    setState(() {});
+  }
+  void _reset() {
+    _watch.reset(); _timer?.cancel(); setState(() {});
+  }
+  @override
+  void dispose() { _timer?.cancel(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+    const Row(children: [Icon(Icons.timer_outlined, color: VirilColors.ice), SizedBox(width: 8),
+      Text('Секундомер', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))]),
+    const SizedBox(height: 18),
+    Text(_display, style: const TextStyle(fontSize: 39, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+    const SizedBox(height: 16),
+    Row(children: [
+      Expanded(child: OutlinedButton.icon(onPressed: _reset,
+        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text('Сброс'))),
+      const SizedBox(width: 8),
+      Expanded(child: FilledButton.icon(onPressed: _toggle,
+        icon: Icon(_watch.isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
+        label: Text(_watch.isRunning ? 'Пауза' : 'Старт'))),
+    ]),
+  ]);
+}
+
+class _QuickDiaryDialog extends StatefulWidget {
+  const _QuickDiaryDialog({required this.section});
+  final String section;
+  @override
+  State<_QuickDiaryDialog> createState() => _QuickDiaryDialogState();
+}
+
+class _QuickDiaryDialogState extends State<_QuickDiaryDialog> {
+  final _text = TextEditingController();
+  final _word = TextEditingController();
+  final _meaning = TextEditingController();
+  bool _saving = false;
+
+  String get _title => switch (widget.section) {
+    'journal' => 'Быстрая запись',
+    'words' => 'Новое слово',
+    _ => 'Благодарность',
+  };
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      if (widget.section == 'journal') {
+        if (_text.text.trim().isEmpty) return;
+        await VirilStore.instance.saveJournalEntry(_text.text.trim());
+      } else if (widget.section == 'gratitude') {
+        if (_text.text.trim().isEmpty) return;
+        await VirilStore.instance.saveGratitude(_text.text.trim());
+      } else {
+        if (_word.text.trim().isEmpty || _meaning.text.trim().isEmpty) return;
+        const key = 'viril.personal_dictionary.v1';
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(key);
+        final entries = raw == null ? <Map<String, dynamic>>[] :
+            (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        entries.insert(0, {'word': _word.text.trim(), 'meaning': _meaning.text.trim(),
+          'language': 'Английский', 'kind': 'native',
+          'createdAt': DateTime.now().toIso8601String()});
+        await prefs.setString(key, jsonEncode(entries));
+      }
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  void dispose() { _text.dispose(); _word.dispose(); _meaning.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: VirilColors.stone,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+      side: const BorderSide(color: VirilColors.line)),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(_title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 12),
+        if (widget.section == 'words') ...[
+          TextField(controller: _word, decoration: const InputDecoration(labelText: 'Слово')),
+          const SizedBox(height: 8),
+          TextField(controller: _meaning, minLines: 2, maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Значение')),
+        ] else
+          TextField(controller: _text, minLines: 4, maxLines: 7,
+            decoration: InputDecoration(
+              hintText: widget.section == 'journal' ? 'Запиши свою мысль…' : 'За что ты благодарен сегодня?',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+          ),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Закрыть'))),
+          Expanded(child: FilledButton(onPressed: _saving ? null : _save,
+            child: Text(_saving ? 'Сохранение…' : 'Сохранить'))),
+        ]),
+      ]),
+    ),
+  );
 }
 
 String _formatTaskDate(DateTime value) {
