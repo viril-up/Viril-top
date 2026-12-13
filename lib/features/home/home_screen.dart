@@ -205,17 +205,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       if (_expandedQuickRail != null)
                         Positioned(
-                          left: 0, right: 0, bottom: 8,
-                          child: _HomeQuickRail(
-                            type: _expandedQuickRail!,
-                            onClose: () => setState(() => _expandedQuickRail = null),
-                            onSelect: (item) {
-                              if (_expandedQuickRail == 'tools') {
-                                _openQuickTool(item);
-                              } else {
-                                _openQuickDiary(item);
-                              }
-                            },
+                          bottom: 8,
+                          left: _expandedQuickRail == 'diary' ? 0 : null,
+                          right: _expandedQuickRail == 'tools' ? 0 : null,
+                          child: SizedBox(
+                            width: 188,
+                            child: _HomeQuickRail(
+                              type: _expandedQuickRail!,
+                              onClose: () => setState(() => _expandedQuickRail = null),
+                              onSelect: (item) {
+                                if (_expandedQuickRail == 'tools') {
+                                  _openQuickTool(item);
+                                } else {
+                                  _openQuickDiary(item);
+                                }
+                              },
+                            ),
                           ),
                         ),
                     ],
@@ -225,11 +230,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (_showDiary || _showTools)
                   Row(
                     children: [
-                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary)),
+                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
                       if (_showDiary) const SizedBox(width: 7),
                       _virilAiButton(),
                       if (_showTools) const SizedBox(width: 7),
-                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools)),
+                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
                     ],
                   )
                 else
@@ -1085,10 +1090,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openQuickDiary(String item) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => _QuickDiaryDialog(section: item),
-    );
+    final page = switch (item) {
+      'journal' => const DiaryToolsPage.thoughts(),
+      'words' => const DiaryToolsPage.words(),
+      _ => const DiaryToolsPage.gratitude(),
+    };
+    setState(() => _expandedQuickRail = null);
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   void _showInfo(String title, String message) {
@@ -1117,47 +1125,42 @@ class _HomeQuickRail extends StatelessWidget {
     final entries = isTools
         ? const [('stopwatch', 'Секундомер', Icons.timer_outlined), ('pomodoro', 'Помодоро', Icons.hourglass_bottom_rounded)]
         : const [('journal', 'Дневник', Icons.menu_book_rounded), ('words', 'Новые слова', Icons.translate_rounded), ('gratitude', 'Благодарность', Icons.favorite_border_rounded)];
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
-        decoration: BoxDecoration(
-          color: const Color(0xF20C1420),
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: VirilColors.ice.withValues(alpha: .30)),
-          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 7))],
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: Text(isTools ? 'ИНСТРУМЕНТЫ' : 'ДНЕВНИК',
-              style: const TextStyle(color: VirilColors.gold, fontSize: 9,
-                letterSpacing: 1.2, fontWeight: FontWeight.w900))),
-            InkWell(onTap: onClose, borderRadius: BorderRadius.circular(20),
-              child: const Padding(padding: EdgeInsets.all(3),
-                child: Icon(Icons.keyboard_arrow_down_rounded, color: VirilColors.muted, size: 20))),
-          ]),
-          const SizedBox(height: 5),
-          ...entries.map((entry) => Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Material(
-              color: VirilColors.stoneLight.withValues(alpha: .42),
-              borderRadius: BorderRadius.circular(11),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(11),
-                onTap: () => onSelect(entry.$1),
-                child: SizedBox(height: 38, child: Row(children: [
-                  const SizedBox(width: 10),
-                  Icon(entry.$3, color: isTools ? VirilColors.ice : VirilColors.gold, size: 17),
-                  const SizedBox(width: 9),
-                  Expanded(child: Text(entry.$2, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
-                  const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.muted, size: 11),
-                  const SizedBox(width: 10),
-                ])),
-              ),
-            ),
-          )),
+    return GlassCard(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Icon(Icons.keyboard_arrow_up_rounded, color: VirilColors.muted, size: 19),
+          const SizedBox(width: 3),
+          Expanded(child: Text(isTools ? 'ИНСТРУМЕНТЫ' : 'ДНЕВНИК',
+            style: const TextStyle(color: VirilColors.muted, fontSize: 9,
+              letterSpacing: 1.0, fontWeight: FontWeight.w900))),
+          InkWell(onTap: onClose, borderRadius: BorderRadius.circular(20),
+            child: const Padding(padding: EdgeInsets.all(2),
+              child: Icon(Icons.keyboard_arrow_down_rounded, color: VirilColors.muted, size: 18))),
         ]),
-      ),
+        const SizedBox(height: 3),
+        ...entries.map((entry) => Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Material(
+            color: VirilColors.stoneLight.withValues(alpha: .24),
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => onSelect(entry.$1),
+              child: SizedBox(height: 34, child: Row(children: [
+                const SizedBox(width: 9),
+                Icon(entry.$3, color: VirilColors.muted, size: 16),
+                const SizedBox(width: 8),
+                Expanded(child: Text(entry.$2, style: const TextStyle(
+                  color: VirilColors.text, fontSize: 10, fontWeight: FontWeight.w700))),
+                const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.muted, size: 9),
+                const SizedBox(width: 8),
+              ])),
+            ),
+          ),
+        )),
+      ]),
     );
   }
 }
@@ -1169,8 +1172,14 @@ class _CompactStopwatch extends StatefulWidget {
 }
 
 class _CompactStopwatchState extends State<_CompactStopwatch> {
-  Timer? _timer;
+  Timer? _refreshTimer;
+  Timer? _countdownTimer;
   final Stopwatch _watch = Stopwatch();
+  final _minutesController = TextEditingController(text: '5');
+  final _secondsController = TextEditingController(text: '00');
+  int _timerRemaining = 0;
+  bool _countdownRunning = false;
+
   String get _display {
     final ms = _watch.elapsedMilliseconds;
     final minutes = (ms ~/ 60000).toString().padLeft(2, '0');
@@ -1178,29 +1187,86 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     final centiseconds = ((ms % 1000) ~/ 10).toString().padLeft(2, '0');
     return '$minutes:$seconds.$centiseconds';
   }
+
+  String get _timerDisplay {
+    final minutes = (_timerRemaining ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_timerRemaining % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   void _toggle() {
     if (_watch.isRunning) {
-      _watch.stop(); _timer?.cancel();
+      _watch.stop();
+      _refreshTimer?.cancel();
     } else {
       _watch.start();
-      _timer = Timer.periodic(const Duration(milliseconds: 30), (_) {
+      _refreshTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
         if (mounted) setState(() {});
       });
     }
     setState(() {});
   }
+
   void _reset() {
-    _watch.reset(); _timer?.cancel(); setState(() {});
+    _watch.reset();
+    _refreshTimer?.cancel();
+    setState(() {});
   }
+
+  void _startCountdown() {
+    if (_countdownRunning) {
+      _countdownTimer?.cancel();
+      setState(() => _countdownRunning = false);
+      return;
+    }
+    if (_timerRemaining <= 0) {
+      final minutes = int.tryParse(_minutesController.text) ?? 0;
+      final seconds = int.tryParse(_secondsController.text) ?? 0;
+      _timerRemaining = (minutes.clamp(0, 999) * 60) + seconds.clamp(0, 59);
+    }
+    if (_timerRemaining <= 0) return;
+    setState(() => _countdownRunning = true);
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_timerRemaining <= 1) {
+        _countdownTimer?.cancel();
+        setState(() {
+          _timerRemaining = 0;
+          _countdownRunning = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Таймер завершён')),
+        );
+      } else {
+        setState(() => _timerRemaining--);
+      }
+    });
+  }
+
+  void _resetCountdown() {
+    _countdownTimer?.cancel();
+    setState(() {
+      _countdownRunning = false;
+      _timerRemaining = 0;
+    });
+  }
+
   @override
-  void dispose() { _timer?.cancel(); super.dispose(); }
+  void dispose() {
+    _refreshTimer?.cancel();
+    _countdownTimer?.cancel();
+    _minutesController.dispose();
+    _secondsController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-    const Row(children: [Icon(Icons.timer_outlined, color: VirilColors.ice), SizedBox(width: 8),
+    const Row(children: [Icon(Icons.timer_outlined, color: VirilColors.muted), SizedBox(width: 8),
       Text('Секундомер', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))]),
-    const SizedBox(height: 18),
-    Text(_display, style: const TextStyle(fontSize: 39, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
-    const SizedBox(height: 16),
+    const SizedBox(height: 14),
+    Text(_display, style: const TextStyle(fontSize: 37, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+    const SizedBox(height: 13),
     Row(children: [
       Expanded(child: OutlinedButton.icon(onPressed: _reset,
         icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text('Сброс'))),
@@ -1209,100 +1275,33 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
         icon: Icon(_watch.isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
         label: Text(_watch.isRunning ? 'Пауза' : 'Старт'))),
     ]),
+    const SizedBox(height: 16),
+    const Divider(color: VirilColors.line, height: 1),
+    const SizedBox(height: 13),
+    const Row(children: [Icon(Icons.hourglass_bottom_rounded, color: VirilColors.muted, size: 19),
+      SizedBox(width: 8), Text('Таймер', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900))]),
+    const SizedBox(height: 9),
+    Row(children: [
+      Expanded(child: TextField(controller: _minutesController, enabled: !_countdownRunning,
+        keyboardType: TextInputType.number, textAlign: TextAlign.center,
+        decoration: const InputDecoration(labelText: 'Минуты', isDense: true, suffixText: 'мин'))),
+      const SizedBox(width: 9),
+      Expanded(child: TextField(controller: _secondsController, enabled: !_countdownRunning,
+        keyboardType: TextInputType.number, textAlign: TextAlign.center,
+        decoration: const InputDecoration(labelText: 'Секунды', isDense: true, suffixText: 'сек'))),
+    ]),
+    const SizedBox(height: 10),
+    Text(_timerDisplay, style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+    const SizedBox(height: 10),
+    Row(children: [
+      Expanded(child: OutlinedButton.icon(onPressed: _resetCountdown,
+        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text('Сброс'))),
+      const SizedBox(width: 8),
+      Expanded(child: FilledButton.icon(onPressed: _startCountdown,
+        icon: Icon(_countdownRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
+        label: Text(_countdownRunning ? 'Пауза' : 'Запустить'))),
+    ]),
   ]);
-}
-
-class _QuickDiaryDialog extends StatefulWidget {
-  const _QuickDiaryDialog({required this.section});
-  final String section;
-  @override
-  State<_QuickDiaryDialog> createState() => _QuickDiaryDialogState();
-}
-
-class _QuickDiaryDialogState extends State<_QuickDiaryDialog> {
-  final _text = TextEditingController();
-  final _word = TextEditingController();
-  final _meaning = TextEditingController();
-  bool _saving = false;
-
-  String get _title => switch (widget.section) {
-    'journal' => 'Быстрая запись',
-    'words' => 'Новое слово',
-    _ => 'Благодарность',
-  };
-
-  Future<void> _save() async {
-    setState(() => _saving = true);
-    try {
-      if (widget.section == 'journal') {
-        if (_text.text.trim().isEmpty) return;
-        await VirilStore.instance.saveJournalEntry(_text.text.trim());
-      } else if (widget.section == 'gratitude') {
-        if (_text.text.trim().isEmpty) return;
-        await VirilStore.instance.saveGratitude(_text.text.trim());
-      } else {
-        if (_word.text.trim().isEmpty || _meaning.text.trim().isEmpty) return;
-        const key = 'viril.personal_dictionary.v1';
-        final prefs = await SharedPreferences.getInstance();
-        final raw = prefs.getString(key);
-        final entries = raw == null ? <Map<String, dynamic>>[] :
-            (jsonDecode(raw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        final now = DateTime.now();
-        entries.insert(0, {
-          'id': now.microsecondsSinceEpoch.toString(),
-          'word': _word.text.trim(),
-          'meaning': _meaning.text.trim(),
-          'example': '',
-          'notes': 'Добавлено через быстрый доступ',
-          'category': 'Из дневника',
-          'language': '',
-          'kind': 'native',
-          'createdAt': now.toIso8601String(),
-          'reviewCount': 0,
-          'nextReviewAt': now.toIso8601String(),
-        });
-        await prefs.setString(key, jsonEncode(entries));
-      }
-      if (mounted) Navigator.of(context).pop();
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  void dispose() { _text.dispose(); _word.dispose(); _meaning.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) => Dialog(
-    backgroundColor: VirilColors.stone,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: VirilColors.line)),
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(_title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 12),
-        if (widget.section == 'words') ...[
-          TextField(controller: _word, decoration: const InputDecoration(labelText: 'Слово')),
-          const SizedBox(height: 8),
-          TextField(controller: _meaning, minLines: 2, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Значение')),
-        ] else
-          TextField(controller: _text, minLines: 4, maxLines: 7,
-            decoration: InputDecoration(
-              hintText: widget.section == 'journal' ? 'Запиши свою мысль…' : 'За что ты благодарен сегодня?',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
-          ),
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Закрыть'))),
-          Expanded(child: FilledButton(onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Сохранение…' : 'Сохранить'))),
-        ]),
-      ]),
-    ),
-  );
 }
 
 String _formatTaskDate(DateTime value) {
