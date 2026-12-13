@@ -1132,9 +1132,9 @@ class _HomeQuickRail extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [VirilColors.stoneLight, VirilColors.stone, VirilColors.midnight],
+          colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
         ),
-        border: Border.all(color: VirilColors.stoneEdge.withValues(alpha: .85), width: 1),
+        border: Border.all(color: Color(0xFF41464E).withValues(alpha: .9), width: 1),
         boxShadow: const [
           BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 7)),
         ],
@@ -1154,7 +1154,7 @@ class _HomeQuickRail extends StatelessWidget {
         ...entries.reversed.map((entry) => Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Material(
-            color: VirilColors.stoneLight.withValues(alpha: .24),
+            color: Color(0xFF292D33),
             borderRadius: BorderRadius.circular(10),
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
