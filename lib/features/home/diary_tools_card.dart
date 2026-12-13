@@ -12,8 +12,9 @@ import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 
 class DiaryToolsCard extends StatelessWidget {
-  const DiaryToolsCard({super.key, required this.onTap});
+  const DiaryToolsCard({super.key, required this.onTap, this.expanded = false});
   final VoidCallback onTap;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) => _CompactHomeLauncher(
@@ -21,6 +22,7 @@ class DiaryToolsCard extends StatelessWidget {
     subtitle: '',
     icon: Icons.auto_stories_rounded,
     onTap: onTap,
+    expanded: expanded,
   );
 }
 
@@ -30,11 +32,13 @@ class _CompactHomeLauncher extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
+    required this.expanded,
   });
   final String title;
   final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -61,7 +65,8 @@ class _CompactHomeLauncher extends StatelessWidget {
                 style: const TextStyle(color: VirilColors.muted, fontSize: 8)),
             ],
           )),
-          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 17),
+          Icon(expanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
+            color: VirilColors.muted, size: 19),
           ]),
         ),
       ),
