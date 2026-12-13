@@ -1125,9 +1125,20 @@ class _HomeQuickRail extends StatelessWidget {
     final entries = isTools
         ? const [('stopwatch', 'Секундомер', Icons.timer_outlined), ('pomodoro', 'Помодоро', Icons.hourglass_bottom_rounded)]
         : const [('journal', 'Дневник', Icons.menu_book_rounded), ('words', 'Новые слова', Icons.translate_rounded), ('gratitude', 'Благодарность', Icons.favorite_border_rounded)];
-    return GlassCard(
-      radius: 16,
+    return Container(
       padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [VirilColors.stoneLight, VirilColors.stone, VirilColors.midnight],
+        ),
+        border: Border.all(color: VirilColors.stoneEdge.withValues(alpha: .85), width: 1),
+        boxShadow: const [
+          BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 7)),
+        ],
+      ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Icon(Icons.keyboard_arrow_up_rounded, color: VirilColors.muted, size: 19),
