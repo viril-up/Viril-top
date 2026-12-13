@@ -12,8 +12,9 @@ import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 
 class DiaryToolsCard extends StatelessWidget {
-  const DiaryToolsCard({super.key, required this.onTap});
+  const DiaryToolsCard({super.key, required this.onTap, this.expanded = false});
   final VoidCallback onTap;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) => _CompactHomeLauncher(
@@ -21,6 +22,7 @@ class DiaryToolsCard extends StatelessWidget {
     subtitle: '',
     icon: Icons.auto_stories_rounded,
     onTap: onTap,
+    expanded: expanded,
   );
 }
 
@@ -30,11 +32,13 @@ class _CompactHomeLauncher extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
+    required this.expanded,
   });
   final String title;
   final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -61,7 +65,8 @@ class _CompactHomeLauncher extends StatelessWidget {
                 style: const TextStyle(color: VirilColors.muted, fontSize: 8)),
             ],
           )),
-          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 17),
+          Icon(expanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
+            color: VirilColors.muted, size: 19),
           ]),
         ),
       ),
@@ -72,34 +77,45 @@ class _CompactHomeLauncher extends StatelessWidget {
 enum _DiarySection { thoughts, words, gratitude }
 
 class DiaryToolsPage extends StatelessWidget {
-  const DiaryToolsPage({super.key});
+  const DiaryToolsPage({super.key}) : _initialSection = null;
+  const DiaryToolsPage.thoughts({super.key}) : _initialSection = _DiarySection.thoughts;
+  const DiaryToolsPage.words({super.key}) : _initialSection = _DiarySection.words;
+  const DiaryToolsPage.gratitude({super.key}) : _initialSection = _DiarySection.gratitude;
+
+  final _DiarySection? _initialSection;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Дневник')),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-      children: [
-        const Text('ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
-          color: VirilColors.gold, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 7),
-        const Text('Место для мыслей, открытий и благодарности',
-          style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
-        const SizedBox(height: 18),
-        _DiaryEntryCard(title: 'Дневник', subtitle: 'Мысли, заметки и голосовые записи',
-          icon: Icons.menu_book_rounded, accent: VirilColors.ice,
-          onTap: () => _open(context, _DiarySection.thoughts)),
-        const SizedBox(height: 11),
-        _DiaryEntryCard(title: 'Новые слова', subtitle: 'Сохраняй слово и его значение',
-          icon: Icons.translate_rounded, accent: VirilColors.gold,
-          onTap: () => _open(context, _DiarySection.words)),
-        const SizedBox(height: 11),
-        _DiaryEntryCard(title: 'Благодарность', subtitle: 'Замечай хорошее и сохраняй важное',
-          icon: Icons.favorite_border_rounded, accent: VirilColors.violet,
-          onTap: () => _open(context, _DiarySection.gratitude)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final initialSection = _initialSection;
+    if (initialSection != null) {
+      return _DiaryWorkspacePage(initialSection: initialSection);
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Дневник')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+        children: [
+          const Text('ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
+            color: VirilColors.gold, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7),
+          const Text('Место для мыслей, открытий и благодарности',
+            style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
+          const SizedBox(height: 18),
+          _DiaryEntryCard(title: 'Дневник', subtitle: 'Мысли, заметки и голосовые записи',
+            icon: Icons.menu_book_rounded, accent: VirilColors.ice,
+            onTap: () => _open(context, _DiarySection.thoughts)),
+          const SizedBox(height: 11),
+          _DiaryEntryCard(title: 'Новые слова', subtitle: 'Сохраняй слово и его значение',
+            icon: Icons.translate_rounded, accent: VirilColors.gold,
+            onTap: () => _open(context, _DiarySection.words)),
+          const SizedBox(height: 11),
+          _DiaryEntryCard(title: 'Благодарность', subtitle: 'Замечай хорошее и сохраняй важное',
+            icon: Icons.favorite_border_rounded, accent: VirilColors.violet,
+            onTap: () => _open(context, _DiarySection.gratitude)),
+        ],
+      ),
+    );
+  }
 
   void _open(BuildContext context, _DiarySection section) {
     Navigator.of(context).push(MaterialPageRoute<void>(
