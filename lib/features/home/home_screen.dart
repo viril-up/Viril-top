@@ -1222,7 +1222,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     if (_timerRemaining <= 0) {
       final minutes = int.tryParse(_minutesController.text) ?? 0;
       final seconds = int.tryParse(_secondsController.text) ?? 0;
-      _timerRemaining = (minutes.clamp(0, 999) * 60) + seconds.clamp(0, 59);
+      _timerRemaining = (minutes.clamp(0, 999).toInt() * 60) + seconds.clamp(0, 59).toInt();
     }
     if (_timerRemaining <= 0) return;
     setState(() => _countdownRunning = true);
