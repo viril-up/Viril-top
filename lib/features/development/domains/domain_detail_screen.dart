@@ -173,7 +173,7 @@ class _PracticeCard extends StatelessWidget {
   final String domain, title, description; final int minutes; final Color color; final bool completedToday, requiresTimer;
   @override Widget build(BuildContext context) => _ActionCard(title: title,
     meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА',
-    icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, completedToday: completedToday,
+    icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, completedToday: requiresTimer ? false : completedToday,
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
       domain: domain, title: title, description: description, instruction: description,
       practiceId: 'practice-$domain-$title', durationMinutes: requiresTimer ? minutes : 0,
