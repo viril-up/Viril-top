@@ -141,7 +141,7 @@ class _DirectionToolCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(18),
     onTap: () {
       ResourceStore.instance.initialize();
-      final minutes = int.tryParse(RegExp(r'\\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
+      final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
         practiceId: 'tool-${item.id}', durationMinutes: minutes.clamp(3, 60),
