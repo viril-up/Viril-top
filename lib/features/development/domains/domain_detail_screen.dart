@@ -84,42 +84,29 @@ class DomainDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = _domains[domain]!;
     final store = VirilStore.instance;
-    final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category)).toList();
+    final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category) && !info.practices.any((practice) => _normalizePracticeTitle(practice.$1) == _normalizePracticeTitle(item.title))).toList();
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(title: Text(domain), backgroundColor: Colors.transparent),
       body: AnimatedBuilder(animation: store, builder: (context, _) {
-        final done = store.hasCompletedDevelopmentToday(domain);
+        final untimedDone = store.hasCompletedDevelopmentToday(domain);
         return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-          Row(children: [
-            Expanded(child: Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900))),
-            const Text('1 практика в день', style: TextStyle(color: VirilColors.muted, fontSize: 9)),
-          ]),
-          const SizedBox(height: 10),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-            decoration: BoxDecoration(color: VirilColors.stone.withValues(alpha: .75), borderRadius: BorderRadius.circular(15), border: Border.all(color: done ? info.color.withValues(alpha: .45) : VirilColors.line)),
-            child: Row(children: [
-              Icon(done ? Icons.check_circle_rounded : info.icon, color: info.color, size: 20), const SizedBox(width: 10),
-              Expanded(child: Text(done ? 'Энергия на сегодня получена. Новая практика откроется завтра.' : 'Выбери одно задание и получи +1 ${_energyName(domain)}.', style: const TextStyle(fontSize: 11, height: 1.4, color: Colors.white))),
-            ])),
-          const SizedBox(height: 14),
+          Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
           for (final p in info.practices)
-            _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
+            _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color,
+              completedToday: store.hasCompletedDevelopmentPracticeToday(domain, 'practice-$domain-${p.$1}'),
+              lockedForToday: !_practiceUsesTimer(domain, p.$1) && untimedDone,
+              requiresTimer: _practiceUsesTimer(domain, p.$1)),
           for (final item in tools)
-            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done),
+            _DirectionToolCard(item: item, color: info.color, domain: domain,
+              completedToday: store.hasCompletedDevelopmentPracticeToday(domain, 'tool-${item.id}'),
+              lockedForToday: !_practiceUsesTimer(domain, item.title) && untimedDone,
+              requiresTimer: _practiceUsesTimer(domain, item.title)),
         ]);
       }),
     );
   }
-  static String _energyName(String domain) {
-    switch (domain) {
-      case 'Физическое': return 'Силу';
-      case 'Ментальное': return 'Ментальность';
-      case 'Интеллект': return 'Интеллект';
-      default: return 'Духовность';
-    }
-  }
-
   static bool _practiceUsesTimer(String domain, String title) {
     if (domain == 'Физическое') {
       return title.contains('Разминка') || title.contains('Прогулка') || title.contains('Восстановление') || title.contains('Баланс') || title.contains('Микропауза');
@@ -127,7 +114,10 @@ class DomainDetailScreen extends StatelessWidget {
     if (domain == 'Ментальное') {
       return title.contains('Пауза осознанности') || title.contains('концентрации') || title.contains('Цифровая пауза') || title.contains('Переключение внимания');
     }
-    if (domain == 'Духовное') return title.contains('созерцание');
+    if (domain == 'Интеллект') {
+      return title.contains('Чтение') || title.contains('Изучение языка') || title.contains('концентрации') || title.contains('Логическая задача') || title.contains('Фейнмана') || title.contains('исследователя');
+    }
+    if (domain == 'Духовное') return title.contains('созерцание') || title.contains('Размышление о дне');
     return false;
   }
 }
@@ -149,13 +139,55 @@ class _DomainInfo {
   final List<String> toolCategories;
 }
 
+String _normalizePracticeTitle(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-zа-я0-9]', caseSensitive: false), '');
+
+const _practiceIcons = <IconData>[
+  Icons.directions_walk_rounded, Icons.directions_bike_rounded, Icons.spa_rounded, Icons.balance_rounded,
+  Icons.accessibility_new_rounded, Icons.event_available_rounded, Icons.air_rounded, Icons.monitor_heart_rounded,
+  Icons.psychology_alt_rounded, Icons.edit_note_rounded, Icons.center_focus_strong_rounded, Icons.mood_rounded,
+  Icons.phonelink_off_rounded, Icons.hearing_rounded, Icons.visibility_rounded, Icons.subject_rounded,
+  Icons.menu_book_rounded, Icons.translate_rounded, Icons.fact_check_rounded, Icons.memory_rounded,
+  Icons.extension_rounded, Icons.record_voice_over_rounded, Icons.search_rounded, Icons.hub_rounded,
+  Icons.flag_rounded, Icons.volunteer_activism_rounded, Icons.handshake_rounded, Icons.history_edu_rounded,
+  Icons.rule_rounded, Icons.self_improvement_rounded, Icons.emoji_objects_rounded, Icons.explore_rounded,
+];
+const _toolIcons = <IconData>[
+  Icons.record_voice_over_rounded, Icons.fact_check_rounded, Icons.translate_rounded,
+  Icons.center_focus_strong_rounded, Icons.edit_note_rounded, Icons.lightbulb_outline_rounded,
+  Icons.account_tree_rounded, Icons.mood_rounded, Icons.balance_rounded,
+  Icons.question_answer_rounded, Icons.savings_rounded, Icons.forum_rounded,
+  Icons.work_outline_rounded, Icons.science_rounded, Icons.history_edu_rounded,
+  Icons.palette_rounded, Icons.tips_and_updates_rounded, Icons.auto_awesome_rounded,
+  Icons.health_and_safety_rounded, Icons.event_note_rounded, Icons.handshake_rounded,
+  Icons.fact_check_outlined, Icons.groups_rounded, Icons.fingerprint_rounded,
+  Icons.sentiment_satisfied_alt_rounded, Icons.campaign_rounded, Icons.school_rounded,
+  Icons.phonelink_lock_rounded, Icons.extension_rounded, Icons.account_balance_wallet_rounded,
+  Icons.museum_rounded, Icons.eco_rounded, Icons.diversity_3_rounded,
+];
+IconData _toolIcon(ResourceItem item) {
+  final index = ResourceItem.catalog.indexOf(item);
+  return index >= 0 && index < _toolIcons.length ? _toolIcons[index] : item.icon;
+}
+int _practiceIndex(String domain, String title) {
+  const titleOrder = <String, List<String>>{
+    'Физическое': ['Разминка и лёгкая подвижность','Прогулка с наблюдением','Восстановление и расслабление','Баланс и координация','Осознанная осанка','План движения на день','Микропауза для тела','Карта самочувствия'],
+    'Ментальное': ['Пауза осознанности','Дневник мыслей','Практика концентрации','Проверка эмоционального состояния','Цифровая пауза','Осознанное слушание','Переключение внимания','Разбор переживания'],
+    'Интеллект': ['Чтение с заметками','Изучение языка','Разбор одной идеи','Тренировка памяти','Логическая задача','Метод Фейнмана','Вопрос исследователя','Три связи'],
+    'Духовное': ['Личные ценности','Практика благодарности','Добрый поступок','Размышление о дне','Личный принцип','Тихое созерцание','Поступок по ценности','Взгляд со стороны'],
+  };
+  final index = titleOrder[domain]?.indexOf(title) ?? -1;
+  final domainIndex = const ['Физическое','Ментальное','Интеллект','Духовное'].indexOf(domain);
+  return index < 0 || domainIndex < 0 ? 0 : domainIndex * 8 + index;
+}
+
+
 class _DirectionToolCard extends StatelessWidget {
-  const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday});
-  final ResourceItem item; final Color color; final String domain; final bool completedToday;
+  const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday, required this.lockedForToday, required this.requiresTimer});
+  final ResourceItem item; final Color color; final String domain; final bool completedToday, lockedForToday, requiresTimer;
   @override Widget build(BuildContext context) {
     final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
-    final timed = item.category == 'Осознанность' || item.title.toLowerCase().contains('дых') || item.title.toLowerCase().contains('медитац');
-    return _ActionCard(title: item.title, subtitle: item.subtitle, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: item.icon, color: color, completedToday: completedToday,
+    final timed = requiresTimer;
+    return _ActionCard(title: item.title, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: _toolIcon(item), color: color, completedToday: completedToday, lockedForToday: lockedForToday,
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
         practiceId: 'tool-${item.id}', durationMinutes: timed ? minutes.clamp(1, 60).toInt() : 0,
@@ -164,11 +196,11 @@ class _DirectionToolCard extends StatelessWidget {
   }
 }
 class _PracticeCard extends StatelessWidget {
-  const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color, required this.completedToday, required this.requiresTimer});
-  final String domain, title, description; final int minutes; final Color color; final bool completedToday, requiresTimer;
-  @override Widget build(BuildContext context) => _ActionCard(title: title, subtitle: description,
-    meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА · В СВОЁМ ТЕМПЕ',
-    icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, completedToday: completedToday,
+  const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color, required this.completedToday, required this.lockedForToday, required this.requiresTimer});
+  final String domain, title, description; final int minutes; final Color color; final bool completedToday, lockedForToday, requiresTimer;
+  @override Widget build(BuildContext context) => _ActionCard(title: title,
+    meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА',
+    icon: _practiceIcons[_practiceIndex(domain, title)], color: color, completedToday: completedToday, lockedForToday: lockedForToday,
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
       domain: domain, title: title, description: description, instruction: description,
       practiceId: 'practice-$domain-$title', durationMinutes: requiresTimer ? minutes : 0,
@@ -176,20 +208,20 @@ class _PracticeCard extends StatelessWidget {
     ))));
 }
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({required this.title, required this.subtitle, required this.meta, required this.icon, required this.color, required this.completedToday, required this.onTap});
-  final String title, subtitle, meta; final IconData icon; final Color color; final bool completedToday; final VoidCallback onTap;
-  @override Widget build(BuildContext context) => Opacity(opacity: completedToday ? .48 : 1, child: InkWell(
-    onTap: completedToday ? null : onTap, borderRadius: BorderRadius.circular(17),
-    child: GlassCard(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14),
+  const _ActionCard({required this.title, required this.meta, required this.icon, required this.color, required this.completedToday, this.lockedForToday = false, required this.onTap});
+  final String title, meta; final IconData icon; final Color color; final bool completedToday, lockedForToday; final VoidCallback onTap;
+  @override Widget build(BuildContext context) => Opacity(opacity: completedToday ? .72 : 1, child: InkWell(
+    onTap: completedToday || lockedForToday ? null : onTap, borderRadius: BorderRadius.circular(17),
+    child: GlassCard(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(children: [
-        Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
+        Container(width: 36, height: 36, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4), Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
-          const SizedBox(height: 7), Text(completedToday ? 'СЛЕДУЮЩАЯ ПРАКТИКА ЗАВТРА' : meta, style: TextStyle(color: color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
+          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5), Text(completedToday ? 'ВЫПОЛНЕНО' : lockedForToday ? 'ДОСТУПНО ЗАВТРА' : meta, style: TextStyle(color: completedToday ? const Color(0xFF55D98A) : color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
         ])),
-        const SizedBox(width: 6), Icon(completedToday ? Icons.lock_rounded : Icons.chevron_right_rounded, color: color, size: 19),
+        const SizedBox(width: 6), Icon(completedToday ? Icons.check_circle_rounded : lockedForToday ? Icons.lock_rounded : Icons.chevron_right_rounded,
+          color: completedToday ? const Color(0xFF55D98A) : color, size: 19),
       ]),
     ),
   ));
