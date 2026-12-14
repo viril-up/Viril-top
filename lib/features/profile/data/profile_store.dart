@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
-import '../../../core/services/progress_sync_service.dart';
 import '../../../core/services/referral_service.dart';
 import '../../viril_identity/data/public_profile_service.dart';
 
@@ -78,7 +77,6 @@ class ProfileStore extends ChangeNotifier {
 
   Future<void> _applyAuthUser(User? user) async {
     if (user == null) {
-      ProgressSyncService.instance.onSignedOut();
       _accountEmail = '';
       _accountName = '';
       _accountAvatarUrl = '';
@@ -111,9 +109,9 @@ class ProfileStore extends ChangeNotifier {
       // OAuth metadata remains available if profile row access is not yet configured.
     }
     notifyListeners();
-    // Progress is synchronized only after Supabase has supplied a verified user.
+    // Personal progress remains on this device for now. Supabase is still used
+    // for account identity, referrals, and public profile features.
     await ReferralService.instance.claimForCurrentUser();
-    await ProgressSyncService.instance.syncForCurrentUser();
     await PublicProfileService.publishCurrentUser();
   }
 
