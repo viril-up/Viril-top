@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/data/viril_store.dart';
 import '../../../core/theme/viril_colors.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../resources/data/resource_store.dart';
@@ -107,6 +108,15 @@ class DomainDetailScreen extends StatelessWidget {
       }),
     );
   }
+  static String _energyName(String domain) {
+    switch (domain) {
+      case 'Физическое': return 'Силу';
+      case 'Ментальное': return 'Ментальность';
+      case 'Интеллект': return 'Интеллект';
+      default: return 'Духовность';
+    }
+  }
+
   static bool _practiceUsesTimer(String domain, String title) {
     if (domain == 'Физическое') return !title.toLowerCase().contains('план');
     if (domain == 'Ментальное') return title.contains('Пауза') || title.contains('концентрации');
