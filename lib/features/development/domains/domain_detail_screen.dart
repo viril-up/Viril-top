@@ -107,15 +107,6 @@ class DomainDetailScreen extends StatelessWidget {
       }),
     );
   }
-  static String _energyName(String domain) {
-    switch (domain) {
-      case 'Физическое': return 'Силу';
-      case 'Ментальное': return 'Ментальность';
-      case 'Интеллект': return 'Интеллект';
-      default: return 'Духовность';
-    }
-  }
-
   static bool _practiceUsesTimer(String domain, String title) {
     if (domain == 'Физическое') {
       return title.contains('Разминка') || title.contains('Прогулка') || title.contains('Восстановление') || title.contains('Баланс') || title.contains('Микропауза');
