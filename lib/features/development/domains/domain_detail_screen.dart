@@ -144,7 +144,7 @@ class _DirectionToolCard extends StatelessWidget {
       final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
-        practiceId: 'tool-${item.id}', durationMinutes: minutes.clamp(3, 60),
+        practiceId: 'tool-${item.id}', durationMinutes: minutes.clamp(3, 60).toInt(),
         energyReward: minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1,
         icon: item.icon, color: color, item: item,
       )));
