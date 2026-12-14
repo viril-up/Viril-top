@@ -7,6 +7,7 @@ import '../goals/data/goal_store.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 import 'achievements_screen.dart';
+import '../development/development_session_screen.dart';
 import '../profile/data/profile_store.dart';
 
 enum _ProgressRange { week, month, year }
@@ -199,16 +200,23 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 const Padding(padding: EdgeInsets.only(top: 6), child: Text('Нет записей за выбранную дату.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
             ])),
             const SizedBox(height: 14),
-            GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Баланс развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              const Text('100 уровней в каждом направлении', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-              const SizedBox(height: 13),
-              _DomainLevel(label: 'Физический', icon: Icons.fitness_center_rounded, color: VirilColors.lava, level: store.domainLevel('Физическое')),
-              _DomainLevel(label: 'Ментальный', icon: Icons.psychology_alt_rounded, color: VirilColors.ice, level: store.domainLevel('Ментальное')),
-              _DomainLevel(label: 'Интеллектуальный', icon: Icons.auto_stories_rounded, color: VirilColors.gold, level: store.domainLevel('Интеллект')),
-              _DomainLevel(label: 'Духовный', icon: Icons.spa_rounded, color: VirilColors.violet, level: store.domainLevel('Духовное')),
-            ])),
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DevelopmentBalanceScreen())),
+              child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Expanded(child: Text('Баланс развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                  const Icon(Icons.open_in_new_rounded, color: VirilColors.gold, size: 17),
+                ]),
+                const SizedBox(height: 4),
+                const Text('Четыре независимых направления · 100 уровней', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                const SizedBox(height: 13),
+                _DomainLevel(label: 'Физический', icon: Icons.fitness_center_rounded, color: VirilColors.lava, level: store.developmentLevel('Физическое'), progress: store.developmentLevelProgress('Физическое'), xp: store.developmentEnergy('Физическое')),
+                _DomainLevel(label: 'Ментальный', icon: Icons.psychology_alt_rounded, color: VirilColors.ice, level: store.developmentLevel('Ментальное'), progress: store.developmentLevelProgress('Ментальное'), xp: store.developmentEnergy('Ментальное')),
+                _DomainLevel(label: 'Интеллектуальный', icon: Icons.auto_stories_rounded, color: VirilColors.gold, level: store.developmentLevel('Интеллект'), progress: store.developmentLevelProgress('Интеллект'), xp: store.developmentEnergy('Интеллект')),
+                _DomainLevel(label: 'Духовный', icon: Icons.spa_rounded, color: VirilColors.violet, level: store.developmentLevel('Духовное'), progress: store.developmentLevelProgress('Духовное'), xp: store.developmentEnergy('Духовное')),
+              ])),
+            ),
             const SizedBox(height: 14),
             InkWell(
               borderRadius: BorderRadius.circular(18),
@@ -382,22 +390,25 @@ class _PeriodScore extends StatelessWidget {
 }
 
 class _DomainLevel extends StatelessWidget {
-  const _DomainLevel({required this.label, required this.icon, required this.color, required this.level});
+  const _DomainLevel({required this.label, required this.icon, required this.color, required this.level, required this.progress, required this.xp});
   final String label;
   final IconData icon;
   final Color color;
-  final int level;
+  final int level, progress, xp;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 9),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(children: [
       Icon(icon, color: color, size: 19),
       const SizedBox(width: 10),
       Expanded(child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
-      Text('Ур. $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
+      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text('Ур. $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
+        Text(level >= 100 ? '$xp XP' : '$progress / 10 XP', style: const TextStyle(color: VirilColors.muted, fontSize: 8)),
+      ]),
       const SizedBox(width: 9),
       SizedBox(width: 64, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
-        value: level / 100, minHeight: 6, backgroundColor: VirilColors.line,
+        value: level >= 100 ? 1 : progress / 10, minHeight: 6, backgroundColor: VirilColors.line,
         valueColor: AlwaysStoppedAnimation(color),
       ))),
     ]),
