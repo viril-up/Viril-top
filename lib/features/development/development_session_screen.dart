@@ -51,7 +51,9 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
         title: const Text('Практика выполнена?'),
-        content: const Text('Таймер завершён. Подтверди, что действительно выполнил задание, прежде чем получить энергию.'),
+        content: Text(widget.requiresTimer
+            ? 'Таймер завершён. Подтверди, что действительно выполнил задание, прежде чем получить энергию.'
+            : 'Ты отметил выполнение задания без таймера. Подтверди, что действительно выполнил практику, прежде чем получить энергию.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Не выполнил')),
           FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Да, выполнил')),
@@ -70,6 +72,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       practiceTitle: widget.title,
       energy: 1,
       durationMinutes: widget.requiresTimer ? widget.durationMinutes : 0,
+      requiresTimer: widget.requiresTimer,
     );
     if (awarded && widget.item != null) {
       await ResourceStore.instance.setToolCompleted(widget.item!.id, true);
@@ -204,8 +207,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
         ])) else GlassCard(child: Column(children: [
           Icon(Icons.task_alt_rounded, color: widget.color, size: 28), const SizedBox(height: 8),
           const Text('ВЫПОЛНИ ЗАДАНИЕ В СВОЁМ ТЕМПЕ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900), textAlign: TextAlign.center),
-          const SizedBox(height: 7), const Text('Когда закончишь, отметь выполнение. Для таких заданий таймер не нужен.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
-          const SizedBox(height: 13), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _finished ? null : _complete, icon: const Icon(Icons.check_rounded), label: const Text('Я выполнил задание'))),
+          const SizedBox(height: 10), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _finished ? null : _complete, icon: const Icon(Icons.check_rounded), label: const Text('Я выполнил задание'))),
         ])),
         if (widget.requiresTimer) ...[
           const SizedBox(height: 9), const Text('Если приложение свернуть или закрыть до завершения, таймер сбросится. Энергия начисляется после полного отсчёта и подтверждения выполнения.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),

@@ -140,19 +140,19 @@ class DevelopmentDirectionsScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: const [
-        _DirectionCard(icon: Icons.fitness_center_rounded, title: 'Физическое развитие', subtitle: 'Движение, выносливость и восстановление', color: VirilColors.lava, domain: 'Физическое'),
-        _DirectionCard(icon: Icons.psychology_alt_rounded, title: 'Ментальное развитие', subtitle: 'Внимание, эмоциональная грамотность и рефлексия', color: VirilColors.ice, domain: 'Ментальное'),
-        _DirectionCard(icon: Icons.auto_stories_rounded, title: 'Интеллектуальное развитие', subtitle: 'Чтение, языки и критическое мышление', color: VirilColors.gold, domain: 'Интеллект'),
-        _DirectionCard(icon: Icons.spa_rounded, title: 'Духовное развитие', subtitle: 'Ценности, осознанность и личный смысл', color: VirilColors.violet, domain: 'Духовное'),
+        _DirectionCard(icon: Icons.fitness_center_rounded, title: 'Физическое развитие', color: VirilColors.lava, domain: 'Физическое'),
+        _DirectionCard(icon: Icons.psychology_alt_rounded, title: 'Ментальное развитие', color: VirilColors.ice, domain: 'Ментальное'),
+        _DirectionCard(icon: Icons.auto_stories_rounded, title: 'Интеллектуальное развитие', color: VirilColors.gold, domain: 'Интеллект'),
+        _DirectionCard(icon: Icons.spa_rounded, title: 'Духовное развитие', color: VirilColors.violet, domain: 'Духовное'),
       ],
     ),
   );
 }
 
 class _DirectionCard extends StatelessWidget {
-  const _DirectionCard({required this.icon, required this.title, required this.subtitle, required this.color, required this.domain});
+  const _DirectionCard({required this.icon, required this.title, required this.color, required this.domain});
   final IconData icon;
-  final String title, subtitle, domain;
+  final String title, domain;
   final Color color;
 
   @override
@@ -160,19 +160,16 @@ class _DirectionCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(22),
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DomainDetailScreen(domain: domain))),
     child: GlassCard(
-      margin: const EdgeInsets.only(bottom: 13),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(children: [
         Container(
-          width: 48, height: 48,
-          decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(15), border: Border.all(color: color.withValues(alpha: .3))),
-          child: Icon(icon, color: color, size: 24),
+          width: 42, height: 42,
+          decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(13), border: Border.all(color: color.withValues(alpha: .3))),
+          child: Icon(icon, color: color, size: 21),
         ),
         const SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.35)),
-        ])),
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
       ]),
     ),
   );
