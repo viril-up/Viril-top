@@ -43,7 +43,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
   }
   void _reset() { _timer?.cancel(); setState(() { _running = false; _finished = false; _remaining = widget.durationMinutes * 60; }); }
   Future<void> _complete() async {
-    final awarded = await VirilStore.instance.awardDevelopmentEnergy(domain: widget.domain, practiceId: widget.practiceId, energy: widget.energyReward, durationMinutes: widget.durationMinutes);
+    final awarded = await VirilStore.instance.awardDevelopmentEnergy(domain: widget.domain, practiceId: widget.practiceId, practiceTitle: widget.title, energy: widget.energyReward, durationMinutes: widget.durationMinutes);
     if (widget.item != null) await ResourceStore.instance.setToolCompleted(widget.item!.id, true);
     if (!mounted) return;
     await showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => Dialog(
@@ -154,6 +154,6 @@ class _BalanceHistoryRow extends StatelessWidget {
     final date = DateTime.tryParse(entry['completedAt']?.toString() ?? '');
     final dateLabel = date == null ? '—' : date.day.toString().padLeft(2, '0') + '.' + date.month.toString().padLeft(2, '0');
     final minutes = (entry['durationMinutes'] as num?)?.toInt() ?? 0;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(children: [Icon(domain.icon, color: domain.color, size: 17), const SizedBox(width: 9), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(entry['practiceId']?.toString() ?? 'Практика', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)), Text(domain.title + ' · ' + minutes.toString() + ' мин · ' + dateLabel, style: const TextStyle(color: VirilColors.muted, fontSize: 8))])), Text('+' + entry['energy'].toString() + ' XP', style: TextStyle(color: domain.color, fontSize: 10, fontWeight: FontWeight.w900))]));
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(children: [Icon(domain.icon, color: domain.color, size: 17), const SizedBox(width: 9), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(entry['title']?.toString() ?? entry['practiceId']?.toString() ?? 'Практика', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)), Text(domain.title + ' · ' + minutes.toString() + ' мин · ' + dateLabel, style: const TextStyle(color: VirilColors.muted, fontSize: 8))])), Text('+' + entry['energy'].toString() + ' XP', style: TextStyle(color: domain.color, fontSize: 10, fontWeight: FontWeight.w900))]));
   }
 }
