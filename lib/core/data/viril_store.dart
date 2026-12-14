@@ -19,6 +19,8 @@ class VirilStore extends ChangeNotifier {
   static const _purchasedItemsKey = 'viril.store_purchases.v1';
   static const _achievementRewardsKey = 'viril.achievement_rewards.v1';
   static const _achievementRewardDayKey = 'viril.achievement_reward_day.v1';
+  static const _developmentEnergyKey = 'viril.development_energy.v1';
+  static const _developmentSessionsKey = 'viril.development_sessions.v1';
   SharedPreferences? _preferences;
   List<VirilTask> _tasks = [];
   int _xp = 0;
@@ -32,6 +34,8 @@ class VirilStore extends ChangeNotifier {
   final Map<String, int> _dailyXp = <String, int>{};
   final List<Map<String, String>> _journalEntries = [];
   final List<Map<String, String>> _gratitudeEntries = [];
+  final Map<String, int> _developmentEnergy = {'Физическое': 0, 'Ментальное': 0, 'Интеллект': 0, 'Духовное': 0};
+  final List<Map<String, dynamic>> _developmentSessions = [];
   bool _ready = false;
   List<VirilTask> get tasks => List.unmodifiable(_tasks);
   List<VirilTask> dailyTasksFor(DateTime date) {
@@ -51,6 +55,37 @@ class VirilStore extends ChangeNotifier {
   bool ownsStoreItem(String id) => _purchasedItems.contains(id);
   int get purchasedItemsCount => _purchasedItems.length;
   Set<String> get earnedAchievements => Set.unmodifiable(_achievementRewards);
+  static const developmentDomains = ['Физическое', 'Ментальное', 'Интеллект', 'Духовное'];
+  int developmentEnergy(String domain) => _developmentEnergy[domain] ?? 0;
+  int developmentLevel(String domain) => ((developmentEnergy(domain) ~/ 10) + 1).clamp(1, 100).toInt();
+  int developmentLevelProgress(String domain) => developmentLevel(domain) >= 100 ? 10 : developmentEnergy(domain) % 10;
+  List<Map<String, dynamic>> get developmentSessions => List.unmodifiable(_developmentSessions);
+  int developmentSessionsCount(String domain, {int days = 7}) {
+    final since = DateTime.now().subtract(Duration(days: days));
+    return _developmentSessions.where((entry) => entry['domain'] == domain && DateTime.tryParse(entry['completedAt']?.toString() ?? '')?.isAfter(since) == true).length;
+  }
+  int developmentMinutes(String domain, {int days = 7}) {
+    final since = DateTime.now().subtract(Duration(days: days));
+    return _developmentSessions.where((entry) => entry['domain'] == domain && DateTime.tryParse(entry['completedAt']?.toString() ?? '')?.isAfter(since) == true).fold<int>(0, (sum, entry) => sum + ((entry['durationMinutes'] as num?)?.toInt() ?? 0));
+  }
+  int developmentActiveDays(String domain, {int days = 7}) {
+    final since = DateTime.now().subtract(Duration(days: days));
+    return _developmentSessions.where((entry) => entry['domain'] == domain).map((entry) => DateTime.tryParse(entry['completedAt']?.toString() ?? '')).whereType<DateTime>().where((date) => date.isAfter(since)).map(dayKey).toSet().length;
+  }
+  Future<bool> awardDevelopmentEnergy({required String domain, required String practiceId, String? practiceTitle, required int energy, required int durationMinutes}) async {
+    await initialize();
+    if (!developmentDomains.contains(domain) || practiceId.trim().isEmpty || energy < 1 || energy > 3 || durationMinutes < 1) return false;
+    final today = dayKey(DateTime.now());
+    final rewardKey = '$practiceId:$today';
+    if (_developmentSessions.any((entry) => entry['rewardKey'] == rewardKey)) return false;
+    _developmentEnergy[domain] = ((_developmentEnergy[domain] ?? 0) + energy).clamp(0, 999999).toInt();
+    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'title': practiceTitle ?? practiceId, 'domain': domain, 'energy': energy, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
+    await _preferences?.setString(_developmentEnergyKey, jsonEncode(_developmentEnergy));
+    await _preferences?.setString(_developmentSessionsKey, jsonEncode(_developmentSessions));
+    await _recordActivity();
+    notifyListeners();
+    return true;
+  }
 
   Future<bool> awardAchievement(String achievementId) async {
     await initialize();
@@ -150,6 +185,10 @@ class VirilStore extends ChangeNotifier {
       entry.putIfAbsent('favorite', () => 'false');
     }
     _readEntries(_gratitudeKey, _gratitudeEntries);
+    final rawEnergy = _preferences!.getString(_developmentEnergyKey);
+    if (rawEnergy != null) { try { final decoded = jsonDecode(rawEnergy) as Map<String, dynamic>; for (final domain in developmentDomains) { _developmentEnergy[domain] = (decoded[domain] as num?)?.toInt() ?? 0; } } catch (_) {} }
+    final rawSessions = _preferences!.getString(_developmentSessionsKey);
+    if (rawSessions != null) { try { _developmentSessions.addAll((jsonDecode(rawSessions) as List<dynamic>).whereType<Map>().map((item) => Map<String, dynamic>.from(item))); } catch (_) { _developmentSessions.clear(); } }
     final raw = _preferences!.getString(_tasksKey);
     if (raw != null) {
       try { final decoded = jsonDecode(raw) as List<dynamic>;
@@ -300,6 +339,8 @@ class VirilStore extends ChangeNotifier {
     'dailyXp': _dailyXp,
     'journalEntries': _journalEntries,
     'gratitudeEntries': _gratitudeEntries,
+    'developmentEnergy': _developmentEnergy,
+    'developmentSessions': _developmentSessions,
   };
 
   Future<void> importSnapshot(Map<String, dynamic> data) async {
@@ -338,6 +379,13 @@ class VirilStore extends ChangeNotifier {
       ..clear()
       ..addAll((data['gratitudeEntries'] as List<dynamic>? ?? [])
           .whereType<Map>().map((item) => Map<String, String>.from(item)));
+    _developmentEnergy
+      ..clear()
+      ..addAll({'Физическое': 0, 'Ментальное': 0, 'Интеллект': 0, 'Духовное': 0})
+      ..addAll((data['developmentEnergy'] as Map<String, dynamic>? ?? {}).map((key, value) => MapEntry(key, (value as num).toInt())));
+    _developmentSessions
+      ..clear()
+      ..addAll((data['developmentSessions'] as List<dynamic>? ?? []).whereType<Map>().map((item) => Map<String, dynamic>.from(item)));
 
     await _preferences?.setInt(_xpKey, _xp);
     await _preferences?.setInt(_vcoinKey, _vcoins);
@@ -354,6 +402,8 @@ class VirilStore extends ChangeNotifier {
     await _preferences?.setString(_dailyXpKey, jsonEncode(_dailyXp));
     await _saveEntries(_journalKey, _journalEntries);
     await _saveEntries(_gratitudeKey, _gratitudeEntries);
+    await _preferences?.setString(_developmentEnergyKey, jsonEncode(_developmentEnergy));
+    await _preferences?.setString(_developmentSessionsKey, jsonEncode(_developmentSessions));
     notifyListeners();
   }
 
@@ -363,7 +413,8 @@ class VirilStore extends ChangeNotifier {
     _purchasedItems.clear(); _habitRewards.clear(); _achievementRewards.clear(); _activeDays.clear();
     _lastAchievementRewardDay = null;
     _dailyXp.clear(); _journalEntries.clear(); _gratitudeEntries.clear();
-    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey, _achievementRewardDayKey]) {
+    _developmentEnergy.updateAll((key, value) => 0); _developmentSessions.clear();
+    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey, _achievementRewardDayKey, _developmentEnergyKey, _developmentSessionsKey]) {
       await _preferences?.remove(key);
     }
     notifyListeners();

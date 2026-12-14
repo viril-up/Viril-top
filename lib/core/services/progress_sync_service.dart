@@ -96,6 +96,8 @@ class ProgressSyncService {
       'habitRewards': <String>[], 'activeDays': <String>[],
       'dailyXp': <String, int>{}, 'journalEntries': <dynamic>[],
       'gratitudeEntries': <dynamic>[],
+      'developmentEnergy': {'Физическое': 0, 'Ментальное': 0, 'Интеллект': 0, 'Духовное': 0},
+      'developmentSessions': <dynamic>[],
     },
     'goals': <dynamic>[],
   };

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../core/data/viril_store.dart';
 import '../../../core/theme/viril_colors.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../resources/data/resource_store.dart';
 import '../../resources/models/resource_item.dart';
-import '../../resources/resources_screen.dart';
+import '../development_session_screen.dart';
 
 class DomainDetailScreen extends StatelessWidget {
   const DomainDetailScreen({super.key, required this.domain});
@@ -16,11 +15,14 @@ class DomainDetailScreen extends StatelessWidget {
       description: 'Развивай выносливость, координацию и заботу о теле. Выбирай комфортную нагрузку, уделяй внимание технике и восстановлению.',
       icon: Icons.fitness_center_rounded,
       color: VirilColors.lava,
-      toolCategories: ['Благополучие'],
+      toolCategories: ['Благополучие', 'Практические навыки'],
       practices: [
-        ('Разминка и лёгкая подвижность', '5–8 минут мягких движений без боли'),
-        ('Прогулка на свежем воздухе', 'Спокойная прогулка в удобном темпе'),
-        ('Восстановление', 'Пауза, вода и полноценный отдых'),
+        ('Разминка и лёгкая подвижность', 'Мягко разогрей суставы и мышцы комфортными движениями.', 5),
+        ('Прогулка с наблюдением', 'Пройдись в удобном темпе и обрати внимание на дыхание и окружающую среду.', 10),
+        ('Восстановление и расслабление', 'Сделай спокойную паузу, расслабь плечи и оцени самочувствие.', 5),
+        ('Баланс и координация', 'Выполни несколько безопасных упражнений на равновесие рядом с опорой.', 5),
+        ('Осознанная осанка', 'Заметь положение тела во время обычного занятия и мягко скорректируй удобную позу.', 5),
+        ('План движения на день', 'Выбери посильную прогулку или короткую двигательную паузу и запланируй её.', 5),
       ],
     ),
     'Ментальное': _DomainInfo(
@@ -28,11 +30,14 @@ class DomainDetailScreen extends StatelessWidget {
       description: 'Учись замечать своё состояние, управлять вниманием и спокойно разбирать сложные ситуации.',
       icon: Icons.psychology_alt_rounded,
       color: VirilColors.ice,
-      toolCategories: ['Осознанность', 'Эмоции', 'Эмоциональный интеллект', 'Благополучие', 'Отношения', 'Цифровая дисциплина', 'Общение'],
+      toolCategories: ['Осознанность', 'Эмоции', 'Эмоциональный интеллект', 'Благополучие', 'Отношения', 'Цифровая дисциплина', 'Общение', 'Коммуникация', 'Речь и коммуникация'],
       practices: [
-        ('Пауза осознанности', 'На несколько минут переключи внимание на дыхание'),
-        ('Дневник мыслей', 'Запиши событие, свою мысль и альтернативный взгляд'),
-        ('Практика концентрации', 'Удели одному спокойному делу 15 минут'),
+        ('Пауза осознанности', 'На несколько минут спокойно наблюдай за дыханием и возвращай внимание, если отвлёкся.', 5),
+        ('Дневник мыслей', 'Запиши событие, свою мысль и ещё одно возможное объяснение.', 10),
+        ('Практика концентрации', 'Удели одному спокойному делу время без переключения между задачами.', 15),
+        ('Проверка эмоционального состояния', 'Назови эмоцию, отметь её причину и выбери спокойный следующий шаг.', 5),
+        ('Цифровая пауза', 'На время практики отложи уведомления и выполни одно выбранное занятие.', 10),
+        ('Осознанное слушание', 'Выслушай короткий рассказ, не перебивая, затем перескажи главную мысль.', 5),
       ],
     ),
     'Интеллект': _DomainInfo(
@@ -40,11 +45,14 @@ class DomainDetailScreen extends StatelessWidget {
       description: 'Развивай кругозор, речь, критическое мышление и способность учиться самостоятельно.',
       icon: Icons.auto_stories_rounded,
       color: VirilColors.gold,
-      toolCategories: ['Речь и интеллект', 'Мышление', 'Обучение', 'Внимание', 'Наука', 'История', 'Информационная грамотность', 'Решение проблем', 'Практические навыки', 'Профориентация', 'Стратегия', 'Коммуникация', 'Планирование', 'Финансовая грамотность'],
+      toolCategories: ['Речь и интеллект', 'Мышление', 'Обучение', 'Внимание', 'Наука', 'История', 'Информационная грамотность', 'Решение проблем', 'Практические навыки', 'Профориентация', 'Стратегия', 'Планирование', 'Финансовая грамотность', 'Экология'],
       practices: [
-        ('Чтение с заметками', 'Прочитай небольшой фрагмент и запиши одну идею'),
-        ('Изучение языка', 'Повтори слова и составь несколько предложений'),
-        ('Разбор одной идеи', 'Проверь аргументы и найди альтернативное объяснение'),
+        ('Чтение с заметками', 'Прочитай небольшой фрагмент и запиши главную мысль своими словами.', 15),
+        ('Изучение языка', 'Повтори несколько слов и составь с ними собственные предложения.', 10),
+        ('Разбор одной идеи', 'Проверь аргументы, отдели факты от мнений и найди альтернативное объяснение.', 10),
+        ('Тренировка памяти', 'Изучи короткий список фактов, закрой его и восстанови содержание по памяти.', 5),
+        ('Логическая задача', 'Реши одну задачу и объясни ход рассуждений по шагам.', 10),
+        ('Метод Фейнмана', 'Объясни изученную тему простыми словами так, будто рассказываешь новичку.', 10),
       ],
     ),
     'Духовное': _DomainInfo(
@@ -54,9 +62,12 @@ class DomainDetailScreen extends StatelessWidget {
       color: VirilColors.violet,
       toolCategories: ['Самопознание', 'Философия', 'Творчество', 'Кругозор', 'Мудрость', 'Культура', 'Командная работа'],
       practices: [
-        ('Личные ценности', 'Выбери одну ценность и подумай, как проявить её сегодня'),
-        ('Практика благодарности', 'Запиши три вещи, за которые благодарен'),
-        ('Добрый поступок', 'Сделай небольшое полезное дело для другого человека'),
+        ('Личные ценности', 'Выбери одну ценность и опиши конкретный поступок, который ей соответствует.', 10),
+        ('Практика благодарности', 'Запиши три конкретные вещи, за которые ты благодарен сегодня.', 5),
+        ('Добрый поступок', 'Продумай и выполни небольшое полезное действие, уважая границы другого человека.', 5),
+        ('Размышление о дне', 'Вспомни один важный момент дня и запиши, чему он тебя научил.', 10),
+        ('Личный принцип', 'Сформулируй принцип, который помогает тебе принимать решения, и приведи пример.', 10),
+        ('Тихое созерцание', 'Проведи несколько минут без отвлечений, спокойно наблюдая за мыслями и окружением.', 5),
       ],
     ),
   };
@@ -89,12 +100,12 @@ class DomainDetailScreen extends StatelessWidget {
           const Text('ПРАКТИКИ', style: TextStyle(color: VirilColors.gold, letterSpacing: 2, fontSize: 10, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           for (final practice in info.practices)
-            _PracticeCard(domain: domain, title: practice.$1, description: practice.$2, color: info.color),
+            _PracticeCard(domain: domain, title: practice.$1, description: practice.$2, minutes: practice.$3, color: info.color),
           const SizedBox(height: 18),
           const Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: VirilColors.gold, letterSpacing: 1.8, fontSize: 10, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           for (final item in ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category)))
-            _DirectionToolCard(item: item, color: info.color),
+            _DirectionToolCard(item: item, color: info.color, domain: domain),
         ],
       ),
     );
@@ -114,21 +125,28 @@ class _DomainInfo {
   final String description;
   final IconData icon;
   final Color color;
-  final List<(String, String)> practices;
+  final List<(String, String, int)> practices;
   final List<String> toolCategories;
 }
 
 class _DirectionToolCard extends StatelessWidget {
-  const _DirectionToolCard({required this.item, required this.color});
+  const _DirectionToolCard({required this.item, required this.color, required this.domain});
   final ResourceItem item;
   final Color color;
+  final String domain;
 
   @override
   Widget build(BuildContext context) => InkWell(
     borderRadius: BorderRadius.circular(18),
     onTap: () {
       ResourceStore.instance.initialize();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ResourceToolDetailScreen(item: item)));
+      final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
+        domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
+        practiceId: 'tool-${item.id}', durationMinutes: minutes.clamp(3, 60).toInt(),
+        energyReward: minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1,
+        icon: item.icon, color: color, item: item,
+      )));
     },
     child: GlassCard(
       margin: const EdgeInsets.only(bottom: 9),
@@ -148,36 +166,35 @@ class _DirectionToolCard extends StatelessWidget {
 }
 
 class _PracticeCard extends StatelessWidget {
-  const _PracticeCard({required this.domain, required this.title, required this.description, required this.color});
+  const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color});
   final String domain, title, description;
+  final int minutes;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    margin: const EdgeInsets.only(bottom: 11),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
-        Icon(Icons.auto_awesome_rounded, color: color, size: 19),
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(18),
+    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
+      domain: domain, title: title, description: description,
+      instruction: description, practiceId: 'practice-$domain-$title',
+      durationMinutes: minutes, energyReward: minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1,
+      icon: Icons.timer_rounded, color: color,
+    ))),
+    child: GlassCard(
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.all(13),
+      child: Row(children: [
+        Icon(Icons.timer_rounded, color: color, size: 21),
+        const SizedBox(width: 11),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 3),
+          Text(description, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
+          const SizedBox(height: 6),
+          Text('$minutes МИНУТ · +${minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1} XP', style: TextStyle(color: color, fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w900)),
+        ])),
+        const Icon(Icons.chevron_right_rounded, color: VirilColors.gold, size: 19),
       ]),
-      const SizedBox(height: 6),
-      Text(description, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.4)),
-      const SizedBox(height: 13),
-      Align(
-        alignment: Alignment.centerRight,
-        child: FilledButton.tonalIcon(
-          onPressed: () async {
-            await VirilStore.instance.addTask(title, domain);
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('«$title» добавлено в планы')),
-              );
-            }
-          },
-          icon: const Icon(Icons.add_rounded, size: 17),
-          label: const Text('В план на сегодня'),
-        ),
-      ),
-    ]),
+    ),
   );
 }
