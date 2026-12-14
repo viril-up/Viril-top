@@ -72,14 +72,14 @@ class VirilStore extends ChangeNotifier {
     final since = DateTime.now().subtract(Duration(days: days));
     return _developmentSessions.where((entry) => entry['domain'] == domain).map((entry) => DateTime.tryParse(entry['completedAt']?.toString() ?? '')).whereType<DateTime>().where((date) => date.isAfter(since)).map(dayKey).toSet().length;
   }
-  Future<bool> awardDevelopmentEnergy({required String domain, required String practiceId, required int energy, required int durationMinutes}) async {
+  Future<bool> awardDevelopmentEnergy({required String domain, required String practiceId, String? practiceTitle, required int energy, required int durationMinutes}) async {
     await initialize();
     if (!developmentDomains.contains(domain) || practiceId.trim().isEmpty || energy < 1 || energy > 3 || durationMinutes < 1) return false;
     final today = dayKey(DateTime.now());
     final rewardKey = '$practiceId:$today';
     if (_developmentSessions.any((entry) => entry['rewardKey'] == rewardKey)) return false;
     _developmentEnergy[domain] = ((_developmentEnergy[domain] ?? 0) + energy).clamp(0, 999999).toInt();
-    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'domain': domain, 'energy': energy, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
+    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'title': practiceTitle ?? practiceId, 'domain': domain, 'energy': energy, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
     await _preferences?.setString(_developmentEnergyKey, jsonEncode(_developmentEnergy));
     await _preferences?.setString(_developmentSessionsKey, jsonEncode(_developmentSessions));
     await _recordActivity();
