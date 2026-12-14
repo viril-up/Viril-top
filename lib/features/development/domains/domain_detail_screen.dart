@@ -84,7 +84,7 @@ class DomainDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = _domains[domain]!;
     final store = VirilStore.instance;
-    final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category)).toList();
+    final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category) && !info.practices.any((practice) => _normalizePracticeTitle(practice.$1) == _normalizePracticeTitle(item.title))).toList();
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(title: Text(domain), backgroundColor: Colors.transparent),
@@ -93,7 +93,7 @@ class DomainDetailScreen extends StatelessWidget {
         return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
           Row(children: [
             Expanded(child: Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900))),
-            const Text('1 практика в день', style: TextStyle(color: VirilColors.muted, fontSize: 9)),
+            const Text('1 задание без таймера в день · таймерные без лимита', style: TextStyle(color: VirilColors.muted, fontSize: 9)),
           ]),
           const SizedBox(height: 10),
           Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
@@ -106,7 +106,7 @@ class DomainDetailScreen extends StatelessWidget {
           for (final p in info.practices)
             _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
           for (final item in tools)
-            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done),
+            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
         ]);
       }),
     );
@@ -127,7 +127,10 @@ class DomainDetailScreen extends StatelessWidget {
     if (domain == 'Ментальное') {
       return title.contains('Пауза осознанности') || title.contains('концентрации') || title.contains('Цифровая пауза') || title.contains('Переключение внимания');
     }
-    if (domain == 'Духовное') return title.contains('созерцание');
+    if (domain == 'Интеллект') {
+      return title.contains('Чтение') || title.contains('Изучение языка') || title.contains('концентрации') || title.contains('Логическая задача') || title.contains('Фейнмана') || title.contains('исследователя');
+    }
+    if (domain == 'Духовное') return title.contains('созерцание') || title.contains('Размышление о дне');
     return false;
   }
 }
@@ -149,13 +152,15 @@ class _DomainInfo {
   final List<String> toolCategories;
 }
 
+String _normalizePracticeTitle(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-zа-я0-9]', caseSensitive: false), '');
+
 class _DirectionToolCard extends StatelessWidget {
   const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday});
   final ResourceItem item; final Color color; final String domain; final bool completedToday;
   @override Widget build(BuildContext context) {
     final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
     final timed = item.category == 'Осознанность' || item.title.toLowerCase().contains('дых') || item.title.toLowerCase().contains('медитац');
-    return _ActionCard(title: item.title, subtitle: item.subtitle, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: item.icon, color: color, completedToday: completedToday,
+    return _ActionCard(title: item.title, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: item.icon, color: color, completedToday: timed ? false : completedToday,
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
         practiceId: 'tool-${item.id}', durationMinutes: timed ? minutes.clamp(1, 60).toInt() : 0,
@@ -166,8 +171,8 @@ class _DirectionToolCard extends StatelessWidget {
 class _PracticeCard extends StatelessWidget {
   const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color, required this.completedToday, required this.requiresTimer});
   final String domain, title, description; final int minutes; final Color color; final bool completedToday, requiresTimer;
-  @override Widget build(BuildContext context) => _ActionCard(title: title, subtitle: description,
-    meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА · В СВОЁМ ТЕМПЕ',
+  @override Widget build(BuildContext context) => _ActionCard(title: title,
+    meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА',
     icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, completedToday: completedToday,
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
       domain: domain, title: title, description: description, instruction: description,
@@ -176,18 +181,17 @@ class _PracticeCard extends StatelessWidget {
     ))));
 }
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({required this.title, required this.subtitle, required this.meta, required this.icon, required this.color, required this.completedToday, required this.onTap});
-  final String title, subtitle, meta; final IconData icon; final Color color; final bool completedToday; final VoidCallback onTap;
+  const _ActionCard({required this.title, required this.meta, required this.icon, required this.color, required this.completedToday, required this.onTap});
+  final String title, meta; final IconData icon; final Color color; final bool completedToday; final VoidCallback onTap;
   @override Widget build(BuildContext context) => Opacity(opacity: completedToday ? .48 : 1, child: InkWell(
     onTap: completedToday ? null : onTap, borderRadius: BorderRadius.circular(17),
-    child: GlassCard(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14),
+    child: GlassCard(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(children: [
-        Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
+        Container(width: 36, height: 36, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4), Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
-          const SizedBox(height: 7), Text(completedToday ? 'СЛЕДУЮЩАЯ ПРАКТИКА ЗАВТРА' : meta, style: TextStyle(color: color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
+          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5), Text(completedToday ? 'СЛЕДУЮЩАЯ ПРАКТИКА ЗАВТРА' : meta, style: TextStyle(color: color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
         ])),
         const SizedBox(width: 6), Icon(completedToday ? Icons.lock_rounded : Icons.chevron_right_rounded, color: color, size: 19),
       ]),
