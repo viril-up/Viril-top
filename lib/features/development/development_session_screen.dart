@@ -44,6 +44,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
   }
   void _reset() { _timer?.cancel(); setState(() { _running = false; _finished = false; _remaining = widget.durationMinutes * 60; }); }
   Future<void> _complete() async {
+    if (!_finished && mounted) setState(() => _finished = true);
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -118,9 +119,9 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(widget.icon, color: widget.color, size: 24),
+                    Icon(_energyIcon(widget.domain), color: widget.color, size: 24),
                     const SizedBox(width: 8),
-                    Text('+ ' + widget.energyReward.toString() + ' XP', style: TextStyle(color: widget.color, fontSize: 25, fontWeight: FontWeight.w900)),
+                    Text('+1 ' + _energyDisplayName(widget.domain), style: TextStyle(color: widget.color, fontSize: 21, fontWeight: FontWeight.w900)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -153,7 +154,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
         GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(width: 44, height: 44, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: Icon(widget.icon, color: widget.color, size: 23)),
+            Container(width: 44, height: 44, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: Icon(_energyIcon(widget.domain), color: widget.color, size: 23)),
             const SizedBox(width: 11),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.domain.toUpperCase(), style: TextStyle(color: widget.color, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
@@ -212,6 +213,15 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       ]),
     );
   }
+  IconData _energyIcon(String domain) {
+    switch (domain) {
+      case 'Физическое': return Icons.fitness_center_rounded;
+      case 'Ментальное': return Icons.psychology_alt_rounded;
+      case 'Интеллект': return Icons.auto_stories_rounded;
+      default: return Icons.spa_rounded;
+    }
+  }
+
   String _energyDisplayName(String domain) {
     switch (domain) {
       case 'Физическое': return 'Сила';
