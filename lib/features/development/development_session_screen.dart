@@ -108,7 +108,7 @@ class DevelopmentBalanceScreen extends StatelessWidget {
       final total = domains.fold<int>(0, (sum, d) => sum + store.developmentEnergy(d.key));
       final since = DateTime.now().subtract(const Duration(days: 7));
       final recent = store.developmentSessions.where((e) => DateTime.tryParse(e['completedAt']?.toString() ?? '')?.isAfter(since) == true).toList();
-      final active = recent.map((e) => DateTime.parse(e['completedAt'] as String)).map(store.dayKey).toSet().length.clamp(0, 7);
+      final active = recent.map((e) => DateTime.parse(e['completedAt'] as String)).map(store.dayKey).toSet().length.clamp(0, 7).toInt();
       final passive = 7 - active;
       final minutes = recent.fold<int>(0, (sum, e) => sum + ((e['durationMinutes'] as num?)?.toInt() ?? 0));
       return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: const Text('Баланс развития'), backgroundColor: Colors.transparent),
