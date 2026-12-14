@@ -151,9 +151,14 @@ class _DomainInfo {
 String _normalizePracticeTitle(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-zа-я0-9]', caseSensitive: false), '');
 
 const _practiceIcons = <IconData>[
-  Icons.directions_walk_rounded, Icons.psychology_alt_rounded, Icons.menu_book_rounded,
-  Icons.favorite_rounded, Icons.hearing_rounded, Icons.lightbulb_rounded,
-  Icons.self_improvement_rounded, Icons.explore_rounded,
+  Icons.directions_walk_rounded, Icons.directions_bike_rounded, Icons.spa_rounded, Icons.balance_rounded,
+  Icons.accessibility_new_rounded, Icons.event_available_rounded, Icons.air_rounded, Icons.monitor_heart_rounded,
+  Icons.psychology_alt_rounded, Icons.edit_note_rounded, Icons.center_focus_strong_rounded, Icons.mood_rounded,
+  Icons.phonelink_off_rounded, Icons.hearing_rounded, Icons.visibility_rounded, Icons.subject_rounded,
+  Icons.menu_book_rounded, Icons.translate_rounded, Icons.fact_check_rounded, Icons.memory_rounded,
+  Icons.extension_rounded, Icons.record_voice_over_rounded, Icons.search_rounded, Icons.hub_rounded,
+  Icons.flag_rounded, Icons.volunteer_activism_rounded, Icons.handshake_rounded, Icons.history_edu_rounded,
+  Icons.rule_rounded, Icons.self_improvement_rounded, Icons.emoji_objects_rounded, Icons.explore_rounded,
 ];
 const _toolIcons = <IconData>[
   Icons.record_voice_over_rounded, Icons.fact_check_rounded, Icons.translate_rounded,
@@ -180,7 +185,8 @@ int _practiceIndex(String domain, String title) {
     'Духовное': ['Личные ценности','Практика благодарности','Добрый поступок','Размышление о дне','Личный принцип','Тихое созерцание','Поступок по ценности','Взгляд со стороны'],
   };
   final index = titleOrder[domain]?.indexOf(title) ?? -1;
-  return index < 0 ? 0 : index % _practiceIcons.length;
+  final domainIndex = const ['Физическое','Ментальное','Интеллект','Духовное'].indexOf(domain);
+  return index < 0 || domainIndex < 0 ? 0 : domainIndex * 8 + index;
 }
 
 
