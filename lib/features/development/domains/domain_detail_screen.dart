@@ -106,7 +106,7 @@ class DomainDetailScreen extends StatelessWidget {
           for (final p in info.practices)
             _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
           for (final item in tools)
-            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
+            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done, requiresTimer: _practiceUsesTimer(domain, item.title)),
         ]);
       }),
     );
@@ -155,11 +155,11 @@ class _DomainInfo {
 String _normalizePracticeTitle(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-zа-я0-9]', caseSensitive: false), '');
 
 class _DirectionToolCard extends StatelessWidget {
-  const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday});
-  final ResourceItem item; final Color color; final String domain; final bool completedToday;
+  const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday, required this.requiresTimer});
+  final ResourceItem item; final Color color; final String domain; final bool completedToday, requiresTimer;
   @override Widget build(BuildContext context) {
     final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
-    final timed = item.category == 'Осознанность' || item.title.toLowerCase().contains('дых') || item.title.toLowerCase().contains('медитац');
+    final timed = requiresTimer;
     return _ActionCard(title: item.title, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: item.icon, color: color, completedToday: timed ? false : completedToday,
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
