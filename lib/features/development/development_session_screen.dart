@@ -155,17 +155,16 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
     final shortTheory = item == null ? '' : item.theory.split(RegExp(r'(?<=[.!?])\s+')).take(2).join(' ');
     return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: const Text('Задание развития'), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-        GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        GlassCard(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(width: 44, height: 44, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: Icon(_energyIcon(widget.domain), color: widget.color, size: 23)),
-            const SizedBox(width: 11),
+            Container(width: 34, height: 34, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(10)), child: Icon(_energyIcon(widget.domain), color: widget.color, size: 18)),
+            const SizedBox(width: 9),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(widget.domain.toUpperCase(), style: TextStyle(color: widget.color, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 3), Text('+1 $energyName', style: TextStyle(color: widget.color, fontSize: 11, fontWeight: FontWeight.w800)),
+              Text(widget.domain.toUpperCase(), style: TextStyle(color: widget.color, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 2), Text('+1 $energyName', style: TextStyle(color: widget.color, fontSize: 10, fontWeight: FontWeight.w800)),
             ])),
           ]),
-          const SizedBox(height: 15), Text(widget.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 7), Text(widget.description, style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.5)),
+          const SizedBox(height: 9), Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         ])),
         if (item != null) ...[
           const SizedBox(height: 10),
