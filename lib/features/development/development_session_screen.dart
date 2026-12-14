@@ -43,20 +43,104 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
   }
   void _reset() { _timer?.cancel(); setState(() { _running = false; _finished = false; _remaining = widget.durationMinutes * 60; }); }
   Future<void> _complete() async {
-    final awarded = await VirilStore.instance.awardDevelopmentEnergy(domain: widget.domain, practiceId: widget.practiceId, practiceTitle: widget.title, energy: widget.energyReward, durationMinutes: widget.durationMinutes);
-    if (widget.item != null) await ResourceStore.instance.setToolCompleted(widget.item!.id, true);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.stone,
+        title: const Text('Практика выполнена?'),
+        content: const Text('Таймер завершён. Подтверди, что действительно выполнил задание, прежде чем получить энергию.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Не выполнил')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Да, выполнил')),
+        ],
+      ),
+    );
     if (!mounted) return;
-    await showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => Dialog(
-      backgroundColor: VirilColors.stone, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TweenAnimationBuilder<double>(tween: Tween(begin: .4, end: 1), duration: const Duration(milliseconds: 650), curve: Curves.elasticOut, builder: (context, value, child) => Transform.scale(scale: value, child: child),
-          child: Container(width: 76, height: 76, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withValues(alpha: .15), border: Border.all(color: widget.color.withValues(alpha: .65), width: 1.5)), child: Icon(Icons.check_rounded, color: widget.color, size: 42))),
-        const SizedBox(height: 18), Text(awarded ? 'ПРАКТИКА ВЫПОЛНЕНА' : 'ПРАКТИКА ЗАВЕРШЕНА', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1)),
-        const SizedBox(height: 8), Text(awarded ? 'Ты завершил задание и получил энергию развития.' : 'Награда за эту практику сегодня уже получена.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
-        if (awarded) ...[const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(widget.icon, color: widget.color, size: 24), const SizedBox(width: 8), Text('+ ${widget.energyReward} XP', style: TextStyle(color: widget.color, fontSize: 25, fontWeight: FontWeight.w900))]), const SizedBox(height: 4), Text(widget.domain + ' развитие', style: const TextStyle(color: VirilColors.muted, fontSize: 10))],
-        const SizedBox(height: 20), SizedBox(width: double.infinity, child: FilledButton(onPressed: () { Navigator.of(dialogContext).pop(); Navigator.of(context).pop(); }, child: const Text('Продолжить'))),
-      ])),
-    ));
+    if (confirmed != true) {
+      _reset();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Награда не начислена. Можно пройти практику заново.')));
+      return;
+    }
+    final awarded = await VirilStore.instance.awardDevelopmentEnergy(
+      domain: widget.domain,
+      practiceId: widget.practiceId,
+      practiceTitle: widget.title,
+      energy: widget.energyReward,
+      durationMinutes: widget.durationMinutes,
+    );
+    if (widget.item != null) {
+      await ResourceStore.instance.setToolCompleted(widget.item!.id, true);
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: VirilColors.stone,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: .4, end: 1),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.elasticOut,
+                builder: (context, value, child) => Transform.scale(scale: value, child: child),
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color.withValues(alpha: .15),
+                    border: Border.all(color: widget.color.withValues(alpha: .65), width: 1.5),
+                  ),
+                  child: Icon(Icons.check_rounded, color: widget.color, size: 42),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                awarded ? 'ПРАКТИКА ВЫПОЛНЕНА' : 'ПРАКТИКА ЗАВЕРШЕНА',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                awarded ? 'Ты завершил задание и получил энергию развития.' : 'Награда за эту практику сегодня уже получена.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5),
+              ),
+              if (awarded) ...[
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(widget.icon, color: widget.color, size: 24),
+                    const SizedBox(width: 8),
+                    Text('+ ' + widget.energyReward.toString() + ' XP', style: TextStyle(color: widget.color, fontSize: 25, fontWeight: FontWeight.w900)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(widget.domain + ' развитие', style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
+              ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Продолжить'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
   @override Widget build(BuildContext context) {
     final item = widget.item;
@@ -83,7 +167,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           const SizedBox(height: 12), Text(_running ? 'Выполняй задание до завершения отсчёта.' : _finished ? 'Время завершено.' : 'Нажми «Начать», когда будешь готов приступить.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
           const SizedBox(height: 16), Row(children: [Expanded(child: FilledButton.icon(onPressed: _running || _finished ? null : _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(_running ? 'Выполняется' : 'Начать'))), const SizedBox(width: 9), OutlinedButton(onPressed: _running || _finished ? _reset : () => Navigator.of(context).pop(), child: Text(_running || _finished ? 'Сбросить' : 'Назад'))]),
         ])),
-        const SizedBox(height: 10), const Text('Если ты свернёшь приложение или выйдешь из него до завершения, таймер сбросится. Энергия начисляется только после полного завершения отсчёта.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),
+        const SizedBox(height: 10), const Text('Если ты свернёшь приложение или выйдешь из него до завершения, таймер сбросится. Энергия начисляется после полного завершения отсчёта и твоего подтверждения выполнения.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),
       ]),
     );
   }
