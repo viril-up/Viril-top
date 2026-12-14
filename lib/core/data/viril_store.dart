@@ -57,6 +57,14 @@ class VirilStore extends ChangeNotifier {
   Set<String> get earnedAchievements => Set.unmodifiable(_achievementRewards);
   static const developmentDomains = ['Физическое', 'Ментальное', 'Интеллект', 'Духовное'];
   int developmentEnergy(String domain) => _developmentEnergy[domain] ?? 0;
+  bool hasCompletedDevelopmentToday(String domain) {
+    final today = dayKey(DateTime.now());
+    return _developmentSessions.any((entry) {
+      if (entry['domain'] != domain) return false;
+      final date = DateTime.tryParse(entry['completedAt']?.toString() ?? '');
+      return date != null && dayKey(date) == today;
+    });
+  }
   int developmentLevel(String domain) => ((developmentEnergy(domain) ~/ 10) + 1).clamp(1, 100).toInt();
   int developmentLevelProgress(String domain) => developmentLevel(domain) >= 100 ? 10 : developmentEnergy(domain) % 10;
   List<Map<String, dynamic>> get developmentSessions => List.unmodifiable(_developmentSessions);
@@ -74,12 +82,12 @@ class VirilStore extends ChangeNotifier {
   }
   Future<bool> awardDevelopmentEnergy({required String domain, required String practiceId, String? practiceTitle, required int energy, required int durationMinutes}) async {
     await initialize();
-    if (!developmentDomains.contains(domain) || practiceId.trim().isEmpty || energy < 1 || energy > 3 || durationMinutes < 1) return false;
+    if (!developmentDomains.contains(domain) || practiceId.trim().isEmpty || energy != 1 || durationMinutes < 0) return false;
     final today = dayKey(DateTime.now());
-    final rewardKey = '$practiceId:$today';
-    if (_developmentSessions.any((entry) => entry['rewardKey'] == rewardKey)) return false;
-    _developmentEnergy[domain] = ((_developmentEnergy[domain] ?? 0) + energy).clamp(0, 999999).toInt();
-    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'title': practiceTitle ?? practiceId, 'domain': domain, 'energy': energy, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
+    if (hasCompletedDevelopmentToday(domain)) return false;
+    final rewardKey = '$domain:$today';
+    _developmentEnergy[domain] = ((_developmentEnergy[domain] ?? 0) + 1).clamp(0, 999999).toInt();
+    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'title': practiceTitle ?? practiceId, 'domain': domain, 'energy': 1, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
     await _preferences?.setString(_developmentEnergyKey, jsonEncode(_developmentEnergy));
     await _preferences?.setString(_developmentSessionsKey, jsonEncode(_developmentSessions));
     await _recordActivity();
