@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/data/viril_store.dart';
 import '../../../core/theme/viril_colors.dart';
 import '../../../core/widgets/glass_card.dart';
-import '../../resources/data/resource_store.dart';
 import '../../resources/models/resource_item.dart';
 import '../development_session_screen.dart';
 
@@ -123,6 +122,7 @@ class DomainDetailScreen extends StatelessWidget {
     if (domain == 'Духовное') return title.contains('созерцание');
     return false;
   }
+}
 
 class _DomainInfo {
   const _DomainInfo({
