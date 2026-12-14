@@ -22,7 +22,8 @@ class DomainDetailScreen extends StatelessWidget {
         ('Восстановление и расслабление', 'Сделай спокойную паузу, расслабь плечи и оцени самочувствие.', 5),
         ('Баланс и координация', 'Выполни несколько безопасных упражнений на равновесие рядом с опорой.', 5),
         ('Осознанная осанка', 'Заметь положение тела во время обычного занятия и мягко скорректируй удобную позу.', 5),
-        ('План движения на день', 'Выбери посильную прогулку или короткую двигательную паузу и запланируй её.', 5),
+        ('Микропауза для тела', 'Сделай короткую паузу от экрана: мягко подвигайся и выбери удобное положение.', 3),
+        ('Карта самочувствия', 'Отметь, что сегодня помогает тебе чувствовать себя бодрее, и выбери один бережный шаг.', 5),
       ],
     ),
     'Ментальное': _DomainInfo(
@@ -37,7 +38,8 @@ class DomainDetailScreen extends StatelessWidget {
         ('Практика концентрации', 'Удели одному спокойному делу время без переключения между задачами.', 15),
         ('Проверка эмоционального состояния', 'Назови эмоцию, отметь её причину и выбери спокойный следующий шаг.', 5),
         ('Цифровая пауза', 'На время практики отложи уведомления и выполни одно выбранное занятие.', 10),
-        ('Осознанное слушание', 'Выслушай короткий рассказ, не перебивая, затем перескажи главную мысль.', 5),
+        ('Переключение внимания', 'Переведи внимание с одной задачи на окружающие звуки, затем вернись к делу.', 3),
+        ('Разбор переживания', 'Опиши ситуацию, назови чувство и выбери один конструктивный следующий шаг.', 5),
       ],
     ),
     'Интеллект': _DomainInfo(
@@ -52,7 +54,8 @@ class DomainDetailScreen extends StatelessWidget {
         ('Разбор одной идеи', 'Проверь аргументы, отдели факты от мнений и найди альтернативное объяснение.', 10),
         ('Тренировка памяти', 'Изучи короткий список фактов, закрой его и восстанови содержание по памяти.', 5),
         ('Логическая задача', 'Реши одну задачу и объясни ход рассуждений по шагам.', 10),
-        ('Метод Фейнмана', 'Объясни изученную тему простыми словами так, будто рассказываешь новичку.', 10),
+        ('Вопрос исследователя', 'Сформулируй вопрос по новой теме и найди ответ в надёжном источнике.', 10),
+        ('Три связи', 'Свяжи новую идею с тремя знакомыми фактами и объясни, что между ними общего.', 5),
       ],
     ),
     'Духовное': _DomainInfo(
@@ -67,7 +70,8 @@ class DomainDetailScreen extends StatelessWidget {
         ('Добрый поступок', 'Продумай и выполни небольшое полезное действие, уважая границы другого человека.', 5),
         ('Размышление о дне', 'Вспомни один важный момент дня и запиши, чему он тебя научил.', 10),
         ('Личный принцип', 'Сформулируй принцип, который помогает тебе принимать решения, и приведи пример.', 10),
-        ('Тихое созерцание', 'Проведи несколько минут без отвлечений, спокойно наблюдая за мыслями и окружением.', 5),
+        ('Поступок по ценности', 'Выбери важную ценность и придумай небольшой добрый поступок, который её отражает.', 5),
+        ('Взгляд со стороны', 'Вспомни небольшой выбор за день и запиши, какой принцип помог тебе его сделать.', 5),
       ],
     ),
   };
@@ -75,42 +79,40 @@ class DomainDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = _domains[domain]!;
+    final store = VirilStore.instance;
+    final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category)).toList();
     return Scaffold(
-      
+      backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(title: Text(domain), backgroundColor: Colors.transparent),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
-        children: [
-          GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 58, height: 58,
-              decoration: BoxDecoration(
-                color: info.color.withValues(alpha: .13),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: info.color.withValues(alpha: .35)),
-              ),
-              child: Icon(info.icon, color: info.color, size: 30),
-            ),
-            const SizedBox(height: 16),
-            Text(info.subtitle, style: TextStyle(color: info.color, fontSize: 12, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text(info.description, style: const TextStyle(color: VirilColors.muted, height: 1.55, fontSize: 13)),
-          ])),
-          const SizedBox(height: 22),
-          const Text('ПРАКТИКИ', style: TextStyle(color: VirilColors.gold, letterSpacing: 2, fontSize: 10, fontWeight: FontWeight.w800)),
+      body: AnimatedBuilder(animation: store, builder: (context, _) {
+        final done = store.hasCompletedDevelopmentToday(domain);
+        return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
+          Row(children: [
+            Expanded(child: Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900))),
+            const Text('1 практика в день', style: TextStyle(color: VirilColors.muted, fontSize: 9)),
+          ]),
           const SizedBox(height: 10),
-          for (final practice in info.practices)
-            _PracticeCard(domain: domain, title: practice.$1, description: practice.$2, minutes: practice.$3, color: info.color),
-          const SizedBox(height: 18),
-          const Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: VirilColors.gold, letterSpacing: 1.8, fontSize: 10, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          for (final item in ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category)))
-            _DirectionToolCard(item: item, color: info.color, domain: domain),
-        ],
-      ),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            decoration: BoxDecoration(color: VirilColors.stone.withValues(alpha: .75), borderRadius: BorderRadius.circular(15), border: Border.all(color: done ? info.color.withValues(alpha: .45) : VirilColors.line)),
+            child: Row(children: [
+              Icon(done ? Icons.check_circle_rounded : info.icon, color: info.color, size: 20), const SizedBox(width: 10),
+              Expanded(child: Text(done ? 'Энергия на сегодня получена. Новая практика откроется завтра.' : 'Выбери одно задание и получи +1 ${_energyName(domain)}.', style: const TextStyle(fontSize: 11, height: 1.4, color: Colors.white))),
+            ])),
+          const SizedBox(height: 14),
+          for (final p in info.practices)
+            _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color, completedToday: done, requiresTimer: _practiceUsesTimer(domain, p.$1)),
+          for (final item in tools)
+            _DirectionToolCard(item: item, color: info.color, domain: domain, completedToday: done),
+        ]);
+      }),
     );
   }
-}
+  static bool _practiceUsesTimer(String domain, String title) {
+    if (domain == 'Физическое') return !title.toLowerCase().contains('план');
+    if (domain == 'Ментальное') return title.contains('Пауза') || title.contains('концентрации');
+    if (domain == 'Духовное') return title.contains('созерцание');
+    return false;
+  }
 
 class _DomainInfo {
   const _DomainInfo({
@@ -130,71 +132,47 @@ class _DomainInfo {
 }
 
 class _DirectionToolCard extends StatelessWidget {
-  const _DirectionToolCard({required this.item, required this.color, required this.domain});
-  final ResourceItem item;
-  final Color color;
-  final String domain;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(18),
-    onTap: () {
-      ResourceStore.instance.initialize();
-      final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
+  const _DirectionToolCard({required this.item, required this.color, required this.domain, required this.completedToday});
+  final ResourceItem item; final Color color; final String domain; final bool completedToday;
+  @override Widget build(BuildContext context) {
+    final minutes = int.tryParse(RegExp(r'\d+').firstMatch(item.duration)?.group(0) ?? '') ?? 10;
+    final timed = item.category == 'Осознанность' || item.title.toLowerCase().contains('дых') || item.title.toLowerCase().contains('медитац');
+    return _ActionCard(title: item.title, subtitle: item.subtitle, meta: timed ? 'ТАЙМЕР · $minutes МИН' : 'ПРАКТИЧЕСКОЕ ЗАДАНИЕ', icon: item.icon, color: color, completedToday: completedToday,
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
         domain: domain, title: item.title, description: item.subtitle, instruction: item.practice,
-        practiceId: 'tool-${item.id}', durationMinutes: minutes.clamp(3, 60).toInt(),
-        energyReward: minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1,
-        icon: item.icon, color: color, item: item,
-      )));
-    },
-    child: GlassCard(
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.all(13),
-      child: Row(children: [
-        Icon(item.icon, color: color, size: 21),
-        const SizedBox(width: 11),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 3),
-          Text(item.subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
-        ])),
-        const Icon(Icons.chevron_right_rounded, color: VirilColors.gold, size: 19),
-      ]),
-    ),
-  );
+        practiceId: 'tool-${item.id}', durationMinutes: timed ? minutes.clamp(1, 60).toInt() : 0,
+        energyReward: 1, icon: item.icon, color: color, item: item, requiresTimer: timed,
+      ))));
+  }
 }
-
 class _PracticeCard extends StatelessWidget {
-  const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color});
-  final String domain, title, description;
-  final int minutes;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(18),
+  const _PracticeCard({required this.domain, required this.title, required this.description, required this.minutes, required this.color, required this.completedToday, required this.requiresTimer});
+  final String domain, title, description; final int minutes; final Color color; final bool completedToday, requiresTimer;
+  @override Widget build(BuildContext context) => _ActionCard(title: title, subtitle: description,
+    meta: requiresTimer ? 'ТАЙМЕР · $minutes МИН' : 'БЕЗ ТАЙМЕРА · В СВОЁМ ТЕМПЕ',
+    icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, completedToday: completedToday,
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DevelopmentSessionScreen(
-      domain: domain, title: title, description: description,
-      instruction: description, practiceId: 'practice-$domain-$title',
-      durationMinutes: minutes, energyReward: minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1,
-      icon: Icons.timer_rounded, color: color,
-    ))),
-    child: GlassCard(
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.all(13),
+      domain: domain, title: title, description: description, instruction: description,
+      practiceId: 'practice-$domain-$title', durationMinutes: requiresTimer ? minutes : 0,
+      energyReward: 1, icon: requiresTimer ? Icons.timer_rounded : Icons.bolt_rounded, color: color, requiresTimer: requiresTimer,
+    ))));
+}
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({required this.title, required this.subtitle, required this.meta, required this.icon, required this.color, required this.completedToday, required this.onTap});
+  final String title, subtitle, meta; final IconData icon; final Color color; final bool completedToday; final VoidCallback onTap;
+  @override Widget build(BuildContext context) => Opacity(opacity: completedToday ? .48 : 1, child: InkWell(
+    onTap: completedToday ? null : onTap, borderRadius: BorderRadius.circular(17),
+    child: GlassCard(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14),
       child: Row(children: [
-        Icon(Icons.timer_rounded, color: color, size: 21),
-        const SizedBox(width: 11),
+        Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
+        const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 3),
-          Text(description, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
-          const SizedBox(height: 6),
-          Text('$minutes МИНУТ · +${minutes >= 15 ? 3 : minutes >= 10 ? 2 : 1} XP', style: TextStyle(color: color, fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4), Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.35)),
+          const SizedBox(height: 7), Text(completedToday ? 'СЛЕДУЮЩАЯ ПРАКТИКА ЗАВТРА' : meta, style: TextStyle(color: color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
         ])),
-        const Icon(Icons.chevron_right_rounded, color: VirilColors.gold, size: 19),
+        const SizedBox(width: 6), Icon(completedToday ? Icons.lock_rounded : Icons.chevron_right_rounded, color: color, size: 19),
       ]),
     ),
-  );
+  ));
 }
