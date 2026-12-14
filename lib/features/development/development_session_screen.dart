@@ -27,7 +27,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       if (mounted) setState(() { _running = false; _remaining = widget.durationMinutes * 60; });
     }
   }
-  String get _time => '\${(_remaining ~/ 60).toString().padLeft(2, '0')}:\${(_remaining % 60).toString().padLeft(2, '0')}';
+  String get _time => '${(_remaining ~/ 60).toString().padLeft(2, '0')}:${(_remaining % 60).toString().padLeft(2, '0')}';
   void _start() {
     if (_finished || _running) return;
     setState(() => _running = true);
@@ -53,7 +53,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           child: Container(width: 76, height: 76, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withValues(alpha: .15), border: Border.all(color: widget.color.withValues(alpha: .65), width: 1.5)), child: Icon(Icons.check_rounded, color: widget.color, size: 42))),
         const SizedBox(height: 18), Text(awarded ? 'ПРАКТИКА ВЫПОЛНЕНА' : 'ПРАКТИКА ЗАВЕРШЕНА', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1)),
         const SizedBox(height: 8), Text(awarded ? 'Ты завершил задание и получил энергию развития.' : 'Награда за эту практику сегодня уже получена.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
-        if (awarded) ...[const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(widget.icon, color: widget.color, size: 24), const SizedBox(width: 8), Text('+ \${widget.energyReward} XP', style: TextStyle(color: widget.color, fontSize: 25, fontWeight: FontWeight.w900))]), const SizedBox(height: 4), Text(widget.domain + ' развитие', style: const TextStyle(color: VirilColors.muted, fontSize: 10))],
+        if (awarded) ...[const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(widget.icon, color: widget.color, size: 24), const SizedBox(width: 8), Text('+ ${widget.energyReward} XP', style: TextStyle(color: widget.color, fontSize: 25, fontWeight: FontWeight.w900))]), const SizedBox(height: 4), Text(widget.domain + ' развитие', style: const TextStyle(color: VirilColors.muted, fontSize: 10))],
         const SizedBox(height: 20), SizedBox(width: double.infinity, child: FilledButton(onPressed: () { Navigator.of(dialogContext).pop(); Navigator.of(context).pop(); }, child: const Text('Продолжить'))),
       ])),
     ));
