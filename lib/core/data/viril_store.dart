@@ -62,7 +62,10 @@ class VirilStore extends ChangeNotifier {
     return _developmentSessions.any((entry) {
       if (entry['domain'] != domain) return false;
       final date = DateTime.tryParse(entry['completedAt']?.toString() ?? '');
-      return date != null && dayKey(date) == today;
+      if (date == null || dayKey(date) != today) return false;
+      final isTimed = entry['requiresTimer'] == true ||
+          (!entry.containsKey('requiresTimer') && ((entry['durationMinutes'] as num?)?.toInt() ?? 0) > 0);
+      return !isTimed;
     });
   }
   int developmentLevel(String domain) => ((developmentEnergy(domain) ~/ 10) + 1).clamp(1, 100).toInt();
@@ -80,14 +83,33 @@ class VirilStore extends ChangeNotifier {
     final since = DateTime.now().subtract(Duration(days: days));
     return _developmentSessions.where((entry) => entry['domain'] == domain).map((entry) => DateTime.tryParse(entry['completedAt']?.toString() ?? '')).whereType<DateTime>().where((date) => date.isAfter(since)).map(dayKey).toSet().length;
   }
-  Future<bool> awardDevelopmentEnergy({required String domain, required String practiceId, String? practiceTitle, required int energy, required int durationMinutes}) async {
+  Future<bool> awardDevelopmentEnergy({
+    required String domain,
+    required String practiceId,
+    String? practiceTitle,
+    required int energy,
+    required int durationMinutes,
+    bool requiresTimer = true,
+  }) async {
     await initialize();
     if (!developmentDomains.contains(domain) || practiceId.trim().isEmpty || energy != 1 || durationMinutes < 0) return false;
     final today = dayKey(DateTime.now());
-    if (hasCompletedDevelopmentToday(domain)) return false;
-    final rewardKey = '$domain:$today';
+    if (!requiresTimer && hasCompletedDevelopmentToday(domain)) return false;
+    final rewardKey = requiresTimer
+        ? '$domain:$today:timed:$practiceId:${DateTime.now().microsecondsSinceEpoch}'
+        : '$domain:$today:untimed';
     _developmentEnergy[domain] = ((_developmentEnergy[domain] ?? 0) + 1).clamp(0, 999999).toInt();
-    _developmentSessions.insert(0, {'id': DateTime.now().microsecondsSinceEpoch.toString(), 'rewardKey': rewardKey, 'practiceId': practiceId, 'title': practiceTitle ?? practiceId, 'domain': domain, 'energy': 1, 'durationMinutes': durationMinutes, 'completedAt': DateTime.now().toIso8601String()});
+    _developmentSessions.insert(0, {
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'rewardKey': rewardKey,
+      'practiceId': practiceId,
+      'title': practiceTitle ?? practiceId,
+      'domain': domain,
+      'energy': 1,
+      'durationMinutes': durationMinutes,
+      'requiresTimer': requiresTimer,
+      'completedAt': DateTime.now().toIso8601String(),
+    });
     await _preferences?.setString(_developmentEnergyKey, jsonEncode(_developmentEnergy));
     await _preferences?.setString(_developmentSessionsKey, jsonEncode(_developmentSessions));
     await _recordActivity();
