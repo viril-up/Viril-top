@@ -68,6 +68,14 @@ class VirilStore extends ChangeNotifier {
       return !isTimed;
     });
   }
+  bool hasCompletedDevelopmentPracticeToday(String domain, String practiceId) {
+    final today = dayKey(DateTime.now());
+    return _developmentSessions.any((entry) {
+      if (entry['domain'] != domain || entry['practiceId'] != practiceId) return false;
+      final date = DateTime.tryParse(entry['completedAt']?.toString() ?? '');
+      return date != null && dayKey(date) == today;
+    });
+  }
   int developmentLevel(String domain) => ((developmentEnergy(domain) ~/ 10) + 1).clamp(1, 100).toInt();
   int developmentLevelProgress(String domain) => developmentLevel(domain) >= 100 ? 10 : developmentEnergy(domain) % 10;
   List<Map<String, dynamic>> get developmentSessions => List.unmodifiable(_developmentSessions);
