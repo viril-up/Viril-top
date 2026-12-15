@@ -35,6 +35,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showTools = true;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
+  Timer? _sideHandlePulseTimer;
+  Timer? _sideHandleResetTimer;
+  bool _sideHandlePulsing = false;
 
   @override
   void initState() {
@@ -42,6 +45,21 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadWidgetPreferences();
     _loadDailyQuotes();
     ProfileStore.instance.initialize();
+    _sideHandlePulseTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (!mounted || _expandedQuickRail == 'quests') return;
+      _sideHandleResetTimer?.cancel();
+      setState(() => _sideHandlePulsing = true);
+      _sideHandleResetTimer = Timer(const Duration(milliseconds: 720), () {
+        if (mounted) setState(() => _sideHandlePulsing = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _sideHandlePulseTimer?.cancel();
+    _sideHandleResetTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadDailyQuotes() async {
@@ -245,25 +263,27 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
               if (_expandedQuickRail == 'quests')
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          bottom: 0,
-                          child: Center(
-                            child: _HomeSideRail(
-                              onClose: () => setState(() => _expandedQuickRail = null),
-                              onQuest: () {
-                                setState(() => _expandedQuickRail = null);
-                                _showDailyQuest();
-                              },
-                              onDiary: () => _openQuickDiary('journal'),
-                              onTimer: () {
-                                setState(() => _expandedQuickRail = null);
-                                _openQuickTool('stopwatch');
-                              },
-                            ),
-                          ),
-                        ),
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _expandedQuickRail = null),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              if (_expandedQuickRail == 'quests')
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _HomeSideRail(
+                      onQuest: () {
+                        setState(() => _expandedQuickRail = null);
+                        _showDailyQuest();
+                      },
+                    ),
+                  ),
+                ),
                       if (_expandedQuickRail != 'quests')
                         Positioned(
                           right: 0,
@@ -281,20 +301,26 @@ class _HomeScreenState extends State<HomeScreen> {
                               },
                               child: SizedBox(
                                 width: 18,
-                                height: 92,
+                                height: 104,
                                 child: Align(
                                   alignment: Alignment.centerRight,
-                                  child: Container(
-                                    width: 3,
-                                    height: 48,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 260),
+                                    curve: Curves.easeInOut,
+                                    width: 5,
+                                    height: 70,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF050607).withValues(alpha: .92),
-                                      borderRadius: BorderRadius.circular(4),
-                                      boxShadow: [BoxShadow(
-                                        color: Colors.white.withValues(alpha: .07),
-                                        blurRadius: 4,
-                                        spreadRadius: .5,
-                                      )],
+                                      color: const Color(0xFFD0D4DA),
+                                      borderRadius: BorderRadius.circular(5),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.white.withValues(
+                                            alpha: _sideHandlePulsing ? .72 : .22,
+                                          ),
+                                          blurRadius: _sideHandlePulsing ? 13 : 5,
+                                          spreadRadius: _sideHandlePulsing ? 2 : .5,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -1304,54 +1330,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 class _HomeSideRail extends StatelessWidget {
-  const _HomeSideRail({
-    required this.onClose,
-    required this.onQuest,
-    required this.onDiary,
-    required this.onTimer,
-  });
+  const _HomeSideRail({required this.onQuest});
 
-  final VoidCallback onClose;
   final VoidCallback onQuest;
-  final VoidCallback onDiary;
-  final VoidCallback onTimer;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onHorizontalDragEnd: (details) {
-      if ((details.primaryVelocity ?? 0) > 80) onClose();
-    },
-    child: Container(
-      width: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(19),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
-        ),
-        border: Border.all(color: const Color(0xFF41464E).withValues(alpha: .9)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 7)),
-        ],
+  Widget build(BuildContext context) => Container(
+    width: 66,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+    decoration: BoxDecoration(
+      borderRadius: const BorderRadius.horizontal(left: Radius.circular(19)),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        _SideRailButton(icon: Icons.help_outline_rounded, tooltip: 'Квест дня', onTap: onQuest, highlighted: true),
-        const SizedBox(height: 9),
-        _SideRailButton(icon: Icons.menu_book_rounded, tooltip: 'Дневник', onTap: onDiary),
-        const SizedBox(height: 9),
-        _SideRailButton(icon: Icons.timer_outlined, tooltip: 'Секундомер', onTap: onTimer),
-        const SizedBox(height: 5),
-        InkWell(
-          onTap: onClose,
-          borderRadius: BorderRadius.circular(12),
-          child: const SizedBox(
-            width: 40, height: 22,
-            child: Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 19),
-          ),
-        ),
-      ]),
+      border: Border.all(color: const Color(0xFF41464E).withValues(alpha: .9)),
+      boxShadow: const [
+        BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 7)),
+      ],
+    ),
+    child: _SideRailButton(
+      icon: Icons.help_outline_rounded,
+      tooltip: 'Квест дня',
+      onTap: onQuest,
     ),
   );
 }
@@ -1361,34 +1363,33 @@ class _SideRailButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.highlighted = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final bool highlighted;
 
   @override
   Widget build(BuildContext context) => Tooltip(
     message: tooltip,
     child: Material(
-      color: highlighted ? VirilColors.gold.withValues(alpha: .13) : const Color(0xFF292D33),
-      borderRadius: BorderRadius.circular(12),
+      color: const Color(0xFF30343B),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          width: 40, height: 40,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: highlighted ? VirilColors.gold.withValues(alpha: .42) : const Color(0xFF41464E),
-            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFF777F89).withValues(alpha: .75)),
           ),
-          child: Icon(icon,
-            color: highlighted ? VirilColors.gold : VirilColors.ice,
-            size: 21),
+          child: const Icon(
+            Icons.help_outline_rounded,
+            color: Color(0xFFD0D4DA),
+            size: 25,
+          ),
         ),
       ),
     ),
