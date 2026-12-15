@@ -282,7 +282,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: SizedBox(
                                 width: 18,
                                 height: 92,
-                                child: Center(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
                                   child: Container(
                                     width: 3,
                                     height: 48,
