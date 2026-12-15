@@ -178,7 +178,10 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
           final gap = compact ? 7.0 : 10.0;
-          return Padding(
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
             padding: EdgeInsets.fromLTRB(16, compact ? 3 : 7, 16, 84),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,7 +226,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
-                      if (_expandedQuickRail == 'quests')
+                    ],
+                  ),
+                ),
+                SizedBox(height: gap),
+                if (_showDiary || _showTools)
+                  Row(
+                    children: [
+                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
+                      if (_showDiary) const SizedBox(width: 7),
+                      _virilAiButton(),
+                      if (_showTools) const SizedBox(width: 7),
+                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
+                    ],
+                  )
+                else
+                  Center(child: _virilAiButton()),
+              ],
+            ),
+              if (_expandedQuickRail == 'quests')
                         Positioned(
                           right: 0,
                           top: 0,
@@ -280,24 +301,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: gap),
-                if (_showDiary || _showTools)
-                  Row(
-                    children: [
-                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
-                      if (_showDiary) const SizedBox(width: 7),
-                      _virilAiButton(),
-                      if (_showTools) const SizedBox(width: 7),
-                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
-                    ],
-                  )
-                else
-                  Center(child: _virilAiButton()),
-              ],
-            ),
+
+            ],
           );
         },
       ),
