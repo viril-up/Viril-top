@@ -16,10 +16,23 @@ Future<void> main() async {
 }
 
 Future<void> _initializeServices() async {
+  // Local progress and Supabase auth start together so the splash is never held
+  // by network initialization, while profile auth listeners are attached only
+  // after Supabase has restored the saved session.
+  final localProgress = VirilStore.instance.initialize();
+  final supabase = SupabaseService.initialize();
+
   try {
-    await VirilStore.instance.initialize();
+    await localProgress;
   } catch (error, stackTrace) {
     debugPrint('Viril local progress initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
+  try {
+    await supabase;
+  } catch (error, stackTrace) {
+    debugPrint('Supabase initialization failed: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
 
@@ -27,13 +40,6 @@ Future<void> _initializeServices() async {
     await ProfileStore.instance.initialize();
   } catch (error, stackTrace) {
     debugPrint('Viril profile initialization failed: $error');
-    debugPrintStack(stackTrace: stackTrace);
-  }
-
-  try {
-    await SupabaseService.initialize();
-  } catch (error, stackTrace) {
-    debugPrint('Supabase initialization failed: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
 
