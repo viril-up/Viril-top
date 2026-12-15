@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'app.dart';
 import 'core/data/viril_store.dart';
@@ -9,7 +10,26 @@ import 'core/services/referral_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Supabase Auth is initialized before the UI so saved sessions can be restored.
+  // Render the local splash immediately; startup services initialize in the background.
+  runApp(const VirilApp());
+  unawaited(_initializeServices());
+}
+
+Future<void> _initializeServices() async {
+  try {
+    await VirilStore.instance.initialize();
+  } catch (error, stackTrace) {
+    debugPrint('Viril local progress initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
+  try {
+    await ProfileStore.instance.initialize();
+  } catch (error, stackTrace) {
+    debugPrint('Viril profile initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
   try {
     await SupabaseService.initialize();
   } catch (error, stackTrace) {
@@ -17,20 +37,10 @@ Future<void> main() async {
     debugPrintStack(stackTrace: stackTrace);
   }
 
-  // Local storage remains available even if the network service is unavailable.
   try {
-    await VirilStore.instance.initialize();
-    try {
-      await ReferralService.instance.initialize();
-    } catch (error, stackTrace) {
-      debugPrint('Referral link initialization failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-    await ProfileStore.instance.initialize();
+    await ReferralService.instance.initialize();
   } catch (error, stackTrace) {
-    debugPrint('Viril startup storage initialization failed: $error');
+    debugPrint('Referral link initialization failed: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
-
-  runApp(const VirilApp());
 }
