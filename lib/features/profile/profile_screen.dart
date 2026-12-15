@@ -192,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     decoration: BoxDecoration(color: Colors.black.withValues(alpha: .48),
       borderRadius: BorderRadius.circular(15), border: Border.all(color: VirilColors.gold.withValues(alpha: .25))),
     child: Row(children: [
-      _StatItem(icon: Icons.local_fire_department_rounded, value: '${stats.activeDaysCount}', label: 'АКТИВ'),
+      _StatItem(icon: Icons.local_fire_department_rounded, value: '${stats.activeDaysStreak}', label: 'АКТИВ'),
       _statDivider(),
       _StatItem(icon: Icons.bolt_rounded, value: '${stats.xp}', label: 'ОБЩИЙ XP'),
       _statDivider(),
