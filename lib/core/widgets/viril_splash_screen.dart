@@ -64,20 +64,13 @@ class _VirilSplashScreenState extends State<VirilSplashScreen>
           opacity: _opacity,
           child: ScaleTransition(
             scale: _scale,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Text(
-                  'V',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 190,
-                    height: 1,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -12,
-                  ),
-                ),
-              ],
+            child: Image.asset(
+              'assets/splash/viril-logo.png',
+              width: 190,
+              height: 190,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.low,
+              gaplessPlayback: true,
             ),
           ),
         ),
