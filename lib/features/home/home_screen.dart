@@ -262,6 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Center(child: _virilAiButton()),
               ],
             ),
+              ),
               if (_expandedQuickRail == 'quests')
                 Positioned.fill(
                   child: GestureDetector(
