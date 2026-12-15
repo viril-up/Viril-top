@@ -152,7 +152,6 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
     final item = widget.item;
     final progress = widget.requiresTimer && widget.durationMinutes > 0 ? 1 - (_remaining / (widget.durationMinutes * 60)) : 0.0;
     final energyName = _energyDisplayName(widget.domain);
-    final shortTheory = item == null ? '' : item.theory.split(RegExp(r'(?<=[.!?])\s+')).take(2).join(' ');
     return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: const Text('Задание развития'), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
         GlassCard(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -168,27 +167,47 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
         ])),
         if (item != null) ...[
           const SizedBox(height: 10),
-          GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('ГЛАВНАЯ ИДЕЯ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8), Text(shortTheory, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.5)),
-            Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: EdgeInsets.zero,
-              title: const Text('Узнать больше', style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
-              children: [Text(item.theory, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.55))])),
-          ])),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                colors: [widget.color.withValues(alpha: .17), VirilColors.stone.withValues(alpha: .96)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              border: Border.all(color: widget.color.withValues(alpha: .34)),
+              boxShadow: [BoxShadow(color: widget.color.withValues(alpha: .07), blurRadius: 22, offset: const Offset(0, 7))],
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(color: widget.color.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
+                  child: Icon(Icons.lightbulb_rounded, color: widget.color, size: 21),
+                ),
+                const SizedBox(width: 11),
+                Expanded(child: Text('ГЛАВНАЯ ИДЕЯ', style: TextStyle(color: widget.color, fontSize: 11, letterSpacing: 1.35, fontWeight: FontWeight.w900))),
+                Icon(Icons.auto_awesome_rounded, color: widget.color.withValues(alpha: .65), size: 18),
+              ]),
+              const SizedBox(height: 15),
+              Text(item.theory, style: const TextStyle(fontSize: 16, height: 1.8, letterSpacing: .1)),
+            ]),
+          ),
           const SizedBox(height: 10),
           GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('ТВОЁ ЗАДАНИЕ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8), Text(item.challenge, style: const TextStyle(fontSize: 12, height: 1.5)),
-            const SizedBox(height: 12), Text(item.practice, style: TextStyle(color: widget.color, fontSize: 11, height: 1.5, fontWeight: FontWeight.w700)),
+            const Text('ТВОЁ ЗАДАНИЕ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 12), Text(item.challenge, style: const TextStyle(fontSize: 15, height: 1.75, letterSpacing: .1)),
+            const SizedBox(height: 12), Text(item.practice, style: TextStyle(color: widget.color, fontSize: 14, height: 1.7, fontWeight: FontWeight.w800)),
             Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: EdgeInsets.zero,
-              title: const Text('Пошаговая инструкция', style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
+              title: const Text('Пошаговая инструкция', style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
               children: [for (var i = 0; i < item.steps.length; i++) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(width: 22, height: 22, alignment: Alignment.center, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(7)), child: Text('${i + 1}', style: TextStyle(color: widget.color, fontSize: 10, fontWeight: FontWeight.w900))),
-                const SizedBox(width: 8), Expanded(child: Text(item.steps[i], style: const TextStyle(fontSize: 11, height: 1.4))),
+                const SizedBox(width: 8), Expanded(child: Text(item.steps[i], style: const TextStyle(fontSize: 14, height: 1.65, letterSpacing: .05))),
               ]))])),
             if (item.readingText != null) Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: EdgeInsets.zero,
-              title: const Text('Открыть материал для чтения', style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
-              children: [Text(item.readingText!, style: const TextStyle(fontSize: 11, height: 1.6))])),
+              title: const Text('Открыть материал для чтения', style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
+              children: [Text(item.readingText!, style: const TextStyle(fontSize: 15, height: 1.8, letterSpacing: .1))])),
           ])),
         ] else ...[
           const SizedBox(height: 10), _SessionSection(title: 'КАК ВЫПОЛНИТЬ', icon: Icons.checklist_rounded, color: VirilColors.ice, text: widget.instruction),
