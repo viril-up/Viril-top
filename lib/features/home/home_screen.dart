@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       if (_expandedQuickRail == 'quests')
                         Positioned(
-                          right: -9,
+                          right: 0,
                           top: 0,
                           bottom: 0,
                           child: Center(
@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       if (_expandedQuickRail != 'quests')
                         Positioned(
-                          right: -16,
+                          right: 0,
                           top: 0,
                           bottom: 0,
                           width: 18,
