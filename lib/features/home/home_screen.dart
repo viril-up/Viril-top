@@ -35,6 +35,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showTools = true;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
+  Timer? _sideHandlePulseTimer;
+  Timer? _sideHandleResetTimer;
+  bool _sideHandlePulsing = false;
 
   @override
   void initState() {
@@ -42,6 +45,21 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadWidgetPreferences();
     _loadDailyQuotes();
     ProfileStore.instance.initialize();
+    _sideHandlePulseTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (!mounted || _expandedQuickRail == 'quests') return;
+      _sideHandleResetTimer?.cancel();
+      setState(() => _sideHandlePulsing = true);
+      _sideHandleResetTimer = Timer(const Duration(milliseconds: 720), () {
+        if (mounted) setState(() => _sideHandlePulsing = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _sideHandlePulseTimer?.cancel();
+    _sideHandleResetTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadDailyQuotes() async {
@@ -178,7 +196,10 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
           final gap = compact ? 7.0 : 10.0;
-          return Padding(
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
             padding: EdgeInsets.fromLTRB(16, compact ? 3 : 7, 16, 84),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: TextStyle(color: VirilColors.muted, fontSize: 11)),
                               ])),
                       ),
-                      if (_expandedQuickRail != null)
+                      if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
                           bottom: 8,
                           left: _expandedQuickRail == 'diary' ? 0 : null,
@@ -241,6 +262,75 @@ class _HomeScreenState extends State<HomeScreen> {
                   Center(child: _virilAiButton()),
               ],
             ),
+              ),
+              if (_expandedQuickRail == 'quests')
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _expandedQuickRail = null),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              if (_expandedQuickRail == 'quests')
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _HomeSideRail(
+                      onQuest: () {
+                        setState(() => _expandedQuickRail = null);
+                        _showDailyQuest();
+                      },
+                    ),
+                  ),
+                ),
+                      if (_expandedQuickRail != 'quests')
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: 18,
+                          child: Center(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onHorizontalDragEnd: (details) {
+                                if ((details.primaryVelocity ?? 0) < -80) {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => _expandedQuickRail = 'quests');
+                                }
+                              },
+                              child: SizedBox(
+                                width: 18,
+                                height: 104,
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 260),
+                                    curve: Curves.easeInOut,
+                                    width: 5,
+                                    height: 70,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFD0D4DA),
+                                      borderRadius: BorderRadius.circular(5),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.white.withValues(
+                                            alpha: _sideHandlePulsing ? .72 : .22,
+                                          ),
+                                          blurRadius: _sideHandlePulsing ? 13 : 5,
+                                          spreadRadius: _sideHandlePulsing ? 2 : .5,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+            ],
           );
         },
       ),
@@ -1067,6 +1157,133 @@ class _HomeScreenState extends State<HomeScreen> {
         _expandedQuickRail == 'tools' ? null : 'tools');
   }
 
+  Future<void> _showDailyQuest() async {
+    const quests = <(String, String, String)>[
+      ('Начни разговор первым', 'Поздоровайся и начни короткий дружелюбный разговор со знакомым человеком.', 'ОБЩЕНИЕ'),
+      ('Скажи спасибо', 'Поблагодари человека за конкретную помощь или доброе дело.', 'ВНИМАНИЕ'),
+      ('Задай хороший вопрос', 'Задай знакомому человеку один вопрос и внимательно выслушай ответ.', 'УВЕРЕННОСТЬ'),
+      ('Наведи порядок', 'Выдели 10 минут и приведи в порядок своё рабочее место.', 'ДИСЦИПЛИНА'),
+      ('Узнай новое', 'Прочитай небольшую статью или изучи одну новую тему в течение 10 минут.', 'ИНТЕЛЛЕКТ'),
+      ('Запиши мысль', 'Открой дневник Viril и запиши одну мысль о сегодняшнем дне.', 'РЕФЛЕКСИЯ'),
+      ('Сделай доброе дело', 'Помоги близкому или знакомому человеку в небольшом повседневном деле.', 'ДОБРОТА'),
+    ];
+    final now = DateTime.now();
+    final dayNumber = DateTime(now.year, now.month, now.day)
+        .difference(DateTime(2025, 1, 1)).inDays;
+    final quest = quests[dayNumber.abs() % quests.length];
+    final dateKey = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final prefs = await SharedPreferences.getInstance();
+    final doneKey = 'viril.daily_quest.done.$dateKey';
+    var completed = prefs.getBool(doneKey) ?? false;
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => Dialog(
+          backgroundColor: VirilColors.stone,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: VirilColors.gold.withValues(alpha: .24)),
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(21, 22, 21, 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  Container(
+                    width: 43, height: 43,
+                    decoration: BoxDecoration(
+                      color: VirilColors.gold.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: VirilColors.gold.withValues(alpha: .32)),
+                    ),
+                    child: const Icon(Icons.help_outline_rounded, color: VirilColors.gold, size: 25),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('КВЕСТ ДНЯ', style: TextStyle(
+                        color: VirilColors.gold, fontSize: 10,
+                        letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+                      SizedBox(height: 3),
+                      Text('Маленький шаг вперёд', style: TextStyle(
+                        color: VirilColors.text, fontSize: 15, fontWeight: FontWeight.w900)),
+                    ],
+                  )),
+                  IconButton(
+                    tooltip: 'Закрыть',
+                    onPressed: () => Navigator.pop(dialogContext),
+                    icon: const Icon(Icons.close_rounded, color: VirilColors.muted),
+                  ),
+                ]),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(17),
+                  decoration: BoxDecoration(
+                    color: VirilColors.stoneLight.withValues(alpha: .48),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: VirilColors.line),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(quest.$3, style: const TextStyle(
+                      color: VirilColors.ice, fontSize: 9,
+                      letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 10),
+                    Text(quest.$1, style: const TextStyle(
+                      fontSize: 21, height: 1.2, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 9),
+                    Text(quest.$2, style: const TextStyle(
+                      color: VirilColors.muted, fontSize: 14, height: 1.6)),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                if (completed)
+                  const Row(children: [
+                    Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A), size: 19),
+                    SizedBox(width: 8),
+                    Expanded(child: Text('Квест дня выполнен. Отличная работа!',
+                      style: TextStyle(color: Color(0xFF75D9A7), fontSize: 12, fontWeight: FontWeight.w800))),
+                  ])
+                else
+                  SizedBox(
+                    height: 48,
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        await prefs.setBool(doneKey, true);
+                        if (!dialogContext.mounted) return;
+                        refresh(() => completed = true);
+                      },
+                      icon: const Icon(Icons.check_rounded, size: 19),
+                      label: const Text('Отметить выполненным'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: VirilColors.ice.withValues(alpha: .18),
+                        foregroundColor: VirilColors.ice,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openQuickTool(String item) {
     showDialog<void>(
       context: context,
@@ -1112,6 +1329,73 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+
+class _HomeSideRail extends StatelessWidget {
+  const _HomeSideRail({required this.onQuest});
+
+  final VoidCallback onQuest;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 66,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+    decoration: BoxDecoration(
+      borderRadius: const BorderRadius.horizontal(left: Radius.circular(19)),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
+      ),
+      border: Border.all(color: const Color(0xFF41464E).withValues(alpha: .9)),
+      boxShadow: const [
+        BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 7)),
+      ],
+    ),
+    child: _SideRailButton(
+      icon: Icons.help_outline_rounded,
+      tooltip: 'Квест дня',
+      onTap: onQuest,
+    ),
+  );
+}
+
+class _SideRailButton extends StatelessWidget {
+  const _SideRailButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: const Color(0xFF30343B),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFF777F89).withValues(alpha: .75)),
+          ),
+          child: const Icon(
+            Icons.help_outline_rounded,
+            color: Color(0xFFD0D4DA),
+            size: 25,
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 class _HomeQuickRail extends StatelessWidget {
   const _HomeQuickRail({required this.type, required this.onSelect, required this.onClose});
