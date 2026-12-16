@@ -297,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 curve: Curves.easeInOutCubic,
                 left: 16,
                 right: 16,
-                top: _businessZoneOpen ? 116 : constraints.maxHeight + 20,
+                top: _businessZoneOpen ? 116 : constraints.maxHeight - 84,
                 bottom: 84,
                 child: IgnorePointer(
                   ignoring: !_businessZoneOpen,
@@ -2033,10 +2033,10 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: VirilColors.background,
+    backgroundColor: VirilColors.voidBlack,
     appBar: AppBar(title: const Text('Расходы'), backgroundColor: Colors.transparent),
     floatingActionButton: FloatingActionButton(onPressed: _addExpense, backgroundColor: VirilColors.ice,
-      foregroundColor: VirilColors.background, child: const Icon(Icons.add_rounded)),
+      foregroundColor: VirilColors.voidBlack, child: const Icon(Icons.add_rounded)),
     body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
       children: [
