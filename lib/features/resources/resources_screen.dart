@@ -8,6 +8,7 @@ import 'models/resource_item.dart';
 import 'books/book_library_screen.dart';
 import 'videos/video_library_screen.dart';
 import 'audio_library_screen.dart';
+import 'intellectual_pause_screen.dart';
 
 class ResourcesScreen extends StatefulWidget {
   const ResourcesScreen({super.key});
@@ -56,6 +57,12 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AudioLibraryScreen()),
+              ),
+            ),
+            _IntellectualPauseLauncherCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const IntellectualPauseScreen()),
               ),
             ),
           ],
@@ -701,6 +708,62 @@ class _LibraryLauncherCard extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _IntellectualPauseLauncherCard extends StatelessWidget {
+  const _IntellectualPauseLauncherCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: GlassCard(
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.only(bottom: 12),
+        radius: 20,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            height: 88,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color(0xFF1D3042), Color(0xFF171D27), Color(0xFF10151D)],
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration: BoxDecoration(
+                    color: VirilColors.ice.withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: VirilColors.ice.withValues(alpha: .28)),
+                  ),
+                  child: const Icon(Icons.psychology_rounded, color: VirilColors.ice, size: 23),
+                ),
+                const SizedBox(width: 13),
+                const Expanded(
+                  child: Text(
+                    'Интеллектуальная пауза',
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.ice, size: 15),
               ],
             ),
           ),
