@@ -26,17 +26,18 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   String _period = 'day';
   static const _widgetsPreferenceKey = 'viril.home.widgets.v1';
   bool _showLevel = true;
   bool _showGoals = true;
   bool _showDiary = true;
   bool _showTools = true;
-  bool _businessZoneOpen = false;
+  late final AnimationController _businessZoneController;
   int? _trackedPointer;
   Offset? _pointerStart;
-  bool _verticalGestureHandled = false;
+  double _dragStartProgress = 0;
+  bool _closingDragActive = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -46,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _businessZoneController = AnimationController(vsync: this, duration: const Duration(milliseconds: 360), reverseDuration: const Duration(milliseconds: 300));
     _loadWidgetPreferences();
     _loadDailyQuotes();
     ProfileStore.instance.initialize();
@@ -63,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _sideHandlePulseTimer?.cancel();
     _sideHandleResetTimer?.cancel();
+    _businessZoneController.dispose();
     super.dispose();
   }
 
@@ -204,29 +207,29 @@ class _HomeScreenState extends State<HomeScreen> {
             onPointerDown: (event) {
               _trackedPointer = event.pointer;
               _pointerStart = event.position;
-              _verticalGestureHandled = false;
+              _dragStartProgress = _businessZoneController.value;
+              _closingDragActive = _businessZoneController.value > .02;
             },
             onPointerMove: (event) {
-              if (_trackedPointer != event.pointer || _pointerStart == null || _verticalGestureHandled) return;
+              if (_trackedPointer != event.pointer || _pointerStart == null || !_closingDragActive) return;
               final dy = event.position.dy - _pointerStart!.dy;
               final dx = (event.position.dx - _pointerStart!.dx).abs();
-              if (dx > dy.abs() * .85) return;
-              if (!_businessZoneOpen && dy < -13) {
-                _verticalGestureHandled = true;
-                setState(() => _businessZoneOpen = true);
-              } else if (_businessZoneOpen && dy > 16) {
-                _verticalGestureHandled = true;
-                setState(() => _businessZoneOpen = false);
-              }
+              if (dy <= 0 || dx > dy * .9) return;
+              final height = constraints.maxHeight.clamp(1.0, double.infinity);
+              _businessZoneController.value = (_dragStartProgress - dy / height).clamp(0.0, 1.0);
             },
             onPointerUp: (event) {
               if (_trackedPointer == event.pointer) {
-                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
+                if (_closingDragActive) {
+                  if (_businessZoneController.value < .48) { _businessZoneController.reverse(); } else { _businessZoneController.forward(); }
+                }
+                _trackedPointer = null; _pointerStart = null; _closingDragActive = false;
               }
             },
             onPointerCancel: (event) {
               if (_trackedPointer == event.pointer) {
-                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
+                if (_closingDragActive) _businessZoneController.forward();
+                _trackedPointer = null; _pointerStart = null; _closingDragActive = false;
               }
             },
             child: Stack(
@@ -247,11 +250,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Positioned.fill(
                         child: AnimatedOpacity(
-                          opacity: _businessZoneOpen ? 0 : 1,
+                          opacity: 1 - _businessZoneController.value,
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeOut,
                           child: IgnorePointer(
-                            ignoring: _businessZoneOpen,
+                            ignoring: _businessZoneController.value > .08,
                             child: _showGoals
                             ? _goalsCard(store, compact)
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -268,15 +271,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       Positioned.fill(
                         child: IgnorePointer(
                           ignoring: !_businessZoneOpen,
-                          child: AnimatedOpacity(
-                            opacity: _businessZoneOpen ? 1 : 0,
-                            duration: const Duration(milliseconds: 280),
-                            curve: Curves.easeOutCubic,
-                            child: AnimatedSlide(
-                              offset: _businessZoneOpen ? Offset.zero : const Offset(0, .08),
-                              duration: const Duration(milliseconds: 380),
-                              curve: Curves.easeInOutCubic,
-                              child: GlassCard(
+                          child: AnimatedBuilder(
+                            animation: _businessZoneController,
+                            builder: (context, child) {
+                              final progress = Curves.easeOutCubic.transform(_businessZoneController.value);
+                              return Opacity(
+                                opacity: progress,
+                                child: Transform.translate(
+                                  offset: Offset(0, (1 - progress) * 42),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: GlassCard(
                                 radius: 22,
                                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
                                 child: Column(
@@ -285,12 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     Center(
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
-                                        onTap: () => setState(() => _businessZoneOpen = false),
-                                        onVerticalDragUpdate: (details) {
-                                          if (details.delta.dy < -1) {
-                                            setState(() => _businessZoneOpen = false);
-                                          }
-                                        },
+                                        onTap: () => _businessZoneController.reverse(),
                                         child: SizedBox(
                                           width: 64,
                                           height: 23,
@@ -377,30 +379,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 SizedBox(height: gap),
-                AnimatedOpacity(
-                  opacity: _businessZoneOpen ? 0 : 1,
-                  duration: const Duration(milliseconds: 180),
-                  child: IgnorePointer(
-                    ignoring: _businessZoneOpen,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _businessZoneOpen = true),
-                      onVerticalDragUpdate: (details) {
-                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
-                      },
-                      child: SizedBox(
-                        height: 30,
-                        child: Center(
-                          child: Container(
-                            height: 22,
-                            width: 34,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF202833).withValues(alpha: .96),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: .13)),
+                AnimatedBuilder(
+                  animation: _businessZoneController,
+                  builder: (context, _) => IgnorePointer(
+                    ignoring: _businessZoneController.value > .02,
+                    child: Opacity(
+                      opacity: 1 - _businessZoneController.value,
+                      child: Center(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _businessZoneController.forward(),
+                          onVerticalDragStart: (_) { _dragStartProgress = _businessZoneController.value; },
+                          onVerticalDragUpdate: (details) {
+                            _businessZoneController.value = (_dragStartProgress - details.delta.dy / 300).clamp(0.0, 1.0);
+                            _dragStartProgress = _businessZoneController.value;
+                          },
+                          onVerticalDragEnd: (details) {
+                            if (_businessZoneController.value > .42 || (details.primaryVelocity ?? 0) < -120) {
+                              _businessZoneController.forward();
+                            } else {
+                              _businessZoneController.reverse();
+                            }
+                          },
+                          child: const SizedBox(
+                            width: 48,
+                            height: 30,
+                            child: Center(
+                              child: Icon(Icons.keyboard_arrow_up_rounded,
+                                size: 29, color: Colors.white),
                             ),
-                            child: Icon(Icons.keyboard_arrow_up_rounded,
-                              size: 20, color: Colors.white.withValues(alpha: .95)),
                           ),
                         ),
                       ),
@@ -408,10 +415,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 AnimatedOpacity(
-                  opacity: _businessZoneOpen ? 0 : 1,
+                  opacity: 1 - _businessZoneController.value,
                   duration: const Duration(milliseconds: 260),
                   child: IgnorePointer(
-                    ignoring: _businessZoneOpen,
+                    ignoring: _businessZoneController.value > .08,
                     child: _showDiary || _showTools
                   ? Row(
                     children: [
@@ -1113,14 +1120,10 @@ class _HomeScreenState extends State<HomeScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AnimatedPadding(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-          child: MediaQuery.removeViewInsets(
-            context: context,
-            removeBottom: true,
-            child: AlertDialog(
+        builder: (context, setDialogState) => MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: AlertDialog(
           backgroundColor: VirilColors.stone,
           title: const Text('Новая цель'),
           content: SingleChildScrollView(
@@ -1251,7 +1254,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-          ),
         ),
       ),
     );
