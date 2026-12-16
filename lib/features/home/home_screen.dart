@@ -233,6 +233,94 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: !_businessZoneOpen,
+                          child: AnimatedOpacity(
+                            opacity: _businessZoneOpen ? 1 : 0,
+                            duration: const Duration(milliseconds: 280),
+                            curve: Curves.easeOutCubic,
+                            child: AnimatedSlide(
+                              offset: _businessZoneOpen ? Offset.zero : const Offset(0, .08),
+                              duration: const Duration(milliseconds: 380),
+                              curve: Curves.easeInOutCubic,
+                              child: GlassCard(
+                                radius: 22,
+                                padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Center(
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => setState(() => _businessZoneOpen = false),
+                                        onVerticalDragUpdate: (details) {
+                                          if (details.delta.dy < -1) {
+                                            setState(() => _businessZoneOpen = false);
+                                          }
+                                        },
+                                        child: SizedBox(
+                                          width: 64,
+                                          height: 23,
+                                          child: Center(
+                                            child: Icon(Icons.keyboard_arrow_down_rounded,
+                                              color: VirilColors.ice.withValues(alpha: .9), size: 23),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    const Text('Бизнес зона',
+                                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                                    const SizedBox(height: 12),
+                                    Align(
+                                      alignment: Alignment.topLeft,
+                                      child: SizedBox(
+                                        width: 142,
+                                        height: 142,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            borderRadius: BorderRadius.circular(18),
+                                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                              builder: (_) => const _BusinessExpensesScreen(),
+                                            )),
+                                            child: Container(
+                                              padding: const EdgeInsets.all(13),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(18),
+                                                gradient: const LinearGradient(
+                                                  begin: Alignment.topLeft,
+                                                  end: Alignment.bottomRight,
+                                                  colors: [Color(0x553A3F47), Color(0x30202730), Color(0x1810151D)],
+                                                ),
+                                                border: Border.all(color: const Color(0x559AA5B3)),
+                                              ),
+                                              child: const Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Icon(Icons.account_balance_wallet_outlined,
+                                                    color: VirilColors.ice, size: 27),
+                                                  Text('Расходы',
+                                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                                                  Text('Учёт и история',
+                                                    style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
                           bottom: 8,
@@ -257,19 +345,45 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 SizedBox(height: gap),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _businessZoneOpen = true),
-                  onVerticalDragUpdate: (details) {
-                    if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
-                  },
-                  child: SizedBox(height: 17, child: Center(child: Container(
-                    width: 42, height: 3,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88),
-                      borderRadius: BorderRadius.circular(4),
-                      boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: .16), blurRadius: 5)],
+                AnimatedOpacity(
+                  opacity: _businessZoneOpen ? 0 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: IgnorePointer(
+                    ignoring: _businessZoneOpen,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _businessZoneOpen = true),
+                      onVerticalDragUpdate: (details) {
+                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
+                      },
+                      child: SizedBox(
+                        height: 22,
+                        child: Center(
+                          child: Container(
+                            height: 18,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF202833).withValues(alpha: .96),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.white.withValues(alpha: .13)),
+                            ),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Container(
+                                width: 22, height: 2.5,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: .9),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Icon(Icons.keyboard_arrow_up_rounded,
+                                size: 15, color: Colors.white.withValues(alpha: .92)),
+                            ]),
+                          ),
+                        ),
+                      ),
                     ),
-                  ))),
+                  ),
                 ),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
@@ -291,68 +405,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-              ),
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 430),
-                curve: Curves.easeInOutCubic,
-                left: 16,
-                right: 16,
-                top: _businessZoneOpen ? 116 : constraints.maxHeight - 84,
-                bottom: 84,
-                child: IgnorePointer(
-                  ignoring: !_businessZoneOpen,
-                  child: GestureDetector(
-                    onVerticalDragUpdate: (details) {
-                      if (details.delta.dy > 1) setState(() => _businessZoneOpen = false);
-                    },
-                    onVerticalDragEnd: (details) {
-                      if ((details.primaryVelocity ?? 0) > 180) setState(() => _businessZoneOpen = false);
-                    },
-                    child: GlassCard(
-                      radius: 22,
-                      padding: const EdgeInsets.fromLTRB(14, 9, 14, 14),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Center(child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() => _businessZoneOpen = false),
-                          child: SizedBox(width: 64, height: 24, child: Center(child: Icon(
-                            Icons.keyboard_arrow_down_rounded, color: VirilColors.ice.withValues(alpha: .9), size: 23,
-                          ))),
-                        )),
-                        const SizedBox(height: 2),
-                        const Text('Бизнес зона', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 14),
-                        Align(alignment: Alignment.topLeft, child: SizedBox(
-                          width: 142, height: 142,
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(18),
-                              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => const _BusinessExpensesScreen(),
-                              )),
-                              child: Container(
-                                padding: const EdgeInsets.all(13),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
-                                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                                    colors: [Color(0x553A3F47), Color(0x30202730), Color(0x1810151D)]),
-                                  border: Border.all(color: const Color(0x559AA5B3)),
-                                ),
-                                child: const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                  Icon(Icons.account_balance_wallet_outlined, color: VirilColors.ice, size: 27),
-                                  Text('Расходы', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                                  Text('Учёт и история', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-                                ]),
-                              ),
-                            ),
-                          ),
-                        )),
-                        const Spacer(),
-                      ]),
-                    ),
-                  ),
-                ),
               ),
               if (_expandedQuickRail == 'quests')
                 Positioned.fill(
