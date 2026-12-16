@@ -359,6 +359,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
+                      ),
                       if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
                           bottom: 8,
