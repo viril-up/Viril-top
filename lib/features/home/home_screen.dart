@@ -34,6 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showDiary = true;
   bool _showTools = true;
   bool _businessZoneOpen = false;
+  int? _trackedPointer;
+  Offset? _pointerStart;
+  bool _verticalGestureHandled = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -197,7 +200,36 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
           final gap = compact ? 7.0 : 10.0;
-          return Stack(
+          return Listener(
+            onPointerDown: (event) {
+              _trackedPointer = event.pointer;
+              _pointerStart = event.position;
+              _verticalGestureHandled = false;
+            },
+            onPointerMove: (event) {
+              if (_trackedPointer != event.pointer || _pointerStart == null || _verticalGestureHandled) return;
+              final dy = event.position.dy - _pointerStart!.dy;
+              final dx = (event.position.dx - _pointerStart!.dx).abs();
+              if (dx > dy.abs() * .85) return;
+              if (!_businessZoneOpen && dy < -13) {
+                _verticalGestureHandled = true;
+                setState(() => _businessZoneOpen = true);
+              } else if (_businessZoneOpen && dy > 16) {
+                _verticalGestureHandled = true;
+                setState(() => _businessZoneOpen = false);
+              }
+            },
+            onPointerUp: (event) {
+              if (_trackedPointer == event.pointer) {
+                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
+              }
+            },
+            onPointerCancel: (event) {
+              if (_trackedPointer == event.pointer) {
+                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
+              }
+            },
+            child: Stack(
             clipBehavior: Clip.none,
             children: [
               Padding(
@@ -357,28 +389,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 22,
+                        height: 30,
                         child: Center(
                           child: Container(
-                            height: 18,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            height: 22,
+                            width: 34,
                             decoration: BoxDecoration(
                               color: const Color(0xFF202833).withValues(alpha: .96),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.white.withValues(alpha: .13)),
                             ),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Container(
-                                width: 22, height: 2.5,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: .9),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              Icon(Icons.keyboard_arrow_up_rounded,
-                                size: 15, color: Colors.white.withValues(alpha: .92)),
-                            ]),
+                            child: Icon(Icons.keyboard_arrow_up_rounded,
+                              size: 20, color: Colors.white.withValues(alpha: .95)),
                           ),
                         ),
                       ),
@@ -474,6 +496,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
 
             ],
+            ),
           );
         },
       ),
@@ -1090,7 +1113,14 @@ class _HomeScreenState extends State<HomeScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (context, setDialogState) => AnimatedPadding(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: AlertDialog(
           backgroundColor: VirilColors.stone,
           title: const Text('Новая цель'),
           content: SingleChildScrollView(
@@ -1207,6 +1237,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                   return;
                 }
+                FocusScope.of(dialogContext).unfocus();
+                await Future<void>.delayed(const Duration(milliseconds: 220));
                 await VirilStore.instance.addTask(
                   controller.text, 'Личная цель', period: goalPeriod, xpReward: reward,
                   isPriority: goalPeriod == 'day' && priority,
@@ -1218,6 +1250,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Text('Добавить'),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );
