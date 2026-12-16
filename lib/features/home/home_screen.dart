@@ -274,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       Positioned.fill(
                         child: IgnorePointer(
-                          ignoring: !_businessZoneOpen,
+                          ignoring: _businessZoneController.value < .92,
                           child: AnimatedBuilder(
                             animation: _businessZoneController,
                             builder: (context, child) {
