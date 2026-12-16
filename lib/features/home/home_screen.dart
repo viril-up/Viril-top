@@ -220,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               final dx = (event.position.dx - _pointerStart!.dx).abs();
               if (dy <= 0 || dx > dy * .9) return;
               final height = constraints.maxHeight.clamp(1.0, double.infinity);
-              _businessZoneController.value = (_dragStartProgress - dy / height).clamp(0.0, 1.0);
+              _businessZoneController.value = (_dragStartProgress - dy / height).clamp(0.0, 1.0).toDouble();
             },
             onPointerUp: (event) {
               if (_trackedPointer == event.pointer) {
@@ -395,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           onTap: () => _businessZoneController.forward(),
                           onVerticalDragStart: (_) { _dragStartProgress = _businessZoneController.value; },
                           onVerticalDragUpdate: (details) {
-                            _businessZoneController.value = (_dragStartProgress - details.delta.dy / 300).clamp(0.0, 1.0);
+                            _businessZoneController.value = (_dragStartProgress - details.delta.dy / 300).clamp(0.0, 1.0).toDouble();
                             _dragStartProgress = _businessZoneController.value;
                           },
                           onVerticalDragEnd: (details) {
