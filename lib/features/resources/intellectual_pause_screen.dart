@@ -21,33 +21,16 @@ class IntellectualPauseScreen extends StatelessWidget {
     backgroundColor: VirilColors.voidBlack,
     appBar: AppBar(title: const Text('Интеллектуальная пауза'), backgroundColor: Colors.transparent),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: [
-        GlassCard(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: VirilColors.ice.withValues(alpha: .13), borderRadius: BorderRadius.circular(15), border: Border.all(color: VirilColors.ice.withValues(alpha: .3))), child: const Icon(Icons.psychology_rounded, color: VirilColors.ice, size: 25)),
-            const SizedBox(width: 13),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Свободное время — время роста', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-              SizedBox(height: 4),
-              Text('Короткие игры и задания, которые можно проходить в своём темпе.', style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
-            ])),
-          ]),
-        ),
-        const SizedBox(height: 18),
-        const Text('ВЫБЕРИ НАПРАВЛЕНИЕ', style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 10),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: .98),
-          itemBuilder: (context, index) {
-            final item = categories[index];
-            return _SquareTile(title: item.title, subtitle: item.subtitle, icon: item.icon, color: item.color, footer: 'ОТКРЫТЬ', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => _CategoryScreen(category: item))));
-          },
-        ),
+        _PauseDirectionCard(category: categories[0]),
+        _PauseDirectionCard(category: categories[1]),
+        _PauseDirectionCard(category: categories[2]),
+        _PauseDirectionCard(category: categories[3]),
+        _PauseDirectionCard(category: categories[4]),
+        _PauseDirectionCard(category: categories[5]),
+        _PauseDirectionCard(category: categories[6]),
+        _PauseDirectionCard(category: categories[7]),
       ],
     ),
   );
@@ -60,36 +43,36 @@ class _PauseCategory {
   final Color color;
 }
 
-class _SquareTile extends StatelessWidget {
-  const _SquareTile({required this.title, required this.subtitle, required this.icon, required this.color, required this.footer, required this.onTap});
-  final String title, subtitle, footer;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
+class _PauseDirectionCard extends StatelessWidget {
+  const _PauseDirectionCard({required this.category});
+  final _PauseCategory category;
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(20),
-    child: Ink(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: .18), const Color(0xFF171D27), const Color(0xFF10151D)]),
-        border: Border.all(color: color.withValues(alpha: .22)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 12, offset: const Offset(0, 5))],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(13),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: color.withValues(alpha: .15), borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: color, size: 23)),
-          const Spacer(),
-          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, height: 1.15)),
-          const SizedBox(height: 5),
-          Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.35)),
-          const SizedBox(height: 5),
-          Row(children: [Text(footer, style: TextStyle(color: color, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w900)), const Spacer(), Icon(Icons.arrow_forward_rounded, color: color, size: 15)]),
-        ]),
-      ),
+    borderRadius: BorderRadius.circular(22),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => _CategoryScreen(category: category)),
+    ),
+    child: GlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: category.color.withValues(alpha: .13),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: category.color.withValues(alpha: .3)),
+          ),
+          child: Icon(category.icon, color: category.color, size: 21),
+        ),
+        const SizedBox(width: 13),
+        Expanded(child: Text(
+          category.title,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        )),
+      ]),
     ),
   );
 }
