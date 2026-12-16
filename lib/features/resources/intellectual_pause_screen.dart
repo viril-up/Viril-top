@@ -120,6 +120,108 @@ class _CategoryScreen extends StatelessWidget {
   );
 }
 
+
+class _SquareTile extends StatelessWidget {
+  const _SquareTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.footer,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String footer;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(20),
+    child: Ink(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: .18),
+            const Color(0xFF171D27),
+            const Color(0xFF10151D),
+          ],
+        ),
+        border: Border.all(color: color.withValues(alpha: .22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .18),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: .15),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: color, size: 23),
+            ),
+            const Spacer(),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: VirilColors.muted,
+                fontSize: 9,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Text(
+                  footer,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 8,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const Spacer(),
+                Icon(Icons.arrow_forward_rounded, color: color, size: 15),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Question {
   const _Question(this.prompt, this.answers, this.correct, this.explanation);
   final String prompt, explanation;
