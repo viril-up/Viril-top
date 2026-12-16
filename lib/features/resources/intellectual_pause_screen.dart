@@ -361,7 +361,7 @@ class _QuizScreenState extends State<_QuizScreen> {
         ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (index + (answered ? 1 : 0)) / questions.length, minHeight: 5, backgroundColor: Colors.white.withValues(alpha: .08), valueColor: AlwaysStoppedAnimation(widget.category.color))),
         const SizedBox(height: 18),
         GlassCard(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(['БЫСТРЫЙ РАУНД', 'ПРОВЕРЬ СЕБЯ', 'СЕРИЯ ЗАДАНИЙ', 'ИСПЫТАНИЕ'][widget.round], style: TextStyle(color: widget.category.color, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+          Text('ИСПЫТАНИЕ', style: TextStyle(color: widget.category.color, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           Text(questions[index].prompt, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.35)),
         ])),
