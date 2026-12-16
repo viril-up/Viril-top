@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showGoals = true;
   bool _showDiary = true;
   bool _showTools = true;
+  bool _businessZoneOpen = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -213,7 +214,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Stack(
                     children: [
                       Positioned.fill(
-                        child: _showGoals
+                        child: AnimatedOpacity(
+                          opacity: _businessZoneOpen ? 0 : 1,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                          child: IgnorePointer(
+                            ignoring: _businessZoneOpen,
+                            child: _showGoals
                             ? _goalsCard(store, compact)
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
@@ -223,6 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const Text('Добавь нужные блоки через «Виджеты»', textAlign: TextAlign.center,
                                   style: TextStyle(color: VirilColors.muted, fontSize: 11)),
                               ])),
+                          ),
+                        ),
                       ),
                       if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
@@ -248,8 +257,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 SizedBox(height: gap),
-                if (_showDiary || _showTools)
-                  Row(
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _businessZoneOpen = true),
+                  onVerticalDragUpdate: (details) {
+                    if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
+                  },
+                  child: SizedBox(height: 17, child: Center(child: Container(
+                    width: 42, height: 3,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88),
+                      borderRadius: BorderRadius.circular(4),
+                      boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: .16), blurRadius: 5)],
+                    ),
+                  ))),
+                ),
+                AnimatedOpacity(
+                  opacity: _businessZoneOpen ? 0 : 1,
+                  duration: const Duration(milliseconds: 260),
+                  child: IgnorePointer(
+                    ignoring: _businessZoneOpen,
+                    child: _showDiary || _showTools
+                  ? Row(
                     children: [
                       if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
                       if (_showDiary) const SizedBox(width: 7),
@@ -258,10 +286,73 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
                     ],
                   )
-                else
-                  Center(child: _virilAiButton()),
+                : Center(child: _virilAiButton()),
+                  ),
+                ),
               ],
             ),
+              ),
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 430),
+                curve: Curves.easeInOutCubic,
+                left: 16,
+                right: 16,
+                top: _businessZoneOpen ? 116 : constraints.maxHeight + 20,
+                bottom: 84,
+                child: IgnorePointer(
+                  ignoring: !_businessZoneOpen,
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (details) {
+                      if (details.delta.dy > 1) setState(() => _businessZoneOpen = false);
+                    },
+                    onVerticalDragEnd: (details) {
+                      if ((details.primaryVelocity ?? 0) > 180) setState(() => _businessZoneOpen = false);
+                    },
+                    child: GlassCard(
+                      radius: 22,
+                      padding: const EdgeInsets.fromLTRB(14, 9, 14, 14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Center(child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _businessZoneOpen = false),
+                          child: SizedBox(width: 64, height: 24, child: Center(child: Icon(
+                            Icons.keyboard_arrow_down_rounded, color: VirilColors.ice.withValues(alpha: .9), size: 23,
+                          ))),
+                        )),
+                        const SizedBox(height: 2),
+                        const Text('Бизнес зона', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 14),
+                        Align(alignment: Alignment.topLeft, child: SizedBox(
+                          width: 142, height: 142,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const _BusinessExpensesScreen(),
+                              )),
+                              child: Container(
+                                padding: const EdgeInsets.all(13),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                                    colors: [Color(0x553A3F47), Color(0x30202730), Color(0x1810151D)]),
+                                  border: Border.all(color: const Color(0x559AA5B3)),
+                                ),
+                                child: const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                  Icon(Icons.account_balance_wallet_outlined, color: VirilColors.ice, size: 27),
+                                  Text('Расходы', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                                  Text('Учёт и история', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        )),
+                        const Spacer(),
+                      ]),
+                    ),
+                  ),
+                ),
               ),
               if (_expandedQuickRail == 'quests')
                 Positioned.fill(
@@ -603,7 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return GlassCard(
       radius: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -612,7 +703,7 @@ class _HomeScreenState extends State<HomeScreen> {
               LeagueEmblem(
                 number: leagueIndex + 1,
                 materialName: leagueName,
-                size: 46,
+                size: 38,
                 unlocked: true,
                 active: true,
               ),
@@ -640,7 +731,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: VirilColors.text,
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -662,13 +753,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 textAlign: TextAlign.end,
                 style: const TextStyle(
                   color: VirilColors.ice,
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
@@ -1873,4 +1964,113 @@ class _GoalTileState extends State<_GoalTile> {
       ]),
     );
   }
+}
+
+
+class _BusinessExpensesScreen extends StatefulWidget {
+  const _BusinessExpensesScreen();
+  @override
+  State<_BusinessExpensesScreen> createState() => _BusinessExpensesScreenState();
+}
+
+class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
+  static const _storageKey = 'viril.business.expenses.v1';
+  List<Map<String, dynamic>> _expenses = [];
+  bool _loading = true;
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_storageKey);
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) _expenses = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      } catch (_) {}
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey, jsonEncode(_expenses));
+  }
+
+  double get _total => _expenses.fold<double>(0, (sum, item) => sum + ((item['amount'] as num?)?.toDouble() ?? 0));
+
+  Future<void> _addExpense() async {
+    final title = TextEditingController();
+    final amount = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VirilColors.stone,
+        title: const Text('Новый расход'),
+        content: Form(key: formKey, child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextFormField(controller: title, autofocus: true, decoration: const InputDecoration(labelText: 'На что потрачено'),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Укажи название' : null),
+          const SizedBox(height: 10),
+          TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Сумма')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+          FilledButton(onPressed: () async {
+            final value = double.tryParse(amount.text.trim().replaceAll(',', '.'));
+            if (!formKey.currentState!.validate() || value == null || value <= 0) return;
+            setState(() => _expenses.insert(0, {'title': title.text.trim(), 'amount': value, 'date': DateTime.now().toIso8601String()}));
+            await _save();
+            if (dialogContext.mounted) Navigator.pop(dialogContext);
+          }, child: const Text('Добавить')),
+        ],
+      ),
+    );
+    title.dispose();
+    amount.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: VirilColors.background,
+    appBar: AppBar(title: const Text('Расходы'), backgroundColor: Colors.transparent),
+    floatingActionButton: FloatingActionButton(onPressed: _addExpense, backgroundColor: VirilColors.ice,
+      foregroundColor: VirilColors.background, child: const Icon(Icons.add_rounded)),
+    body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+      children: [
+        GlassCard(radius: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('ВСЕГО РАСХОДОВ', style: TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+          const SizedBox(height: 8),
+          Text(_total.toStringAsFixed(2), style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text('Записей: ${_expenses.length}', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
+        ])),
+        const SizedBox(height: 16),
+        const Text('История', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        if (_expenses.isEmpty)
+          const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Пока нет записанных расходов', style: TextStyle(color: VirilColors.muted))))
+        else
+          ..._expenses.asMap().entries.map((entry) {
+            final item = entry.value;
+            final date = DateTime.tryParse(item['date']?.toString() ?? '');
+            return ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: const CircleAvatar(backgroundColor: Color(0x223A9BCB), child: Icon(Icons.receipt_long_rounded, color: VirilColors.ice)),
+              title: Text(item['title']?.toString() ?? 'Расход', style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(date == null ? '' : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}', style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text((item['amount'] as num? ?? 0).toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w800)),
+                IconButton(icon: const Icon(Icons.close_rounded, size: 17, color: VirilColors.muted), onPressed: () async {
+                  setState(() => _expenses.removeAt(entry.key));
+                  await _save();
+                }),
+              ]),
+            );
+          }),
+      ],
+    ),
+  );
 }
