@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _businessZoneController = AnimationController(vsync: this, duration: const Duration(milliseconds: 360), reverseDuration: const Duration(milliseconds: 300));
+    _businessZoneController = AnimationController(vsync: this, duration: const Duration(milliseconds: 360), reverseDuration: const Duration(milliseconds: 300))..addListener(_refreshBusinessZone);
     _loadWidgetPreferences();
     _loadDailyQuotes();
     ProfileStore.instance.initialize();
@@ -59,6 +59,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         if (mounted) setState(() => _sideHandlePulsing = false);
       });
     });
+  }
+
+  void _refreshBusinessZone() {
+    if (mounted) setState(() {});
   }
 
   @override
