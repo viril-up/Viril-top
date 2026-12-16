@@ -746,24 +746,12 @@ class _IntellectualPauseLauncherCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
               children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    color: VirilColors.ice.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: VirilColors.ice.withValues(alpha: .28)),
-                  ),
-                  child: const Icon(Icons.psychology_rounded, color: VirilColors.ice, size: 23),
-                ),
-                const SizedBox(width: 13),
                 const Expanded(
                   child: Text(
                     'Интеллектуальная пауза',
                     style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded, color: VirilColors.ice, size: 15),
               ],
             ),
           ),
