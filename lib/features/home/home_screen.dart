@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Offset? _pointerStart;
   double _dragStartProgress = 0;
   bool _closingDragActive = false;
+  double _closingDragDistance = 0;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -213,6 +214,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               _trackedPointer = event.pointer;
               _pointerStart = event.position;
               _dragStartProgress = _businessZoneController.value;
+              _closingDragDistance = 0;
               _closingDragActive = _businessZoneController.value > .02;
             },
             onPointerMove: (event) {
@@ -220,21 +222,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               final dy = event.position.dy - _pointerStart!.dy;
               final dx = (event.position.dx - _pointerStart!.dx).abs();
               if (dy <= 0 || dx > dy * .9) return;
+              _closingDragDistance = dy;
               final height = constraints.maxHeight.clamp(1.0, double.infinity);
-              _businessZoneController.value = (_dragStartProgress - dy / height).clamp(0.0, 1.0).toDouble();
+              _businessZoneController.value = (_dragStartProgress - dy / (height * .72)).clamp(0.0, 1.0).toDouble();
             },
             onPointerUp: (event) {
               if (_trackedPointer == event.pointer) {
                 if (_closingDragActive) {
-                  if (_businessZoneController.value < .48) { _businessZoneController.reverse(); } else { _businessZoneController.forward(); }
+                  if (_closingDragDistance > 34 || _businessZoneController.value < .52) {
+                    _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 230), curve: Curves.easeOutCubic);
+                  } else {
+                    _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+                  }
                 }
-                _trackedPointer = null; _pointerStart = null; _closingDragActive = false;
+                _trackedPointer = null; _pointerStart = null; _closingDragActive = false; _closingDragDistance = 0;
               }
             },
             onPointerCancel: (event) {
               if (_trackedPointer == event.pointer) {
-                if (_closingDragActive) _businessZoneController.forward();
-                _trackedPointer = null; _pointerStart = null; _closingDragActive = false;
+                if (_closingDragActive) _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+                _trackedPointer = null; _pointerStart = null; _closingDragActive = false; _closingDragDistance = 0;
               }
             },
             child: Stack(
@@ -319,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     Center(
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
-                                        onTap: () => _businessZoneController.reverse(),
+                                        onTap: () => _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 230), curve: Curves.easeOutCubic),
                                         child: SizedBox(
                                           width: 64,
                                           height: 23,
@@ -414,32 +421,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Center(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => _businessZoneController.forward(),
+                          onTap: () => _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic),
                           onVerticalDragStart: (_) { _dragStartProgress = _businessZoneController.value; },
                           onVerticalDragUpdate: (details) {
-                            _businessZoneController.value = (_dragStartProgress - details.delta.dy / 300).clamp(0.0, 1.0).toDouble();
-                            _dragStartProgress = _businessZoneController.value;
+                            _businessZoneController.value = (_businessZoneController.value - details.delta.dy / 240).clamp(0.0, 1.0).toDouble();
                           },
                           onVerticalDragEnd: (details) {
-                            if (_businessZoneController.value > .42 || (details.primaryVelocity ?? 0) < -120) {
-                              _businessZoneController.forward();
+                            if (_businessZoneController.value > .52 || (details.primaryVelocity ?? 0) < -90) {
+                              _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
                             } else {
-                              _businessZoneController.reverse();
+                              _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
                             }
                           },
-                          child: Container(
-                            width: 49,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFD7E0E9),
-                              borderRadius: BorderRadius.circular(3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.white.withValues(alpha: .18),
-                                  blurRadius: 7,
-                                  spreadRadius: 1,
-                                ),
-                              ],
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 7),
+                            child: SizedBox(
+                              width: 68,
+                              height: 12,
+                              child: CustomPaint(painter: _BusinessHandlePainter()),
                             ),
                           ),
                         ),
@@ -1178,17 +1177,38 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
     await showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: VirilColors.stone,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          titlePadding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-          contentPadding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-          actionsPadding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-          title: const Text('Новая цель', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        builder: (context, setDialogState) {
+          final media = MediaQuery.of(dialogContext);
+          const topOffset = 72.0;
+          final bottomInset = media.viewInsets.bottom;
+          final availableHeight = (media.size.height - topOffset - bottomInset - 12).clamp(220.0, media.size.height);
+          return AnimatedPadding(
+            duration: const Duration(milliseconds: 100),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.only(top: topOffset, bottom: bottomInset + 12, left: 16, right: 16),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: availableHeight),
+                child: Material(
+                  color: VirilColors.stone,
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(18, 16, 18, 8),
+                        child: Align(alignment: Alignment.centerLeft,
+                          child: Text('Новая цель', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900))),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+                          child: Column(mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
                 controller: controller,
                 autofocus: true,
@@ -1279,10 +1299,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       Text(priority && goalPeriod == 'day' ? 'Включён' : 'Выкл.',
                         maxLines: 1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
                     ])),
-                    SizedBox(width: 34, child: Transform.scale(
-                      scale: .58,
+                    SizedBox(width: 30, height: 34, child: FittedBox(
+                      fit: BoxFit.contain,
                       alignment: Alignment.centerRight,
                       child: Switch(
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         value: priority,
                         activeColor: VirilColors.gold,
                         onChanged: goalPeriod == 'day'
@@ -1292,10 +1313,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ]),
                 )),
               ]),
-              if (goalPeriod != 'day')
-                const Padding(padding: EdgeInsets.only(top: 4, left: 2),
-                  child: Text('Приоритет доступен для дневных целей',
-                    style: TextStyle(fontSize: 9, color: VirilColors.muted))),
               const SizedBox(height: 12),
               Row(children: [
                 dateTimeButton(title: 'ДАТА НАЧАЛА', value: dateLabel(plannedStartAt),
@@ -1337,7 +1354,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 )),
             ]),
           ),
-          actions: [
+
+                          ]),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
             FilledButton(
               onPressed: () async {
@@ -1371,8 +1394,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               },
               child: const Text('Добавить'),
             ),
-          ],
-        ),
+
+                        ]),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
     controller.dispose();
@@ -1692,6 +1723,23 @@ class _SideRailButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _BusinessHandlePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0xFFD7E0E9)..style = PaintingStyle.fill..isAntiAlias = true;
+    final path = Path()
+      ..moveTo(0, size.height * .43)
+      ..quadraticBezierTo(size.width * .42, size.height * .25, size.width * .88, size.height * .25)
+      ..lineTo(size.width, size.height * .5)
+      ..lineTo(size.width * .88, size.height * .75)
+      ..quadraticBezierTo(size.width * .42, size.height * .75, 0, size.height * .57)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+  @override
+  bool shouldRepaint(covariant _BusinessHandlePainter oldDelegate) => false;
 }
 
 class _HomeQuickRail extends StatelessWidget {
