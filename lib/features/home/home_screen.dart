@@ -1279,11 +1279,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       Text(priority && goalPeriod == 'day' ? 'Включён' : 'Выкл.',
                         maxLines: 1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
                     ])),
-                    Transform.scale(scale: .72, child: Switch(
-                      value: priority,
-                      activeColor: VirilColors.gold,
-                      onChanged: goalPeriod == 'day'
-                          ? (value) => setDialogState(() => priority = value) : null,
+                    SizedBox(width: 34, child: Transform.scale(
+                      scale: .58,
+                      alignment: Alignment.centerRight,
+                      child: Switch(
+                        value: priority,
+                        activeColor: VirilColors.gold,
+                        onChanged: goalPeriod == 'day'
+                            ? (value) => setDialogState(() => priority = value) : null,
+                      ),
                     )),
                   ]),
                 )),
