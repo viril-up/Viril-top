@@ -1352,9 +1352,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   icon: const Icon(Icons.close_rounded, size: 13),
                   label: const Text('Очистить сроки', style: TextStyle(fontSize: 10)),
                 )),
-            ]),
-          ),
-
                           ]),
                         ),
                       ),
