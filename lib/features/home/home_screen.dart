@@ -1183,7 +1183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           final media = MediaQuery.of(dialogContext);
           const topOffset = 72.0;
           final bottomInset = media.viewInsets.bottom;
-          final availableHeight = (media.size.height - topOffset - bottomInset - 12).clamp(220.0, media.size.height);
+          final availableHeight = (media.size.height - topOffset - bottomInset - 12).clamp(220.0, media.size.height).toDouble();
           return AnimatedPadding(
             duration: const Duration(milliseconds: 100),
             curve: Curves.easeOut,
@@ -1286,7 +1286,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(width: 6),
                 Expanded(flex: 4, child: Container(
                   height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: VirilColors.stoneLight.withValues(alpha: .45),
                     borderRadius: BorderRadius.circular(11),
@@ -1295,7 +1295,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Row(children: [
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('ПРИОРИТЕТ', style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: .25)),
+                      const Text('ПРИОРИТЕТ', style: TextStyle(fontSize: 7.5, color: VirilColors.muted, letterSpacing: 0)),
                       Text(priority && goalPeriod == 'day' ? 'Включён' : 'Выкл.',
                         maxLines: 1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
                     ])),
