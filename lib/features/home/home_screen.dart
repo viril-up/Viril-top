@@ -34,6 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showDiary = true;
   bool _showTools = true;
   bool _businessZoneOpen = false;
+  int? _closeSwipePointer;
+  Offset? _closeSwipeStart;
+  bool _closeSwipeHandled = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -197,7 +200,35 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
           final gap = compact ? 7.0 : 10.0;
-          return Stack(
+          return Listener(
+            onPointerDown: (event) {
+              if (_businessZoneOpen) {
+                _closeSwipePointer = event.pointer;
+                _closeSwipeStart = event.position;
+                _closeSwipeHandled = false;
+              }
+            },
+            onPointerMove: (event) {
+              if (!_businessZoneOpen || _closeSwipePointer != event.pointer ||
+                  _closeSwipeStart == null || _closeSwipeHandled) return;
+              final dy = event.position.dy - _closeSwipeStart!.dy;
+              final dx = (event.position.dx - _closeSwipeStart!.dx).abs();
+              if (dy > 16 && dx < dy * .85) {
+                _closeSwipeHandled = true;
+                setState(() => _businessZoneOpen = false);
+              }
+            },
+            onPointerUp: (event) {
+              if (_closeSwipePointer == event.pointer) {
+                _closeSwipePointer = null; _closeSwipeStart = null; _closeSwipeHandled = false;
+              }
+            },
+            onPointerCancel: (event) {
+              if (_closeSwipePointer == event.pointer) {
+                _closeSwipePointer = null; _closeSwipeStart = null; _closeSwipeHandled = false;
+              }
+            },
+            child: Stack(
             clipBehavior: Clip.none,
             children: [
               Padding(
@@ -458,6 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             ],
             ),
+          ),
           );
         },
       ),
@@ -1030,6 +1062,23 @@ class _HomeScreenState extends State<HomeScreen> {
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
         helpText: isEnd ? 'Дата завершения' : 'Дата начала',
+        builder: (context, child) => Theme(
+          data: Theme.of(context).copyWith(
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              primary: VirilColors.ice,
+              surface: Color(0xFF090D13),
+              onSurface: VirilColors.text,
+            ),
+            datePickerTheme: const DatePickerThemeData(
+              backgroundColor: Color(0xFF090D13),
+              headerBackgroundColor: Color(0xFF202833),
+              headerForegroundColor: VirilColors.ice,
+            ),
+            dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF090D13)),
+          ),
+          child: child!,
+        ),
       );
       if (picked == null) return null;
       final minutes = minutesOf(current);
