@@ -1218,7 +1218,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.close_rounded, size: 15),
                       label: const Text('Очистить сроки'),
                     ),
-                ]),
                 const SizedBox(height: 5),
                 const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
                   style: TextStyle(color: VirilColors.muted, fontSize: 10)),
