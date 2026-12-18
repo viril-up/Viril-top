@@ -34,9 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showDiary = true;
   bool _showTools = true;
   bool _businessZoneOpen = false;
-  int? _trackedPointer;
-  Offset? _pointerStart;
-  bool _verticalGestureHandled = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -200,36 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
           final gap = compact ? 7.0 : 10.0;
-          return Listener(
-            onPointerDown: (event) {
-              _trackedPointer = event.pointer;
-              _pointerStart = event.position;
-              _verticalGestureHandled = false;
-            },
-            onPointerMove: (event) {
-              if (_trackedPointer != event.pointer || _pointerStart == null || _verticalGestureHandled) return;
-              final dy = event.position.dy - _pointerStart!.dy;
-              final dx = (event.position.dx - _pointerStart!.dx).abs();
-              if (dx > dy.abs() * .85) return;
-              if (!_businessZoneOpen && dy < -13) {
-                _verticalGestureHandled = true;
-                setState(() => _businessZoneOpen = true);
-              } else if (_businessZoneOpen && dy > 16) {
-                _verticalGestureHandled = true;
-                setState(() => _businessZoneOpen = false);
-              }
-            },
-            onPointerUp: (event) {
-              if (_trackedPointer == event.pointer) {
-                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
-              }
-            },
-            onPointerCancel: (event) {
-              if (_trackedPointer == event.pointer) {
-                _trackedPointer = null; _pointerStart = null; _verticalGestureHandled = false;
-              }
-            },
-            child: Stack(
+          return Stack(
             clipBehavior: Clip.none,
             children: [
               Padding(
@@ -248,8 +216,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Positioned.fill(
                         child: AnimatedOpacity(
                           opacity: _businessZoneOpen ? 0 : 1,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut,
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeInOutCubic,
                           child: IgnorePointer(
                             ignoring: _businessZoneOpen,
                             child: _showGoals
@@ -270,11 +238,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ignoring: !_businessZoneOpen,
                           child: AnimatedOpacity(
                             opacity: _businessZoneOpen ? 1 : 0,
-                            duration: const Duration(milliseconds: 280),
-                            curve: Curves.easeOutCubic,
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeInOutCubic,
                             child: AnimatedSlide(
                               offset: _businessZoneOpen ? Offset.zero : const Offset(0, .08),
-                              duration: const Duration(milliseconds: 380),
+                              duration: const Duration(milliseconds: 240),
                               curve: Curves.easeInOutCubic,
                               child: GlassCard(
                                 radius: 22,
@@ -391,16 +359,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: SizedBox(
                         height: 30,
                         child: Center(
-                          child: Container(
-                            height: 22,
-                            width: 34,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF202833).withValues(alpha: .96),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: .13)),
-                            ),
-                            child: Icon(Icons.keyboard_arrow_up_rounded,
-                              size: 20, color: Colors.white.withValues(alpha: .95)),
+                          child: CustomPaint(
+                            size: const Size(58, 16),
+                            painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
                       ),
@@ -734,7 +695,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
                 ),
               ),
-            ),
           );
         },
       ),
@@ -1113,15 +1073,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AnimatedPadding(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-          child: MediaQuery.removeViewInsets(
-            context: context,
-            removeBottom: true,
-            child: AlertDialog(
-          backgroundColor: VirilColors.stone,
+        builder: (context, setDialogState) => MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: AlertDialog(
+          backgroundColor: const Color(0xFF090D13),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0xFF303A46), width: 1),
+          ),
           title: const Text('Новая цель'),
           content: SingleChildScrollView(
             child: Column(
@@ -1137,14 +1098,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
                 const SizedBox(height: 7),
-                Wrap(spacing: 6, children: [
-                  for (final entry in _periods.entries)
-                    ChoiceChip(
-                      label: Text(entry.value),
-                      selected: goalPeriod == entry.key,
-                      onSelected: (_) => setDialogState(() => goalPeriod = entry.key),
-                    ),
-                ]),
+                _GoalCycleSelector(
+                  label: 'ПЕРИОД',
+                  value: _periods[goalPeriod]!,
+                  onTap: () => setDialogState(() {
+                    const order = ['day', 'week', 'month', 'year'];
+                    goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
+                  }),
+                ),
                 if (goalPeriod == 'day') ...[
                   const SizedBox(height: 10),
                   SwitchListTile.adaptive(
@@ -1160,39 +1121,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
-                      if (picked != null) setDialogState(() => plannedStartAt = picked);
-                    },
-                    icon: const Icon(Icons.play_arrow_rounded, size: 17),
-                    label: Text('Дата начала: ${dateLabel(plannedStartAt)}'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
-                      if (picked != null) setDialogState(() => plannedStartAt = picked);
-                    },
-                    icon: const Icon(Icons.schedule_rounded, size: 17),
-                    label: Text('Время начала: ${timeLabel(plannedStartAt)}'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
-                      if (picked != null) setDialogState(() => plannedEndAt = picked);
-                    },
-                    icon: const Icon(Icons.flag_outlined, size: 17),
-                    label: Text('Дата завершения: ${dateLabel(plannedEndAt)}'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
-                      if (picked != null) setDialogState(() => plannedEndAt = picked);
-                    },
-                    icon: const Icon(Icons.alarm_rounded, size: 17),
-                    label: Text('Время завершения: ${timeLabel(plannedEndAt)}'),
-                  ),
+                Column(
+                  children: [
+                    _GoalDeadlineButton(
+                      icon: Icons.play_arrow_rounded, label: 'Дата начала',
+                      value: dateLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.schedule_rounded, label: 'Время начала',
+                      value: timeLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.flag_outlined, label: 'Дата завершения',
+                      value: dateLabel(plannedEndAt),
+                      onTap: () async {
+                        final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
+                        if (picked != null) setDialogState(() => plannedEndAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.alarm_rounded, label: 'Время завершения',
+                      value: timeLabel(plannedEndAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
+                        if (picked != null) setDialogState(() => plannedEndAt = picked);
+                      },
+                    ),
+                  ],
+                ),
                   if (plannedStartAt != null || plannedEndAt != null)
                     TextButton.icon(
                       onPressed: () => setDialogState(() {
@@ -1209,10 +1176,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 const Text('НАГРАДА', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
                 const SizedBox(height: 6),
-                Wrap(spacing: 8, children: [
-                  ChoiceChip(label: const Text('5 XP'), selected: reward == 5, onSelected: (_) => setDialogState(() => reward = 5)),
-                  ChoiceChip(label: const Text('10 XP'), selected: reward == 10, onSelected: (_) => setDialogState(() => reward = 10)),
-                ]),
+                _GoalCycleSelector(
+                  label: 'НАГРАДА',
+                  value: '$reward XP',
+                  onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5),
+                ),
               ],
             ),
           ),
@@ -1252,7 +1220,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
           ),
-        ),
       ),
     );
     controller.dispose();
@@ -2159,4 +2126,84 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
       ],
     ),
   );
+}
+
+
+class _GoalCycleSelector extends StatelessWidget {
+  const _GoalCycleSelector({required this.label, required this.value, required this.onTap});
+  final String label, value;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent, borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12), onTap: onTap,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
+          border: Border.all(color: const Color(0xFF3B4653)),
+        ),
+        child: Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(color: VirilColors.muted,
+            fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1))),
+          Text(value, style: const TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 8),
+          const Icon(Icons.autorenew_rounded, color: VirilColors.muted, size: 17),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _GoalDeadlineButton extends StatelessWidget {
+  const _GoalDeadlineButton({required this.icon, required this.label, required this.value, required this.onTap});
+  final IconData icon;
+  final String label, value;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent, borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12), onTap: onTap,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
+          border: Border.all(color: const Color(0xFF3B4653)),
+        ),
+        child: Row(children: [
+          Icon(icon, color: VirilColors.ice, size: 18),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+          Text(value, style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
+          const SizedBox(width: 5),
+          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 18),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _BusinessZoneHandlePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: .88)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.1
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      ..moveTo(2, size.height - 2)
+      ..quadraticBezierTo(size.width * .24, 1, size.width * .5, size.height * .58)
+      ..quadraticBezierTo(size.width * .76, 1, size.width - 2, size.height - 2);
+    canvas.drawPath(path, paint);
+  }
+  @override
+  bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
