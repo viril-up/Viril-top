@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/data/viril_store.dart';
+import '../../core/services/supabase_service.dart';
 import '../../core/theme/viril_colors.dart';
 import '../auth/auth_screen.dart';
 
@@ -44,6 +45,11 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   }
 
   Future<void> _loadLocalDailyQuota() async {
+    try {
+      await SupabaseService.initialize();
+    } catch (_) {
+      return;
+    }
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return;
     final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
@@ -116,6 +122,13 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _sendMessage([String? suggestion]) async {
     final text = _cleanUserInput(suggestion ?? _input.text);
     if (text.isEmpty || _sending) return;
+    try {
+      await SupabaseService.initialize();
+    } catch (_) {
+      if (mounted) setState(() => _messages.add({'role':'assistant','content':'Не удалось запустить сервис аккаунта. Попробуй ещё раз.'}));
+      return;
+    }
+    if (!mounted) return;
     if (!_hasRegisteredAccount()) {
       _showSignInRequiredDialog();
       return;
