@@ -39,13 +39,12 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   ];
 
   String _localDayKey() {
-    final now = DateTime.now().toUtc();
+    final now = DateTime.now();
     return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _loadLocalDailyQuota() async {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
+    final userId = _hasRegisteredAccount() ? Supabase.instance.client.auth.currentUser!.id : 'guest';
     final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
     final prefs = await SharedPreferences.getInstance();
     final used = prefs.getInt(key) ?? 0;
@@ -57,8 +56,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   }
 
   Future<void> _recordLocalSuccessfulRequest([int? serverCount]) async {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
+    final userId = _hasRegisteredAccount() ? Supabase.instance.client.auth.currentUser!.id : 'guest';
     final key = 'viril.ai.daily_requests.${userId}.${_localDayKey()}';
     final prefs = await SharedPreferences.getInstance();
     final previous = prefs.getInt(key) ?? 0;
@@ -116,10 +114,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Future<void> _sendMessage([String? suggestion]) async {
     final text = _cleanUserInput(suggestion ?? _input.text);
     if (text.isEmpty || _sending) return;
-    if (!_hasRegisteredAccount()) {
-      _showSignInRequiredDialog();
-      return;
-    }
     if (_dailyLimitReached) {
       _showDailyLimitDialog();
       return;
@@ -148,10 +142,6 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       final accessToken = _hasRegisteredAccount()
         ? Supabase.instance.client.auth.currentSession?.accessToken
         : null;
-      if (accessToken == null || accessToken.isEmpty) {
-        _showSignInRequiredDialog();
-        return;
-      }
       // Ordinary questions are independent: do not feed stale app summaries
       // from earlier replies back into the model. Keep history only for plans
       // and explicit questions about the user's own Viril progress.
@@ -166,7 +156,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       final response = await http.post(uri,
         headers: {
           'Content-Type':'application/json; charset=UTF-8',
-          'Authorization':'Bearer $accessToken',
+          if (accessToken != null && accessToken.isNotEmpty) 'Authorization':'Bearer $accessToken',
         },
         body: jsonEncode({'messages':outbound})).timeout(const Duration(seconds:60));
       final decoded = jsonDecode(response.body);
