@@ -14,8 +14,7 @@ class VirilAiScreen extends StatefulWidget {
 }
 
 class _VirilAiScreenState extends State<VirilAiScreen> {
-  static const _apiBaseUrl = String.fromEnvironment('VIRIL_AI_API_URL',
-    defaultValue: 'https://viril-ai.userqwertyuiopplus.workers.dev');
+  static const _apiBaseUrl = 'https://viril-ai.userqwertyuiopplus.workers.dev';
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final _focus = FocusNode();
