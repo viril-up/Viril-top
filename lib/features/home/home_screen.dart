@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,19 +26,17 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> {
   String _period = 'day';
   static const _widgetsPreferenceKey = 'viril.home.widgets.v1';
   bool _showLevel = true;
   bool _showGoals = true;
   bool _showDiary = true;
   bool _showTools = true;
-  late final AnimationController _businessZoneController;
-  int? _trackedPointer;
-  Offset? _pointerStart;
-  double _dragStartProgress = 0;
-  bool _closingDragActive = false;
-  double _closingDragDistance = 0;
+  bool _businessZoneOpen = false;
+  int? _closeSwipePointer;
+  Offset? _closeSwipeStart;
+  bool _closeSwipeHandled = false;
   String? _expandedQuickRail;
   List<String> _dailyQuotes = const [];
   Timer? _sideHandlePulseTimer;
@@ -49,7 +46,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _businessZoneController = AnimationController(vsync: this, duration: const Duration(milliseconds: 360), reverseDuration: const Duration(milliseconds: 300))..addListener(_refreshBusinessZone);
     _loadWidgetPreferences();
     _loadDailyQuotes();
     ProfileStore.instance.initialize();
@@ -63,15 +59,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     });
   }
 
-  void _refreshBusinessZone() {
-    if (mounted) setState(() {});
-  }
-
   @override
   void dispose() {
     _sideHandlePulseTimer?.cancel();
     _sideHandleResetTimer?.cancel();
-    _businessZoneController.dispose();
     super.dispose();
   }
 
@@ -211,37 +202,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           final gap = compact ? 7.0 : 10.0;
           return Listener(
             onPointerDown: (event) {
-              _trackedPointer = event.pointer;
-              _pointerStart = event.position;
-              _dragStartProgress = _businessZoneController.value;
-              _closingDragDistance = 0;
-              _closingDragActive = _businessZoneController.value > .02;
+              if (_businessZoneOpen) {
+                _closeSwipePointer = event.pointer;
+                _closeSwipeStart = event.position;
+                _closeSwipeHandled = false;
+              }
             },
             onPointerMove: (event) {
-              if (_trackedPointer != event.pointer || _pointerStart == null || !_closingDragActive) return;
-              final dy = event.position.dy - _pointerStart!.dy;
-              final dx = (event.position.dx - _pointerStart!.dx).abs();
-              if (dy <= 0 || dx > dy * .9) return;
-              _closingDragDistance = dy;
-              final height = constraints.maxHeight.clamp(1.0, double.infinity);
-              _businessZoneController.value = (_dragStartProgress - dy / (height * .72)).clamp(0.0, 1.0).toDouble();
+              if (!_businessZoneOpen || _closeSwipePointer != event.pointer ||
+                  _closeSwipeStart == null || _closeSwipeHandled) return;
+              final dy = event.position.dy - _closeSwipeStart!.dy;
+              final dx = (event.position.dx - _closeSwipeStart!.dx).abs();
+              if (dy > 16 && dx < dy * .85) {
+                _closeSwipeHandled = true;
+                setState(() => _businessZoneOpen = false);
+              }
             },
             onPointerUp: (event) {
-              if (_trackedPointer == event.pointer) {
-                if (_closingDragActive) {
-                  if (_closingDragDistance > 34 || _businessZoneController.value < .52) {
-                    _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 230), curve: Curves.easeOutCubic);
-                  } else {
-                    _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
-                  }
-                }
-                _trackedPointer = null; _pointerStart = null; _closingDragActive = false; _closingDragDistance = 0;
+              if (_closeSwipePointer == event.pointer) {
+                _closeSwipePointer = null; _closeSwipeStart = null; _closeSwipeHandled = false;
               }
             },
             onPointerCancel: (event) {
-              if (_trackedPointer == event.pointer) {
-                if (_closingDragActive) _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
-                _trackedPointer = null; _pointerStart = null; _closingDragActive = false; _closingDragDistance = 0;
+              if (_closeSwipePointer == event.pointer) {
+                _closeSwipePointer = null; _closeSwipeStart = null; _closeSwipeHandled = false;
               }
             },
             child: Stack(
@@ -262,11 +246,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     children: [
                       Positioned.fill(
                         child: AnimatedOpacity(
-                          opacity: 1 - _businessZoneController.value,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut,
+                          opacity: _businessZoneOpen ? 0 : 1,
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeInOutCubic,
                           child: IgnorePointer(
-                            ignoring: _businessZoneController.value > .08,
+                            ignoring: _businessZoneOpen,
                             child: _showGoals
                             ? _goalsCard(store, compact)
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -282,42 +266,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       Positioned.fill(
                         child: IgnorePointer(
-                          ignoring: _businessZoneController.value < .02,
-                          child: AnimatedBuilder(
-                            animation: _businessZoneController,
-                            builder: (context, _) {
-                              final progress = Curves.easeOutCubic.transform(_businessZoneController.value);
-                              if (progress <= .01) return const SizedBox.expand();
-                              final sigma = 7.0 * progress;
-                              return ClipRRect(
-                                borderRadius: BorderRadius.circular(22),
-                                child: BackdropFilter(
-                                  filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                                  child: Container(
-                                    color: Colors.black.withValues(alpha: .08 * progress),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          ignoring: _businessZoneController.value < .92,
-                          child: AnimatedBuilder(
-                            animation: _businessZoneController,
-                            builder: (context, child) {
-                              final progress = Curves.easeOutCubic.transform(_businessZoneController.value);
-                              return Opacity(
-                                opacity: progress,
-                                child: Transform.translate(
-                                  offset: Offset(0, (1 - progress) * 42),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: GlassCard(
+                          ignoring: !_businessZoneOpen,
+                          child: AnimatedOpacity(
+                            opacity: _businessZoneOpen ? 1 : 0,
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeInOutCubic,
+                            child: AnimatedSlide(
+                              offset: _businessZoneOpen ? Offset.zero : const Offset(0, .08),
+                              duration: const Duration(milliseconds: 240),
+                              curve: Curves.easeInOutCubic,
+                              child: GlassCard(
                                 radius: 22,
                                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
                                 child: Column(
@@ -326,7 +284,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     Center(
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
-                                        onTap: () => _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 230), curve: Curves.easeOutCubic),
+                                        onTap: () => setState(() => _businessZoneOpen = false),
+                                        onVerticalDragUpdate: (details) {
+                                          if (details.delta.dy < -1) {
+                                            setState(() => _businessZoneOpen = false);
+                                          }
+                                        },
                                         child: SizedBox(
                                           width: 64,
                                           height: 23,
@@ -388,6 +351,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                         ),
+                      ),
                       if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
                           bottom: 8,
@@ -412,34 +376,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 SizedBox(height: gap),
-                AnimatedBuilder(
-                  animation: _businessZoneController,
-                  builder: (context, _) => IgnorePointer(
-                    ignoring: _businessZoneController.value > .02,
-                    child: Opacity(
-                      opacity: 1 - _businessZoneController.value,
-                      child: Center(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic),
-                          onVerticalDragStart: (_) { _dragStartProgress = _businessZoneController.value; },
-                          onVerticalDragUpdate: (details) {
-                            _businessZoneController.value = (_businessZoneController.value - details.delta.dy / 240).clamp(0.0, 1.0).toDouble();
-                          },
-                          onVerticalDragEnd: (details) {
-                            if (_businessZoneController.value > .52 || (details.primaryVelocity ?? 0) < -90) {
-                              _businessZoneController.animateTo(1, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
-                            } else {
-                              _businessZoneController.animateBack(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
-                            }
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 7),
-                            child: SizedBox(
-                              width: 68,
-                              height: 12,
-                              child: CustomPaint(painter: _BusinessHandlePainter()),
-                            ),
+                AnimatedOpacity(
+                  opacity: _businessZoneOpen ? 0 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: IgnorePointer(
+                    ignoring: _businessZoneOpen,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _businessZoneOpen = true),
+                      onVerticalDragUpdate: (details) {
+                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
+                      },
+                      child: SizedBox(
+                        height: 30,
+                        child: Center(
+                          child: CustomPaint(
+                            size: const Size(58, 16),
+                            painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
                       ),
@@ -447,10 +400,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 AnimatedOpacity(
-                  opacity: 1 - _businessZoneController.value,
+                  opacity: _businessZoneOpen ? 0 : 1,
                   duration: const Duration(milliseconds: 260),
                   child: IgnorePointer(
-                    ignoring: _businessZoneController.value > .08,
+                    ignoring: _businessZoneOpen,
                     child: _showDiary || _showTools
                   ? Row(
                     children: [
@@ -773,7 +726,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
                 ),
               ),
-            ),
+              ),
           );
         },
       ),
@@ -918,10 +871,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       : store.tasks.where((task) => task.period == _period).toList())
       .where((task) => _period == 'day' || !task.completed)
       .toList()
-      ..sort((a, b) {
-        if (a.isPriority != b.isPriority) return a.isPriority ? -1 : 1;
-        return a.createdAt.compareTo(b.createdAt);
-      });
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return GlassCard(
       radius: 22,
       padding: EdgeInsets.all(compact ? 11 : 14),
@@ -1082,39 +1032,53 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     var priority = false;
     DateTime? plannedStartAt;
     DateTime? plannedEndAt;
-    const periodKeys = ['day', 'week', 'month', 'year'];
-    const periodLabels = ['День', 'Неделя', 'Месяц', 'Год'];
 
     bool hasCalendarDate(DateTime? value) => value != null && value.year != 2000;
-    int? minutesOf(DateTime? value) => value == null ||
-        (value.year != 2000 && value.hour == 0 && value.minute == 0)
-        ? null : value.hour * 60 + value.minute;
+    int? minutesOf(DateTime? value) => value == null || (value.year != 2000 && value.hour == 0 && value.minute == 0) ? null : value.hour * 60 + value.minute;
 
     String dateLabel(DateTime? value) {
-      if (!hasCalendarDate(value)) return 'Не задана';
-      final day = value!.day.toString().padLeft(2, '0');
-      final month = value.month.toString().padLeft(2, '0');
-      return day + '.' + month + '.' + value.year.toString();
+      if (value == null || !hasCalendarDate(value)) return 'Не задана';
+      return '${value.day.toString().padLeft(2, '0')}.${value.month.toString().padLeft(2, '0')}.${value.year}';
     }
 
     String timeLabel(DateTime? value) {
-      final minutes = minutesOf(value);
-      if (minutes == null) return 'Не задано';
-      return (minutes ~/ 60).toString().padLeft(2, '0') + ':' +
-          (minutes % 60).toString().padLeft(2, '0');
+      if (value == null || (value.year != 2000 && value.hour == 0 && value.minute == 0)) return 'Выбрать время';
+      return '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
     }
 
-    Future<DateTime?> pickDate(BuildContext pickerContext, DateTime? current,
-        {required bool isEnd}) async {
+    Future<DateTime?> pickDate(
+      BuildContext pickerContext,
+      DateTime? current, {
+      required bool isEnd,
+    }) async {
       final initial = hasCalendarDate(current)
           ? current!
-          : (isEnd && hasCalendarDate(plannedStartAt) ? plannedStartAt! : DateTime.now());
+          : (isEnd && hasCalendarDate(plannedStartAt)
+              ? plannedStartAt!
+              : DateTime.now());
       final picked = await showDatePicker(
         context: pickerContext,
         initialDate: initial,
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
         helpText: isEnd ? 'Дата завершения' : 'Дата начала',
+        builder: (context, child) => Theme(
+          data: Theme.of(context).copyWith(
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              primary: VirilColors.ice,
+              surface: Color(0xFF090D13),
+              onSurface: VirilColors.text,
+            ),
+            datePickerTheme: const DatePickerThemeData(
+              backgroundColor: Color(0xFF090D13),
+              headerBackgroundColor: Color(0xFF202833),
+              headerForegroundColor: VirilColors.ice,
+            ),
+            dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF090D13)),
+          ),
+          child: child!,
+        ),
       );
       if (picked == null) return null;
       final minutes = minutesOf(current);
@@ -1123,15 +1087,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           minutes == null ? 0 : minutes % 60);
     }
 
-    Future<DateTime?> pickTime(BuildContext pickerContext, DateTime? current,
-        {required bool isEnd}) async {
+    Future<DateTime?> pickTime(
+      BuildContext pickerContext,
+      DateTime? current, {
+      required bool isEnd,
+    }) async {
       final existingMinutes = minutesOf(current);
+      final initialTime = TimeOfDay(
+        hour: existingMinutes == null ? (isEnd ? 10 : 9) : existingMinutes ~/ 60,
+        minute: existingMinutes == null ? 0 : existingMinutes % 60,
+      );
       final picked = await showTimePicker(
         context: pickerContext,
-        initialTime: TimeOfDay(
-          hour: existingMinutes == null ? (isEnd ? 10 : 9) : existingMinutes ~/ 60,
-          minute: existingMinutes == null ? 0 : existingMinutes % 60,
-        ),
+        initialTime: initialTime,
         helpText: isEnd ? 'ВРЕМЯ ЗАВЕРШЕНИЯ' : 'ВРЕМЯ НАЧАЛА',
         builder: (context, child) => Theme(
           data: Theme.of(context).copyWith(
@@ -1151,213 +1119,120 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       return DateTime(date.year, date.month, date.day, picked.hour, picked.minute);
     }
 
-    Widget dateTimeButton({required String title, required String value,
-        required IconData icon, required VoidCallback onPressed}) => Expanded(
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 9),
-          minimumSize: const Size(0, 48),
-          side: const BorderSide(color: VirilColors.line),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 13, color: VirilColors.ice),
-            const SizedBox(width: 4),
-            Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 9, color: VirilColors.muted))),
-          ]),
-          const SizedBox(height: 3),
-          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-        ]),
-      ),
-    );
-
     await showDialog<void>(
       context: context,
-      barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final media = MediaQuery.of(dialogContext);
-          const topOffset = 72.0;
-          final bottomInset = media.viewInsets.bottom;
-          final availableHeight = (media.size.height - topOffset - bottomInset - 12).clamp(220.0, media.size.height).toDouble();
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 100),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(top: topOffset, bottom: bottomInset + 12, left: 16, right: 16),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: availableHeight),
-                child: Material(
-                  color: VirilColors.stone,
-                  borderRadius: BorderRadius.circular(24),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(18, 16, 18, 8),
-                        child: Align(alignment: Alignment.centerLeft,
-                          child: Text('Новая цель', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900))),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-                          child: Column(mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                maxLength: 90,
-                decoration: const InputDecoration(
-                  hintText: 'Напиши свою цель',
-                  counterText: '',
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        builder: (context, setDialogState) => MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: AlertDialog(
+          backgroundColor: const Color(0xFF090D13),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0xFF303A46), width: 1),
+          ),
+          title: const Text('Новая цель'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  maxLength: 90,
+                  decoration: const InputDecoration(hintText: 'Напиши свою цель'),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(flex: 5, child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    color: VirilColors.stoneLight.withValues(alpha: .45),
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: VirilColors.line),
+                const SizedBox(height: 12),
+                const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
+                const SizedBox(height: 7),
+                _GoalCycleSelector(
+                  label: 'ПЕРИОД',
+                  value: _periods[goalPeriod]!,
+                  onTap: () => setDialogState(() {
+                    const order = ['day', 'week', 'month', 'year'];
+                    goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
+                  }),
+                ),
+                if (goalPeriod == 'day') ...[
+                  const SizedBox(height: 10),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: priority,
+                    activeColor: VirilColors.gold,
+                    title: const Text('Главная приоритетная цель', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                    subtitle: const Text('Будет выделена в списке дня', style: TextStyle(fontSize: 10, color: VirilColors.muted)),
+                    onChanged: (value) => setDialogState(() => priority = value),
                   ),
-                  child: Row(children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 25, height: 34),
+                ],
+                const SizedBox(height: 14),
+                const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
+                  style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                Column(
+                  children: [
+                    _GoalDeadlineButton(
+                      icon: Icons.play_arrow_rounded, label: 'Дата начала',
+                      value: dateLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.schedule_rounded, label: 'Время начала',
+                      value: timeLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.flag_outlined, label: 'Дата завершения',
+                      value: dateLabel(plannedEndAt),
+                      onTap: () async {
+                        final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
+                        if (picked != null) setDialogState(() => plannedEndAt = picked);
+                      },
+                    ),
+                    const SizedBox(height: 7),
+                    _GoalDeadlineButton(
+                      icon: Icons.alarm_rounded, label: 'Время завершения',
+                      value: timeLabel(plannedEndAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
+                        if (picked != null) setDialogState(() => plannedEndAt = picked);
+                      },
+                    ),
+                  ],
+                ),
+                  if (plannedStartAt != null || plannedEndAt != null)
+                    TextButton.icon(
                       onPressed: () => setDialogState(() {
-                        final index = periodKeys.indexOf(goalPeriod);
-                        goalPeriod = periodKeys[(index - 1 + periodKeys.length) % periodKeys.length];
+                        plannedStartAt = null;
+                        plannedEndAt = null;
                       }),
-                      icon: const Icon(Icons.chevron_left_rounded, size: 19),
+                      icon: const Icon(Icons.close_rounded, size: 15),
+                      label: const Text('Очистить сроки'),
                     ),
-                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Text('ПЕРИОД', style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: .7)),
-                      Text(periodLabels[periodKeys.indexOf(goalPeriod)],
-                        maxLines: 1, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-                    ])),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 25, height: 34),
-                      onPressed: () => setDialogState(() {
-                        final index = periodKeys.indexOf(goalPeriod);
-                        goalPeriod = periodKeys[(index + 1) % periodKeys.length];
-                      }),
-                      icon: const Icon(Icons.chevron_right_rounded, size: 19),
-                    ),
-                  ]),
-                )),
-                const SizedBox(width: 6),
-                Expanded(flex: 4, child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    color: VirilColors.stoneLight.withValues(alpha: .45),
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: VirilColors.line),
-                  ),
-                  child: Row(children: [
-                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Text('НАГРАДА', style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: .5)),
-                      Text(reward.toString() + ' XP',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: VirilColors.ice)),
-                    ])),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 28, height: 34),
-                      onPressed: () => setDialogState(() => reward = reward == 5 ? 10 : 5),
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                      tooltip: 'Переключить 5 / 10 XP',
-                    ),
-                  ]),
-                )),
-                const SizedBox(width: 6),
-                Expanded(flex: 4, child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    color: VirilColors.stoneLight.withValues(alpha: .45),
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: VirilColors.line),
-                  ),
-                  child: Row(children: [
-                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('ПРИОРИТЕТ', style: TextStyle(fontSize: 7.5, color: VirilColors.muted, letterSpacing: 0)),
-                      Text(priority && goalPeriod == 'day' ? 'Включён' : 'Выкл.',
-                        maxLines: 1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
-                    ])),
-                    SizedBox(width: 30, height: 34, child: FittedBox(
-                      fit: BoxFit.contain,
-                      alignment: Alignment.centerRight,
-                      child: Switch(
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        value: priority,
-                        activeColor: VirilColors.gold,
-                        onChanged: goalPeriod == 'day'
-                            ? (value) => setDialogState(() => priority = value) : null,
-                      ),
-                    )),
-                  ]),
-                )),
-              ]),
-              const SizedBox(height: 12),
-              Row(children: [
-                dateTimeButton(title: 'ДАТА НАЧАЛА', value: dateLabel(plannedStartAt),
-                  icon: Icons.play_arrow_rounded, onPressed: () async {
-                    final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
-                    if (picked != null) setDialogState(() => plannedStartAt = picked);
-                  }),
-                const SizedBox(width: 7),
-                dateTimeButton(title: 'ДАТА ЗАВЕРШЕНИЯ', value: dateLabel(plannedEndAt),
-                  icon: Icons.flag_outlined, onPressed: () async {
-                    final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
-                    if (picked != null) setDialogState(() => plannedEndAt = picked);
-                  }),
-              ]),
-              const SizedBox(height: 7),
-              Row(children: [
-                dateTimeButton(title: 'ВРЕМЯ НАЧАЛА', value: timeLabel(plannedStartAt),
-                  icon: Icons.schedule_rounded, onPressed: () async {
-                    final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
-                    if (picked != null) setDialogState(() => plannedStartAt = picked);
-                  }),
-                const SizedBox(width: 7),
-                dateTimeButton(title: 'ВРЕМЯ ЗАВЕРШЕНИЯ', value: timeLabel(plannedEndAt),
-                  icon: Icons.alarm_rounded, onPressed: () async {
-                    final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
-                    if (picked != null) setDialogState(() => plannedEndAt = picked);
-                  }),
-              ]),
-              if (plannedStartAt != null || plannedEndAt != null)
-                Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2)),
-                  onPressed: () => setDialogState(() {
-                    plannedStartAt = null;
-                    plannedEndAt = null;
-                  }),
-                  icon: const Icon(Icons.close_rounded, size: 13),
-                  label: const Text('Очистить сроки', style: TextStyle(fontSize: 10)),
-                )),
-                          ]),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                const SizedBox(height: 5),
+                const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
+                  style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                const SizedBox(height: 12),
+                const Text('НАГРАДА', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+                const SizedBox(height: 6),
+                _GoalCycleSelector(
+                  label: 'НАГРАДА',
+                  value: '$reward XP',
+                  onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5),
+                ),
+              ],
+            ),
+          ),
+          actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
             FilledButton(
               onPressed: () async {
@@ -1365,15 +1240,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 final startHasDate = hasCalendarDate(plannedStartAt);
                 final endHasDate = hasCalendarDate(plannedEndAt);
                 if (startHasDate && endHasDate &&
-                    plannedEndAt!.isBefore(DateTime(plannedStartAt!.year,
-                      plannedStartAt!.month, plannedStartAt!.day))) {
+                    plannedEndAt!.isBefore(DateTime(plannedStartAt!.year, plannedStartAt!.month, plannedStartAt!.day))) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Дата завершения не может быть раньше даты начала')),
                   );
                   return;
                 }
-                if (!startHasDate && !endHasDate &&
-                    plannedStartAt != null && plannedEndAt != null &&
+                if (!startHasDate && !endHasDate && plannedStartAt != null && plannedEndAt != null &&
                     !plannedEndAt!.isAfter(plannedStartAt!)) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Время завершения должно быть позже времени начала')),
@@ -1381,26 +1254,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   return;
                 }
                 FocusScope.of(dialogContext).unfocus();
-                await Future<void>.delayed(const Duration(milliseconds: 180));
+                await Future<void>.delayed(const Duration(milliseconds: 220));
                 await VirilStore.instance.addTask(
-                  controller.text, 'Личная цель', period: goalPeriod,
-                  xpReward: reward, isPriority: goalPeriod == 'day' && priority,
-                  plannedStartAt: plannedStartAt, plannedEndAt: plannedEndAt,
+                  controller.text, 'Личная цель', period: goalPeriod, xpReward: reward,
+                  isPriority: goalPeriod == 'day' && priority,
+                  plannedStartAt: plannedStartAt,
+                  plannedEndAt: plannedEndAt,
                 );
                 if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
               child: const Text('Добавить'),
             ),
-
-                        ]),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+          ],
+        ),
+          ),
       ),
     );
     controller.dispose();
@@ -1720,23 +1587,6 @@ class _SideRailButton extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _BusinessHandlePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFD7E0E9)..style = PaintingStyle.fill..isAntiAlias = true;
-    final path = Path()
-      ..moveTo(0, size.height * .43)
-      ..quadraticBezierTo(size.width * .42, size.height * .25, size.width * .88, size.height * .25)
-      ..lineTo(size.width, size.height * .5)
-      ..lineTo(size.width * .88, size.height * .75)
-      ..quadraticBezierTo(size.width * .42, size.height * .75, 0, size.height * .57)
-      ..close();
-    canvas.drawPath(path, paint);
-  }
-  @override
-  bool shouldRepaint(covariant _BusinessHandlePainter oldDelegate) => false;
 }
 
 class _HomeQuickRail extends StatelessWidget {
@@ -2324,4 +2174,84 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
       ],
     ),
   );
+}
+
+
+class _GoalCycleSelector extends StatelessWidget {
+  const _GoalCycleSelector({required this.label, required this.value, required this.onTap});
+  final String label, value;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent, borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12), onTap: onTap,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
+          border: Border.all(color: const Color(0xFF3B4653)),
+        ),
+        child: Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(color: VirilColors.muted,
+            fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1))),
+          Text(value, style: const TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 8),
+          const Icon(Icons.autorenew_rounded, color: VirilColors.muted, size: 17),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _GoalDeadlineButton extends StatelessWidget {
+  const _GoalDeadlineButton({required this.icon, required this.label, required this.value, required this.onTap});
+  final IconData icon;
+  final String label, value;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent, borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12), onTap: onTap,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
+          border: Border.all(color: const Color(0xFF3B4653)),
+        ),
+        child: Row(children: [
+          Icon(icon, color: VirilColors.ice, size: 18),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+          Text(value, style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
+          const SizedBox(width: 5),
+          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 18),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _BusinessZoneHandlePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: .88)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.1
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      ..moveTo(2, size.height - 2)
+      ..quadraticBezierTo(size.width * .24, 1, size.width * .5, size.height * .58)
+      ..quadraticBezierTo(size.width * .76, 1, size.width - 2, size.height - 2);
+    canvas.drawPath(path, paint);
+  }
+  @override
+  bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
