@@ -27,13 +27,28 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    if (SupabaseService.isInitialized) {
+    _prepareAccount();
+  }
+
+  bool _initializing = true;
+
+  Future<void> _prepareAccount() async {
+    if (mounted) setState(() { _initializing = true; _notice = null; });
+    try {
+      await SupabaseService.initialize();
+      if (!mounted) return;
+      await _authSubscription?.cancel();
+      if (!mounted) return;
       _authSubscription = SupabaseService.client.auth.onAuthStateChange.listen((state) {
         if (_awaitingGoogle && state.event == AuthChangeEvent.signedIn && mounted) {
           _awaitingGoogle = false;
           Navigator.of(context).pop(true);
         }
       });
+    } catch (_) {
+      // Keep the account screen available for a retry.
+    } finally {
+      if (mounted) setState(() => _initializing = false);
     }
   }
 
@@ -81,9 +96,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45),
                   ),
                   const SizedBox(height: 24),
-                  if (!SupabaseService.isInitialized)
-                    _message('Сервис авторизации пока недоступен. Проверь подключение и попробуй снова.', isError: true)
-                  else ...[
+                  if (_initializing)
+                    const Center(child: CircularProgressIndicator())
+                  else if (!SupabaseService.isInitialized) ...[
+                    _message('Сервис авторизации пока недоступен. Проверь подключение и попробуй снова.', isError: true),
+                    TextButton(onPressed: _prepareAccount, child: const Text('Повторить')),
+                  ] else ...[
                     OutlinedButton.icon(
                       onPressed: _isBusy ? null : _signInWithGoogle,
                       icon: const Icon(Icons.g_mobiledata_rounded, size: 27),
