@@ -275,8 +275,8 @@ class VirilStore extends ChangeNotifier {
     final makePriority = !_tasks[index].isPriority;
     _tasks = _tasks.map((task) => task.period == period && (period != 'day' || task.dayKey == key)
       ? task.copyWith(isPriority: makePriority && task.id == id) : task).toList();
-    await _saveTasks();
     notifyListeners();
+    await _saveTasks();
   }
   Future<void> toggleTask(String id) async {
     await initialize();
