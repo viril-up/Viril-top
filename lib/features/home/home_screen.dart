@@ -391,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 30,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(58, 16),
+                            size: const Size(96, 12),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -2240,16 +2240,20 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = Colors.white.withValues(alpha: .88)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.1
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..style = PaintingStyle.fill;
+    final mid = size.height * .58;
     final path = Path()
-      ..moveTo(2, size.height * .72)
-      ..lineTo(size.width * .42, size.height * .72)
-      ..quadraticBezierTo(size.width * .5, size.height * .28,
-          size.width * .58, size.height * .72)
-      ..lineTo(size.width - 2, size.height * .72);
+      ..moveTo(0, mid)
+      ..lineTo(size.width * .42, mid)
+      ..lineTo(size.width * .5, size.height * .22)
+      ..lineTo(size.width * .58, mid)
+      ..lineTo(size.width, mid)
+      ..lineTo(size.width, mid + 1.5)
+      ..lineTo(size.width * .57, mid + 1.5)
+      ..lineTo(size.width * .5, size.height * .22 + 1.5)
+      ..lineTo(size.width * .43, mid + 1.5)
+      ..lineTo(0, mid + 1.5)
+      ..close();
     canvas.drawPath(path, paint);
   }
   @override
