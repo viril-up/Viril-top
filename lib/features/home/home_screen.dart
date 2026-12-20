@@ -1145,16 +1145,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: const InputDecoration(hintText: 'Напиши свою цель'),
                 ),
                 const SizedBox(height: 12),
-                const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                const SizedBox(height: 7),
-                _GoalCycleSelector(
-                  label: 'ПЕРИОД',
-                  value: _periods[goalPeriod]!,
-                  onTap: () => setDialogState(() {
-                    const order = ['day', 'week', 'month', 'year'];
-                    goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
-                  }),
-                ),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
+                    const SizedBox(height: 7),
+                    _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
+                      onTap: () => setDialogState(() {
+                        const order = ['day', 'week', 'month', 'year'];
+                        goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
+                      })),
+                  ])),
+                  const SizedBox(width: 8),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Награда', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
+                    const SizedBox(height: 7),
+                    _GoalCycleSelector(label: 'XP', value: '$reward XP',
+                      onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5)),
+                  ])),
+                ]),
                 if (goalPeriod == 'day') ...[
                   const SizedBox(height: 10),
                   SwitchListTile.adaptive(
@@ -1170,45 +1178,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                Column(
-                  children: [
-                    _GoalDeadlineButton(
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.play_arrow_rounded, label: 'Дата начала',
                       value: dateLabel(plannedStartAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
                         if (picked != null) setDialogState(() => plannedStartAt = picked);
                       },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
-                      icon: Icons.schedule_rounded, label: 'Время начала',
-                      value: timeLabel(plannedStartAt),
-                      onTap: () async {
-                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
-                        if (picked != null) setDialogState(() => plannedStartAt = picked);
-                      },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
+                    ),),
+                  const SizedBox(width: 8),
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.flag_outlined, label: 'Дата завершения',
                       value: dateLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
                         if (picked != null) setDialogState(() => plannedEndAt = picked);
                       },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
+                    ),),
+                ]),
+                const SizedBox(height: 7),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _GoalDeadlineButton(
+                      icon: Icons.schedule_rounded, label: 'Время начала',
+                      value: timeLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),),
+                  const SizedBox(width: 8),
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.alarm_rounded, label: 'Время завершения',
                       value: timeLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
                         if (picked != null) setDialogState(() => plannedEndAt = picked);
                       },
-                    ),
-                  ],
-                ),
+                    ),),
+                ]),
                   if (plannedStartAt != null || plannedEndAt != null)
                     TextButton.icon(
                       onPressed: () => setDialogState(() {
@@ -1221,14 +1229,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 5),
                 const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
                   style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-                const SizedBox(height: 12),
-                const Text('НАГРАДА', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
-                const SizedBox(height: 6),
-                _GoalCycleSelector(
-                  label: 'НАГРАДА',
-                  value: '$reward XP',
-                  onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5),
-                ),
               ],
             ),
           ),
@@ -2187,7 +2187,7 @@ class _GoalCycleSelector extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(12), onTap: onTap,
       child: Ink(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -2196,10 +2196,10 @@ class _GoalCycleSelector extends StatelessWidget {
         ),
         child: Row(children: [
           Expanded(child: Text(label, style: const TextStyle(color: VirilColors.muted,
-            fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1))),
-          Text(value, style: const TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w900)),
-          const SizedBox(width: 8),
-          const Icon(Icons.autorenew_rounded, color: VirilColors.muted, size: 17),
+            fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .3))),
+          Text(value, style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 3),
+          const Icon(Icons.autorenew_rounded, color: VirilColors.muted, size: 14),
         ]),
       ),
     ),
@@ -2214,23 +2214,21 @@ class _GoalDeadlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.transparent, borderRadius: BorderRadius.circular(12),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12), onTap: onTap,
+    child: InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap,
       child: Ink(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
             colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
-          border: Border.all(color: const Color(0xFF3B4653)),
-        ),
-        child: Row(children: [
-          Icon(icon, color: VirilColors.ice, size: 18),
-          const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-          Text(value, style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
-          const SizedBox(width: 5),
-          const Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 18),
+          border: Border.all(color: const Color(0xFF3B4653))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, color: VirilColors.ice, size: 15),
+            const SizedBox(width: 4),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700))),
+          ]),
+          const SizedBox(height: 3),
+          Text(value, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
         ]),
       ),
     ),
@@ -2247,9 +2245,11 @@ class _BusinessZoneHandlePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final path = Path()
-      ..moveTo(2, size.height - 2)
-      ..quadraticBezierTo(size.width * .24, 1, size.width * .5, size.height * .58)
-      ..quadraticBezierTo(size.width * .76, 1, size.width - 2, size.height - 2);
+      ..moveTo(2, size.height * .72)
+      ..lineTo(size.width * .42, size.height * .72)
+      ..quadraticBezierTo(size.width * .5, size.height * .28,
+          size.width * .58, size.height * .72)
+      ..lineTo(size.width - 2, size.height * .72);
     canvas.drawPath(path, paint);
   }
   @override

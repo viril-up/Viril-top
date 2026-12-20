@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/viril_staggered_list.dart';
+import '../../core/widgets/glass_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/data/viril_store.dart';
@@ -40,42 +41,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           _profileCover(profile, stats, league),
           const SizedBox(height: 14),
-          _FutureProfileTile(
-            icon: Icons.chat_bubble_rounded,
-            title: 'Личные сообщения',
-            accent: VirilColors.ice,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CommunityScreen(initialTab: 0)),
-            ),
-          ),
-          const SizedBox(height: 5),
-          _leagueCard(context, stats, league),
+          Row(children: [
+            Expanded(child: _ProfileQuickAction(icon: Icons.chat_bubble_rounded, title: 'Личные сообщения',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CommunityScreen(initialTab: 0))))),
+            const SizedBox(width: 8),
+            Expanded(child: _ProfileQuickAction(icon: Icons.emoji_events_rounded, title: 'Глобальная лига',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GlobalLeagueScreen())))),
+            const SizedBox(width: 8),
+            Expanded(child: _ProfileQuickAction(icon: Icons.shopping_bag_rounded, title: 'Магазин',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VirilStoreScreen())))),
+            const SizedBox(width: 8),
+            Expanded(child: _ProfileQuickAction(icon: Icons.sports_esports_rounded, title: 'Мотивационная игра',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MotivationGameScreen())))),
+          ]),
           const SizedBox(height: 12),
           _FutureProfileTile(
-            icon: Icons.shopping_bag_rounded,
-            title: 'Магазин',
-            
-            accent: VirilColors.gold,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VirilStoreScreen())),
-          ),
-          const SizedBox(height: 4),
-          _FutureProfileTile(
-            icon: Icons.emoji_events_rounded,
-            title: 'Мотивационная игра',
-            
-            accent: VirilColors.gold,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MotivationGameScreen())),
-          ),
-          _FutureProfileTile(
-            icon: Icons.redeem_rounded,
-            title: 'Пригласить друга +',
-            accent: VirilColors.ice,
-            compact: true,
+            icon: Icons.redeem_rounded, title: 'Пригласить друга +', accent: VirilColors.ice,
+            compact: false,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InviteFriendScreen())),
           ),
-          const SizedBox(height: 16),
-          _sectionLabel('ТВОЙ ПРОФИЛЬ'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _ActionTile(
             icon: profile.isSignedIn ? Icons.verified_user_rounded : Icons.person_add_alt_1_rounded,
             title: profile.isSignedIn ? 'Аккаунт подключён' : 'Войти / зарегистрироваться',
@@ -92,9 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'Написать команде Viril', onTap: () => _openSupport(context)),
           _ActionTile(icon: Icons.send_rounded, title: 'Менеджер TG',
             subtitle: '@Virilgo', onTap: () => _openTelegram(context)),
-          const SizedBox(height: 16),
-          _sectionLabel('ИНФОРМАЦИЯ'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _ActionTile(
             icon: Icons.shield_outlined,
             title: 'Конфиденциальность',
@@ -611,16 +594,23 @@ class _LeagueValue extends StatelessWidget {
 }
 class _ActionTile extends StatelessWidget {
   const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon; final String title, subtitle; final VoidCallback onTap;
-  @override Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: VirilColors.line)),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17), child: ListTile(onTap: onTap, contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-      leading: Icon(icon, color: VirilColors.gold, size: 23),
-      title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted))),
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
+        child: GlassCard(radius: 17, padding: EdgeInsets.zero,
+          child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+            leading: Icon(icon, color: VirilColors.gold, size: 23),
+            title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
+        ),
+      ),
+    ),
   );
 }
 
@@ -944,22 +934,39 @@ class _FutureProfileTile extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
   final bool compact;
-
-  @override Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: accent.withValues(alpha: .28))),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(16),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(16),
-        child: Padding(padding: EdgeInsets.symmetric(horizontal: 13, vertical: compact ? 8 : 11), child: Row(children: [
-          Container(width: compact ? 34 : 39, height: compact ? 34 : 39,
-            decoration: BoxDecoration(color: accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, color: accent, size: compact ? 19 : 21)),
-          const SizedBox(width: 11),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900))),
-          Icon(Icons.chevron_right_rounded, color: accent, size: 20),
-        ])),
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
+        child: GlassCard(radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
+          child: Row(children: [
+            Icon(icon, color: accent, size: 25),
+            const SizedBox(width: 14),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+            Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 20),
+          ]),
+        ),
       ),
     ),
+  );
+}
+
+class _ProfileQuickAction extends StatelessWidget {
+  const _ProfileQuickAction({required this.icon, required this.title, required this.onTap});
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: title, button: true,
+    child: Tooltip(message: title, child: AspectRatio(
+      aspectRatio: 1,
+      child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(16),
+        child: InkWell(borderRadius: BorderRadius.circular(16), onTap: onTap,
+          child: GlassCard(radius: 16, padding: EdgeInsets.zero,
+            child: Center(child: Icon(icon, color: VirilColors.gold, size: 27)))),
+      ),
+    )),
   );
 }

@@ -336,9 +336,9 @@ class _MarketLinePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round);
     for (var i = 0; i < points.length; i++) {
       final isSelected = dates[i].year == selected.year && dates[i].month == selected.month && dates[i].day == selected.day;
-      canvas.drawCircle(points[i], isSelected ? 5 : 2.4, Paint()..color = isSelected ? VirilColors.lava : VirilColors.chartBlueLight);
+      canvas.drawCircle(points[i], isSelected ? 5 : 2.4, Paint()..color = isSelected ? VirilColors.chartBlueLight : VirilColors.chartBlue);
       if (isSelected) canvas.drawCircle(points[i], 8, Paint()
-        ..color = VirilColors.gold.withValues(alpha: .18)..style = PaintingStyle.stroke..strokeWidth = 2);
+        ..color = VirilColors.chartBlueLight.withValues(alpha: .25)..style = PaintingStyle.stroke..strokeWidth = 2);
     }
     final labelCount = math.min(monthly ? 12 : 7, dates.length);
     for (var i = 0; i < labelCount; i++) {
