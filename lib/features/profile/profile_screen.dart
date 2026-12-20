@@ -71,14 +71,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? _manageAccount(context)
                 : _openAuth(context),
           ),
-          _ActionTile(icon: Icons.quiz_outlined, title: 'Ответы на вопросы',
+          _ActionTile(compact: true, icon: Icons.quiz_outlined, title: 'Ответы на вопросы',
             subtitle: 'Всё, что нужно знать о приложении', onTap: () => _openFaq(context)),
-          _ActionTile(icon: Icons.support_agent_rounded, title: 'Поддержка',
+          _ActionTile(compact: true, icon: Icons.support_agent_rounded, title: 'Поддержка',
             subtitle: 'Написать команде Viril', onTap: () => _openSupport(context)),
-          _ActionTile(icon: Icons.send_rounded, title: 'Менеджер TG',
+          _ActionTile(compact: true, icon: Icons.send_rounded, title: 'Менеджер TG',
             subtitle: '@Virilgo', onTap: () => _openTelegram(context)),
           const SizedBox(height: 6),
-          _ActionTile(
+          _ActionTile(compact: true, 
             icon: Icons.shield_outlined,
             title: 'Конфиденциальность',
             subtitle: 'Политики, соглашения и правила Viril',
@@ -86,7 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               MaterialPageRoute(builder: (_) => const _PrivacyCenterScreen()),
             ),
           ),
-          _ActionTile(
+          _ActionTile(compact: true, 
             icon: Icons.info_outline_rounded,
             title: 'О приложении',
             subtitle: 'Назначение, возраст и сведения о Viril',
@@ -593,7 +593,8 @@ class _LeagueValue extends StatelessWidget {
   ]));
 }
 class _ActionTile extends StatelessWidget {
-  const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap, this.compact = false});
+  final bool compact;
   final IconData icon;
   final String title, subtitle;
   final VoidCallback onTap;
@@ -602,12 +603,12 @@ class _ActionTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(radius: 17, padding: EdgeInsets.zero,
+        child: GlassCard(developmentPalette: true, radius: 17, padding: EdgeInsets.zero,
           child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
             leading: Icon(icon, color: VirilColors.gold, size: 23),
             title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
-            trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
+            trailing: compact ? null : const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
         ),
       ),
     ),
@@ -939,7 +940,7 @@ class _FutureProfileTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
+        child: GlassCard(developmentPalette: true, radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
           child: Row(children: [
             Icon(icon, color: accent, size: 25),
             const SizedBox(width: 14),

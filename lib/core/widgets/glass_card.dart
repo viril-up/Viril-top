@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 /// Deep graphite smoke surface with a restrained top edge that dissolves downward.
 class GlassCard extends StatelessWidget {
-  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.margin, this.radius = 20});
+  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.margin, this.radius = 20, this.developmentPalette = false});
   final Widget child;
   final EdgeInsets padding;
   final EdgeInsets? margin;
   final double radius;
+  final bool developmentPalette;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -16,11 +17,14 @@ class GlassCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: [0, .16, .48, .78, 1],
-          colors: [
+          colors: developmentPalette ? const [
+            Color(0x8050647A), Color(0x60404E64), Color(0x40263145),
+            Color(0x20151C2A), Color(0x10080D17),
+          ] : const [
             Color(0x783A3F47),
             Color(0x5030363F),
             Color(0x30202730),

@@ -391,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 30,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(58, 16),
+                            size: const Size(96, 12),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -871,7 +871,10 @@ class _HomeScreenState extends State<HomeScreen> {
       : store.tasks.where((task) => task.period == _period).toList())
       .where((task) => _period == 'day' || !task.completed)
       .toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      ..sort((a, b) {
+        if (a.isPriority != b.isPriority) return a.isPriority ? -1 : 1;
+        return a.createdAt.compareTo(b.createdAt);
+      });
     return GlassCard(
       radius: 22,
       padding: EdgeInsets.all(compact ? 11 : 14),
@@ -1132,7 +1135,15 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(22),
             side: const BorderSide(color: Color(0xFF303A46), width: 1),
           ),
-          title: const Text('Новая цель'),
+          title: Row(children: [
+            const Expanded(child: Text('Новая цель')),
+            IconButton(
+              tooltip: priority ? 'Снять приоритет' : 'Сделать приоритетной',
+              onPressed: () => setDialogState(() => priority = !priority),
+              icon: Icon(priority ? Icons.star_rounded : Icons.star_border_rounded,
+                color: priority ? VirilColors.gold : VirilColors.muted, size: 28),
+            ),
+          ]),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1163,17 +1174,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5)),
                   ])),
                 ]),
-                if (goalPeriod == 'day') ...[
-                  const SizedBox(height: 10),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    value: priority,
-                    activeColor: VirilColors.gold,
-                    title: const Text('Главная приоритетная цель', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                    subtitle: const Text('Будет выделена в списке дня', style: TextStyle(fontSize: 10, color: VirilColors.muted)),
-                    onChanged: (value) => setDialogState(() => priority = value),
-                  ),
-                ],
                 const SizedBox(height: 14),
                 const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
@@ -1257,7 +1257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 await Future<void>.delayed(const Duration(milliseconds: 220));
                 await VirilStore.instance.addTask(
                   controller.text, 'Личная цель', period: goalPeriod, xpReward: reward,
-                  isPriority: goalPeriod == 'day' && priority,
+                  isPriority: priority,
                   plannedStartAt: plannedStartAt,
                   plannedEndAt: plannedEndAt,
                 );
@@ -1981,10 +1981,6 @@ class _GoalTileState extends State<_GoalTile> {
           child: Text('${widget.number}', style: const TextStyle(
             color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
         ),
-        if (task.isPriority) const Padding(
-          padding: EdgeInsets.only(right: 3),
-          child: Icon(Icons.star_rounded, color: VirilColors.gold, size: 17),
-        ),
         Semantics(
           button: true,
           label: completedVisual ? 'План выполнен' : 'Отметить план выполненным',
@@ -2040,7 +2036,7 @@ class _GoalTileState extends State<_GoalTile> {
             ],
           ],
         )),
-        if (task.period == 'day') IconButton(
+        IconButton(
           visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints.tightFor(width: 28, height: 30),
           padding: EdgeInsets.zero,
@@ -2240,16 +2236,20 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = Colors.white.withValues(alpha: .88)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.1
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..style = PaintingStyle.fill;
+    final mid = size.height * .58;
     final path = Path()
-      ..moveTo(2, size.height * .72)
-      ..lineTo(size.width * .42, size.height * .72)
-      ..quadraticBezierTo(size.width * .5, size.height * .28,
-          size.width * .58, size.height * .72)
-      ..lineTo(size.width - 2, size.height * .72);
+      ..moveTo(0, mid)
+      ..lineTo(size.width * .42, mid)
+      ..lineTo(size.width * .5, size.height * .22)
+      ..lineTo(size.width * .58, mid)
+      ..lineTo(size.width, mid)
+      ..lineTo(size.width, mid + 1.5)
+      ..lineTo(size.width * .57, mid + 1.5)
+      ..lineTo(size.width * .5, size.height * .22 + 1.5)
+      ..lineTo(size.width * .43, mid + 1.5)
+      ..lineTo(0, mid + 1.5)
+      ..close();
     canvas.drawPath(path, paint);
   }
   @override
