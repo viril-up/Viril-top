@@ -83,7 +83,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         return VirilStaggeredList(pageIndex: 3, 
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
           children: [
-            GlassCard(developmentPalette: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 const Expanded(child: Text('Динамика развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
                 Text('${store.todayPercent}% сегодня', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
