@@ -1981,10 +1981,6 @@ class _GoalTileState extends State<_GoalTile> {
           child: Text('${widget.number}', style: const TextStyle(
             color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
         ),
-        if (task.isPriority) const Padding(
-          padding: EdgeInsets.only(right: 3),
-          child: Icon(Icons.star_rounded, color: VirilColors.gold, size: 17),
-        ),
         Semantics(
           button: true,
           label: completedVisual ? 'План выполнен' : 'Отметить план выполненным',
