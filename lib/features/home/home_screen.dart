@@ -1145,16 +1145,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: const InputDecoration(hintText: 'Напиши свою цель'),
                 ),
                 const SizedBox(height: 12),
-                const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                const SizedBox(height: 7),
-                _GoalCycleSelector(
-                  label: 'ПЕРИОД',
-                  value: _periods[goalPeriod]!,
-                  onTap: () => setDialogState(() {
-                    const order = ['day', 'week', 'month', 'year'];
-                    goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
-                  }),
-                ),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
+                    const SizedBox(height: 7),
+                    _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
+                      onTap: () => setDialogState(() {
+                        const order = ['day', 'week', 'month', 'year'];
+                        goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
+                      })),
+                  ])),
+                  const SizedBox(width: 8),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Награда', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
+                    const SizedBox(height: 7),
+                    _GoalCycleSelector(label: 'XP', value: '$reward XP',
+                      onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5)),
+                  ])),
+                ]),
                 if (goalPeriod == 'day') ...[
                   const SizedBox(height: 10),
                   SwitchListTile.adaptive(
@@ -1170,45 +1178,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                Column(
-                  children: [
-                    _GoalDeadlineButton(
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.play_arrow_rounded, label: 'Дата начала',
                       value: dateLabel(plannedStartAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
                         if (picked != null) setDialogState(() => plannedStartAt = picked);
                       },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
-                      icon: Icons.schedule_rounded, label: 'Время начала',
-                      value: timeLabel(plannedStartAt),
-                      onTap: () async {
-                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
-                        if (picked != null) setDialogState(() => plannedStartAt = picked);
-                      },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
+                    ),),
+                  const SizedBox(width: 8),
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.flag_outlined, label: 'Дата завершения',
                       value: dateLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
                         if (picked != null) setDialogState(() => plannedEndAt = picked);
                       },
-                    ),
-                    const SizedBox(height: 7),
-                    _GoalDeadlineButton(
+                    ),),
+                ]),
+                const SizedBox(height: 7),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _GoalDeadlineButton(
+                      icon: Icons.schedule_rounded, label: 'Время начала',
+                      value: timeLabel(plannedStartAt),
+                      onTap: () async {
+                        final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
+                        if (picked != null) setDialogState(() => plannedStartAt = picked);
+                      },
+                    ),),
+                  const SizedBox(width: 8),
+                  Expanded(child: _GoalDeadlineButton(
                       icon: Icons.alarm_rounded, label: 'Время завершения',
                       value: timeLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
                         if (picked != null) setDialogState(() => plannedEndAt = picked);
                       },
-                    ),
-                  ],
-                ),
+                    ),),
+                ]),
                   if (plannedStartAt != null || plannedEndAt != null)
                     TextButton.icon(
                       onPressed: () => setDialogState(() {
@@ -1221,14 +1229,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 5),
                 const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
                   style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-                const SizedBox(height: 12),
-                const Text('НАГРАДА', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
-                const SizedBox(height: 6),
-                _GoalCycleSelector(
-                  label: 'НАГРАДА',
-                  value: '$reward XP',
-                  onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5),
-                ),
               ],
             ),
           ),
