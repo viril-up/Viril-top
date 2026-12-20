@@ -594,16 +594,23 @@ class _LeagueValue extends StatelessWidget {
 }
 class _ActionTile extends StatelessWidget {
   const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon; final String title, subtitle; final VoidCallback onTap;
-  @override Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: VirilColors.line)),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17), child: ListTile(onTap: onTap, contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-      leading: Icon(icon, color: VirilColors.gold, size: 23),
-      title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted))),
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
+        child: GlassCard(radius: 17, padding: EdgeInsets.zero,
+          child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+            leading: Icon(icon, color: VirilColors.gold, size: 23),
+            title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
+        ),
+      ),
+    ),
   );
 }
 
@@ -927,21 +934,19 @@ class _FutureProfileTile extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
   final bool compact;
-
-  @override Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: accent.withValues(alpha: .28))),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(16),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(16),
-        child: Padding(padding: EdgeInsets.symmetric(horizontal: 13, vertical: compact ? 8 : 11), child: Row(children: [
-          Container(width: compact ? 34 : 39, height: compact ? 34 : 39,
-            decoration: BoxDecoration(color: accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, color: accent, size: compact ? 19 : 21)),
-          const SizedBox(width: 11),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900))),
-          Icon(Icons.chevron_right_rounded, color: accent, size: 20),
-        ])),
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
+        child: GlassCard(radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
+          child: Row(children: [
+            Icon(icon, color: accent, size: 25),
+            const SizedBox(width: 14),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+            Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 20),
+          ]),
+        ),
       ),
     ),
   );
