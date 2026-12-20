@@ -375,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: gap),
+                SizedBox(height: gap + 12),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
                   duration: const Duration(milliseconds: 180),
@@ -1125,11 +1125,21 @@ class _HomeScreenState extends State<HomeScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
+        builder: (context, setDialogState) => DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              stops: [0, .16, .48, .78, 1],
+              colors: [Color(0xFF3A3F47), Color(0xFF30363F), Color(0xFF202730), Color(0xFF10151D), Color(0xFF08060C)],
+            ),
+          ),
           child: AlertDialog(
-          backgroundColor: const Color(0xFF090D13),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          titlePadding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
@@ -1155,11 +1165,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLength: 90,
                   decoration: const InputDecoration(hintText: 'Напиши свою цель'),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                    const SizedBox(height: 7),
                     _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
                       onTap: () => setDialogState(() {
                         const order = ['day', 'week', 'month', 'year'];
@@ -1168,13 +1176,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ])),
                   const SizedBox(width: 8),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Награда', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                    const SizedBox(height: 7),
                     _GoalCycleSelector(label: 'XP', value: '$reward XP',
                       onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5)),
                   ])),
                 ]),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
@@ -1226,9 +1232,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.close_rounded, size: 15),
                       label: const Text('Очистить сроки'),
                     ),
-                const SizedBox(height: 5),
-                const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
-                  style: TextStyle(color: VirilColors.muted, fontSize: 10)),
               ],
             ),
           ),
