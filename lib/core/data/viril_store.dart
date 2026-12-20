@@ -257,8 +257,8 @@ class VirilStore extends ChangeNotifier {
     if (cleanTitle.isEmpty) return;
     await initialize();
     final now = DateTime.now();
-    if (period == 'day' && isPriority) {
-      _tasks = _tasks.map((task) => task.period == 'day' && task.dayKey == dayKey(now)
+    if (isPriority) {
+      _tasks = _tasks.map((task) => task.period == period && (period != 'day' || task.dayKey == dayKey(now))
         ? task.copyWith(isPriority: false) : task).toList();
     }
     _tasks = [VirilTask(id: now.microsecondsSinceEpoch.toString(), title: cleanTitle,
@@ -269,10 +269,11 @@ class VirilStore extends ChangeNotifier {
   Future<void> setPriorityTask(String id) async {
     await initialize();
     final index = _tasks.indexWhere((task) => task.id == id);
-    if (index < 0 || _tasks[index].period != 'day') return;
+    if (index < 0) return;
+    final period = _tasks[index].period;
     final key = _tasks[index].dayKey;
     final makePriority = !_tasks[index].isPriority;
-    _tasks = _tasks.map((task) => task.period == 'day' && task.dayKey == key
+    _tasks = _tasks.map((task) => task.period == period && (period != 'day' || task.dayKey == key)
       ? task.copyWith(isPriority: makePriority && task.id == id) : task).toList();
     await _saveTasks();
     notifyListeners();
