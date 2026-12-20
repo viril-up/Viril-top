@@ -1125,7 +1125,11 @@ class _HomeScreenState extends State<HomeScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => DecoratedBox(
+        builder: (context, setDialogState) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: const LinearGradient(
@@ -1135,7 +1139,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           child: AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          insetPadding: EdgeInsets.zero,
           contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
           titlePadding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
           actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -1168,7 +1172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 4),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
+                    _GoalCycleSelector(label: '', value: _periods[goalPeriod]!,
                       onTap: () => setDialogState(() {
                         const order = ['day', 'week', 'month', 'year'];
                         goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
@@ -1270,7 +1274,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-          ),
+            ),
+        ),
       ),
     );
     controller.dispose();
