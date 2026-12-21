@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -875,7 +876,11 @@ class _HomeScreenState extends State<HomeScreen> {
         if (a.isPriority != b.isPriority) return a.isPriority ? -1 : 1;
         return a.createdAt.compareTo(b.createdAt);
       });
-    return GlassCard(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: GlassCard(
       radius: 22,
       padding: EdgeInsets.all(compact ? 11 : 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -956,6 +961,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         ),
       ]),
+        ),
+      ),
     );
   }
 
