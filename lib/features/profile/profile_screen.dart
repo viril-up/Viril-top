@@ -940,7 +940,7 @@ class _FutureProfileTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(developmentPalette: true, radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
+        child: GlassCard(radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
           child: Row(children: [
             Icon(icon, color: accent, size: 25),
             const SizedBox(width: 14),
