@@ -253,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: IgnorePointer(
                             ignoring: _businessZoneOpen,
                             child: _showGoals
-                            ? _goalsCard(store, compact)
+                            ? _fadingGoalsCard(store, compact)
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
                                 const SizedBox(height: 8),
@@ -860,6 +860,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Keep the plans in place while softly dissolving their lower edge
+  // toward the quick-action controls below.
+  Widget _fadingGoalsCard(VirilStore store, bool compact) {
+    final card = _goalsCard(store, compact);
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          card,
+          IgnorePointer(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.transparent, Colors.white],
+                stops: [0.0, 0.72, 1.0],
+              ).createShader(bounds),
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                child: _goalsCard(store, compact),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: 0.22,
+                widthFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, const Color(0xFF10151D)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
