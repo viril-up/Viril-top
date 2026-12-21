@@ -33,8 +33,6 @@ class ToolsLauncherCard extends StatelessWidget {
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             ],
           )),
-          Icon(expanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
-            color: VirilColors.muted, size: 19),
           ]),
         ),
       ),
