@@ -244,6 +244,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 Expanded(
                   child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: Column(children: [
+                Expanded(
+                  child: Stack(
                     children: [
                       Positioned.fill(
                         child: AnimatedOpacity(
@@ -376,6 +382,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
+                        ]),
+                      ),
+                      Positioned(
+                        left: 0, right: 0, bottom: 0,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(height: gap),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
@@ -430,6 +441,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       ),
                     ),
+                  ),
+                ),
+                        ]),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -892,7 +908,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     return GlassCard(
       radius: 22,
-      padding: EdgeInsets.all(compact ? 11 : 14),
+      padding: EdgeInsets.fromLTRB(compact ? 11 : 14, compact ? 11 : 14, compact ? 11 : 14, compact ? 112 : 119),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Expanded(child: Text('Мои планы', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
@@ -951,9 +967,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: goals.isEmpty
             ? Center(
-                child: _period == 'day'
-                    ? _dailyQuote()
-                    : _dailyQuote(),
+                child: _dailyQuote(),
               )
             : ListView.separated(
                 padding: EdgeInsets.zero,
