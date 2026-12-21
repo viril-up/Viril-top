@@ -603,7 +603,7 @@ class _ActionTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(developmentPalette: true, radius: 17, padding: EdgeInsets.zero,
+        child: GlassCard(radius: 17, padding: EdgeInsets.zero,
           child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
             leading: Icon(icon, color: VirilColors.gold, size: 23),
             title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
