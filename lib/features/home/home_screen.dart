@@ -376,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: gap),
+                const SizedBox(height: 2),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
                   duration: const Duration(milliseconds: 180),
@@ -389,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 18,
+                        height: 12,
                         child: Center(
                           child: CustomPaint(
                             size: const Size(96, 12),
@@ -873,7 +873,7 @@ class _HomeScreenState extends State<HomeScreen> {
       blendMode: BlendMode.dstIn,
       shaderCallback: (bounds) {
         final height = bounds.height;
-        final fadeStart = height > 0 ? (1 - 18 / height).clamp(0.0, 1.0).toDouble() : 1.0;
+        final fadeStart = height > 0 ? (1 - 8 / height).clamp(0.0, 1.0).toDouble() : 1.0;
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -1980,7 +1980,7 @@ class _GoalTileState extends State<_GoalTile> {
     final completedVisual = task.completed || _completing;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 240),
-      margin: const EdgeInsets.symmetric(vertical: 2),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
       decoration: BoxDecoration(
         color: task.isPriority ? VirilColors.gold.withValues(alpha: .12) : Colors.transparent,
