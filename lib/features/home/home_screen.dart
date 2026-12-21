@@ -389,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 30,
+                        height: 18,
                         child: Center(
                           child: CustomPaint(
                             size: const Size(96, 12),
@@ -866,50 +866,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Keep the plans in place while softly dissolving their lower edge
-  // toward the quick-action controls below.
+  // Fade the entire plans surface, including its border and texture,
+  // into the quick-action area rather than painting a dark overlay.
   Widget _fadingGoalsCard(VirilStore store, bool compact) {
-    final card = _goalsCard(store, compact);
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          card,
-          IgnorePointer(
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.transparent, Colors.white],
-                stops: [0.0, 0.72, 1.0],
-              ).createShader(bounds),
-              child: ImageFiltered(
-                imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-                child: _goalsCard(store, compact),
-              ),
-            ),
-          ),
-          IgnorePointer(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: FractionallySizedBox(
-                heightFactor: 0.22,
-                widthFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, const Color(0xFF10151D)],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Color(0x99FFFFFF), Colors.transparent],
+        stops: [0.0, 0.73, 0.88, 1.0],
+      ).createShader(bounds),
+      child: _goalsCard(store, compact),
     );
   }
 
