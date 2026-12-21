@@ -361,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       if (_expandedQuickRail == 'diary' || _expandedQuickRail == 'tools')
                         Positioned(
-                          bottom: 8,
+                          bottom: 78,
                           left: _expandedQuickRail == 'diary' ? 0 : null,
                           right: _expandedQuickRail == 'tools' ? 0 : null,
                           child: SizedBox(
@@ -1154,17 +1154,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await showDialog<void>(
       context: context,
+      barrierColor: Colors.black38,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
+        builder: (context, setDialogState) => Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
           child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: const LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              stops: [0, .16, .48, .78, 1],
-              colors: [Color(0xFF3A3F47), Color(0xFF30363F), Color(0xFF202730), Color(0xFF10151D), Color(0xFF08060C)],
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
             ),
           ),
           child: AlertDialog(
@@ -1269,6 +1272,7 @@ class _HomeScreenState extends State<HomeScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
             FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF30343B), foregroundColor: VirilColors.text),
               onPressed: () async {
                 if (controller.text.trim().isEmpty) return;
                 final startHasDate = hasCalendarDate(plannedStartAt);
@@ -1301,6 +1305,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+          ),
           ),
           ),
       ),
