@@ -1836,7 +1836,7 @@ class _ActivityFlameState extends State<_ActivityFlame> with SingleTickerProvide
 }
 
 class _GoalTile extends StatefulWidget {
-  const _GoalTile({required this.task, required this.number});
+  const _GoalTile({super.key, required this.task, required this.number});
   final VirilTask task;
   final int number;
 
