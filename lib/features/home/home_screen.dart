@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -376,6 +377,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 SizedBox(height: gap),
+                ClipRect(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Container(
+                      height: 30,
+                      decoration: const BoxDecoration(gradient: LinearGradient(
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: [Color(0x00080B11), Color(0xB8080B11)],
+                      )),
+                    ),
+                  ),
+                ),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
                   duration: const Duration(milliseconds: 180),
@@ -404,7 +417,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   duration: const Duration(milliseconds: 260),
                   child: IgnorePointer(
                     ignoring: _businessZoneOpen,
-                    child: _showDiary || _showTools
+                    child: ClipRect(
+                      child: BackdropFilter(
+                        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(gradient: LinearGradient(
+                            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                            colors: [Color(0xC0080B11), Color(0xFF080B11)],
+                          )),
+                  child: _showDiary || _showTools
                   ? Row(
                     children: [
                       if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
@@ -415,6 +436,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   )
                 : Center(child: _virilAiButton()),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -938,15 +962,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? Center(
                 child: _period == 'day'
                     ? _dailyQuote()
-                    : Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.flag_outlined, color: VirilColors.muted.withValues(alpha: .8), size: 29),
-                        const SizedBox(height: 7),
-                        const Text('Здесь появятся твои цели', style: TextStyle(
-                          color: VirilColors.muted, fontSize: 12, fontWeight: FontWeight.w600,
-                        )),
-                        const SizedBox(height: 3),
-                        const Text('Нажми + и создай первую', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
-                      ]),
+                    : _dailyQuote(),
               )
             : ListView.separated(
                 padding: EdgeInsets.zero,
@@ -1128,8 +1144,21 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, setDialogState) => MediaQuery.removeViewInsets(
           context: context,
           removeBottom: true,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  stops: [0, .16, .48, .78, 1],
+                  colors: [Color(0xFF3A3F47), Color(0xFF30363F), Color(0xFF202730), Color(0xFF10151D), Color(0xFF08060C)],
+                ),
+              ),
           child: AlertDialog(
-          backgroundColor: const Color(0xFF29313D),
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.zero,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
@@ -1260,6 +1289,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+            ),
+          ),
           ),
       ),
     );
@@ -2035,7 +2066,7 @@ class _GoalTileState extends State<_GoalTile> {
           padding: EdgeInsets.zero,
           tooltip: task.isPriority ? 'Снять приоритет' : 'Сделать главной целью',
           onPressed: () => store.setPriorityTask(task.id),
-          icon: Icon(task.isPriority ? Icons.star_rounded : Icons.star_border_rounded, size: 16,
+          icon: Icon(task.isPriority ? Icons.star_rounded : Icons.star_border_rounded, size: 23,
             color: task.isPriority ? VirilColors.gold : VirilColors.muted),
         ),
         const SizedBox(width: 5),
