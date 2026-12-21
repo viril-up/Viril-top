@@ -871,12 +871,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _fadingGoalsCard(VirilStore store, bool compact) {
     return ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white, Colors.white, Color(0x99FFFFFF), Colors.transparent],
-        stops: [0.0, 0.73, 0.88, 1.0],
-      ).createShader(bounds),
+      shaderCallback: (bounds) {
+        final height = bounds.height;
+        final fadeStart = height > 0 ? (1 - 18 / height).clamp(0.0, 1.0).toDouble() : 1.0;
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [Colors.white, Colors.white, Colors.transparent],
+          stops: [0.0, fadeStart, 1.0],
+        ).createShader(bounds);
+      },
       child: _goalsCard(store, compact),
     );
   }
@@ -1976,7 +1980,7 @@ class _GoalTileState extends State<_GoalTile> {
     final completedVisual = task.completed || _completing;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 240),
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
       decoration: BoxDecoration(
         color: task.isPriority ? VirilColors.gold.withValues(alpha: .12) : Colors.transparent,
