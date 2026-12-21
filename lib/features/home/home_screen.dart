@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -252,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: IgnorePointer(
                             ignoring: _businessZoneOpen,
                             child: _showGoals
-                            ? _goalsCard(store, compact)
+                            ? _fadingGoalsCard(store, compact)
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
                                 const SizedBox(height: 8),
@@ -375,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: gap),
+                const SizedBox(height: 2),
                 AnimatedOpacity(
                   opacity: _businessZoneOpen ? 0 : 1,
                   duration: const Duration(milliseconds: 180),
@@ -388,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 30,
+                        height: 12,
                         child: Center(
                           child: CustomPaint(
                             size: const Size(96, 12),
@@ -865,6 +866,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Fade the entire plans surface, including its border and texture,
+  // into the quick-action area rather than painting a dark overlay.
+  Widget _fadingGoalsCard(VirilStore store, bool compact) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) {
+        final height = bounds.height;
+        final fadeStart = height > 0 ? (1 - 8 / height).clamp(0.0, 1.0).toDouble() : 1.0;
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [Colors.white, Colors.white, Colors.transparent],
+          stops: [0.0, fadeStart, 1.0],
+        ).createShader(bounds);
+      },
+      child: _goalsCard(store, compact),
+    );
+  }
+
   Widget _goalsCard(VirilStore store, bool compact) {
     final goals = (_period == 'day'
       ? store.dailyTasksFor(DateTime.now())
@@ -875,7 +895,11 @@ class _HomeScreenState extends State<HomeScreen> {
         if (a.isPriority != b.isPriority) return a.isPriority ? -1 : 1;
         return a.createdAt.compareTo(b.createdAt);
       });
-    return GlassCard(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: GlassCard(
       radius: 22,
       padding: EdgeInsets.all(compact ? 11 : 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -956,6 +980,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         ),
       ]),
+        ),
+      ),
     );
   }
 
