@@ -1128,16 +1128,8 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, setDialogState) => MediaQuery.removeViewInsets(
           context: context,
           removeBottom: true,
-          child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFF414A58), Color(0xFF29313D), Color(0xFF171E29)],
-            ),
-          ),
           child: AlertDialog(
-          backgroundColor: Colors.transparent,
+          backgroundColor: const Color(0xFF29313D),
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
