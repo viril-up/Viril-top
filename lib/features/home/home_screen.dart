@@ -952,7 +952,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.zero,
                 itemCount: goals.length,
                 separatorBuilder: (_, __) => const Divider(height: 1, color: VirilColors.line),
-                itemBuilder: (context, index) => _GoalTile(task: goals[index], number: index + 1),
+                itemBuilder: (context, index) => _GoalTile(key: ValueKey(goals[index].id), task: goals[index], number: index + 1),
               ),
         ),
       ]),
