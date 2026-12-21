@@ -269,7 +269,8 @@ class VirilStore extends ChangeNotifier {
     await initialize();
     final index = _tasks.indexWhere((task) => task.id == id);
     if (index < 0) return;
-    final makePriority = !_tasks[index].isPriority;
+    // Selecting a star always makes that task the sole priority.
+    final makePriority = true;
     _tasks = _tasks.map((task) => task.copyWith(
       isPriority: makePriority && task.id == id,
     )).toList();
