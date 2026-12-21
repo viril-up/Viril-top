@@ -1128,8 +1128,16 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, setDialogState) => MediaQuery.removeViewInsets(
           context: context,
           removeBottom: true,
+          child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF414A58), Color(0xFF29313D), Color(0xFF171E29)],
+            ),
+          ),
           child: AlertDialog(
-          backgroundColor: const Color(0xFF090D13),
+          backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
@@ -1158,8 +1166,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Период', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                    const SizedBox(height: 7),
                     _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
                       onTap: () => setDialogState(() {
                         const order = ['day', 'week', 'month', 'year'];
@@ -1168,8 +1174,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ])),
                   const SizedBox(width: 8),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Награда', style: TextStyle(color: VirilColors.muted, fontSize: 12)),
-                    const SizedBox(height: 7),
                     _GoalCycleSelector(label: 'XP', value: '$reward XP',
                       onTap: () => setDialogState(() => reward = reward == 5 ? 10 : 5)),
                   ])),
@@ -1226,9 +1230,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.close_rounded, size: 15),
                       label: const Text('Очистить сроки'),
                     ),
-                const SizedBox(height: 5),
-                const Text('Дату и время можно задавать независимо. Например, только 09:00–10:00.',
-                  style: TextStyle(color: VirilColors.muted, fontSize: 10)),
               ],
             ),
           ),
@@ -2038,7 +2039,7 @@ class _GoalTileState extends State<_GoalTile> {
         )),
         IconButton(
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
           padding: EdgeInsets.zero,
           tooltip: task.isPriority ? 'Снять приоритет' : 'Сделать главной целью',
           onPressed: () => store.setPriorityTask(task.id),
