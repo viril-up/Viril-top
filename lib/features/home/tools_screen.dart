@@ -17,9 +17,16 @@ class ToolsLauncherCard extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
-      child: GlassCard(
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        radius: 14,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)],
+          ),
+          border: Border.all(color: const Color(0xFF41464E)),
+        ),
         child: SizedBox(
           height: 48,
           child: Row(children: [
