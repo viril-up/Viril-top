@@ -241,6 +241,48 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: gap),
                   Align(alignment: Alignment.center, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: _levelBar(store))),
                 ],
+                SizedBox(height: gap),
+                AnimatedOpacity(
+                  opacity: _businessZoneOpen ? 0 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: IgnorePointer(
+                    ignoring: _businessZoneOpen,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _businessZoneOpen = true),
+                      onVerticalDragUpdate: (details) {
+                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
+                      },
+                      child: SizedBox(
+                        height: 30,
+                        child: Center(
+                          child: CustomPaint(
+                            size: const Size(96, 12),
+                            painter: _BusinessZoneHandlePainter(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                AnimatedOpacity(
+                  opacity: _businessZoneOpen ? 0 : 1,
+                  duration: const Duration(milliseconds: 260),
+                  child: IgnorePointer(
+                    ignoring: _businessZoneOpen,
+                    child: _showDiary || _showTools
+                  ? Row(
+                    children: [
+                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
+                      if (_showDiary) const SizedBox(width: 7),
+                      _virilAiButton(),
+                      if (_showTools) const SizedBox(width: 7),
+                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
+                    ],
+                  )
+                : Center(child: _virilAiButton()),
+                  ),
+                ),
                 Expanded(
                   child: Stack(
                     children: [
@@ -373,48 +415,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                     ],
-                  ),
-                ),
-                SizedBox(height: gap),
-                AnimatedOpacity(
-                  opacity: _businessZoneOpen ? 0 : 1,
-                  duration: const Duration(milliseconds: 180),
-                  child: IgnorePointer(
-                    ignoring: _businessZoneOpen,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _businessZoneOpen = true),
-                      onVerticalDragUpdate: (details) {
-                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
-                      },
-                      child: SizedBox(
-                        height: 30,
-                        child: Center(
-                          child: CustomPaint(
-                            size: const Size(96, 12),
-                            painter: _BusinessZoneHandlePainter(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                AnimatedOpacity(
-                  opacity: _businessZoneOpen ? 0 : 1,
-                  duration: const Duration(milliseconds: 260),
-                  child: IgnorePointer(
-                    ignoring: _businessZoneOpen,
-                    child: _showDiary || _showTools
-                  ? Row(
-                    children: [
-                      if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
-                      if (_showDiary) const SizedBox(width: 7),
-                      _virilAiButton(),
-                      if (_showTools) const SizedBox(width: 7),
-                      if (_showTools) Expanded(child: ToolsLauncherCard(onTap: _openTools, expanded: _expandedQuickRail == 'tools')),
-                    ],
-                  )
-                : Center(child: _virilAiButton()),
                   ),
                 ),
               ],
