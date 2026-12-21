@@ -385,6 +385,29 @@ class _HomeScreenState extends State<HomeScreen> {
                         ]),
                       ),
                       Positioned(
+                        left: 0, right: 0, bottom: 0, height: 145,
+                        child: IgnorePointer(
+                          child: AnimatedOpacity(
+                            opacity: _businessZoneOpen ? 0 : 1,
+                            duration: const Duration(milliseconds: 220),
+                            child: ShaderMask(
+                              blendMode: BlendMode.dstIn,
+                              shaderCallback: (bounds) => const LinearGradient(
+                                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Colors.white, Colors.white],
+                                stops: [0, .48, 1],
+                              ).createShader(bounds),
+                              child: ClipRect(
+                                child: BackdropFilter(
+                                  filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                                  child: const ColoredBox(color: Color(0x18080B11)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
                         left: 0, right: 0, bottom: 0,
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(height: gap),
@@ -416,17 +439,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   duration: const Duration(milliseconds: 260),
                   child: IgnorePointer(
                     ignoring: _businessZoneOpen,
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (bounds) => const LinearGradient(
-                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.white, Colors.white],
-                        stops: [0, .55, 1],
-                      ).createShader(bounds),
-                      child: ClipRect(
-                        child: BackdropFilter(
-                          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                          child:                   child: _showDiary || _showTools
+                    child: _showDiary || _showTools
                   ? Row(
                     children: [
                       if (_showDiary) Expanded(child: DiaryToolsCard(onTap: _openDiary, expanded: _expandedQuickRail == 'diary')),
