@@ -68,7 +68,8 @@ class _LeaguePathScreenState extends State<LeaguePathScreen> {
         ]),
         const SizedBox(height: 7),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
-          value: progress / 100, minHeight: 8, backgroundColor: Colors.white12, color: color)),
+          value: progress / 100, minHeight: 8, backgroundColor: Colors.white12,
+          color: const Color(0xFF58BFFF))),
         const SizedBox(height: 6),
         Text(league.isFinal && xp >= 17900 ? 'МАКСИМАЛЬНЫЙ УРОВЕНЬ ДОСТИГНУТ' : '${progress}/100 XP · ещё ${100-progress} XP до следующего уровня',
           style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
