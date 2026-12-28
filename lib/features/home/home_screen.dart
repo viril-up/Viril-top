@@ -947,15 +947,43 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ]),
         SizedBox(height: compact ? 8 : 11),
-        Row(children: [
-          for (final entry in _periods.entries)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: _periodButton(entry.key, entry.value),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PopupMenuButton<String>(
+            tooltip: 'Выбрать период планов',
+            initialValue: _period,
+            color: const Color(0xFF20252C),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: VirilColors.ice.withValues(alpha: .35))),
+            onSelected: (value) => setState(() => _period = value),
+            itemBuilder: (context) => [
+              for (final entry in _periods.entries)
+                PopupMenuItem<String>(
+                  value: entry.key,
+                  child: Row(children: [
+                    Icon(_period == entry.key ? Icons.check_rounded : Icons.calendar_today_outlined,
+                      size: 16, color: _period == entry.key ? VirilColors.ice : VirilColors.muted),
+                    const SizedBox(width: 10),
+                    Text(entry.value, style: TextStyle(color: _period == entry.key ? VirilColors.ice : VirilColors.text)),
+                  ]),
+                ),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: VirilColors.ice.withValues(alpha: .17),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
               ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(_periods[_period]!, style: const TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w800, color: VirilColors.ice)),
+                const SizedBox(width: 5),
+                const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: VirilColors.ice),
+              ]),
             ),
-        ]),
+          ),
+        ),
         SizedBox(height: compact ? 7 : 10),
         Expanded(
           child: goals.isEmpty
@@ -2072,23 +2100,23 @@ class _GoalTileState extends State<_GoalTile> {
             ],
           ],
         )),
+        const SizedBox(width: 4),
         IconButton(
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+          constraints: const BoxConstraints.tightFor(width: 30, height: 40),
           padding: EdgeInsets.zero,
           tooltip: task.isPriority ? 'Снять приоритет' : 'Сделать главной целью',
           onPressed: () => store.setPriorityTask(task.id),
           icon: Icon(task.isPriority ? Icons.star_rounded : Icons.star_border_rounded, size: 16,
             color: task.isPriority ? VirilColors.gold : VirilColors.muted),
         ),
-        const SizedBox(width: 5),
-        Text('${task.xpReward} XP', style: TextStyle(
-          color: completedVisual ? VirilColors.ice : VirilColors.muted,
-          fontSize: 10, fontWeight: FontWeight.w800,
+        Text('${task.xpReward} XP', style: const TextStyle(
+          color: Color(0xFF58BFFF), fontSize: 10, fontWeight: FontWeight.w800,
         )),
+        const SizedBox(width: 5),
         IconButton(
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+          constraints: const BoxConstraints.tightFor(width: 26, height: 40),
           padding: EdgeInsets.zero,
           tooltip: 'Удалить цель',
           onPressed: () => store.removeTask(task.id),
