@@ -949,38 +949,29 @@ class _HomeScreenState extends State<HomeScreen> {
         SizedBox(height: compact ? 8 : 11),
         Align(
           alignment: Alignment.centerLeft,
-          child: PopupMenuButton<String>(
-            tooltip: 'Выбрать период планов',
-            initialValue: _period,
-            color: const Color(0xFF20252C),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: VirilColors.ice.withValues(alpha: .35))),
-            onSelected: (value) => setState(() => _period = value),
-            itemBuilder: (context) => [
-              for (final entry in _periods.entries)
-                PopupMenuItem<String>(
-                  value: entry.key,
-                  child: Row(children: [
-                    Icon(_period == entry.key ? Icons.check_rounded : Icons.calendar_today_outlined,
-                      size: 16, color: _period == entry.key ? VirilColors.ice : VirilColors.muted),
-                    const SizedBox(width: 10),
-                    Text(entry.value, style: TextStyle(color: _period == entry.key ? VirilColors.ice : VirilColors.text)),
-                  ]),
+          child: Material(
+            color: VirilColors.ice.withValues(alpha: .17),
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () {
+                final periods = _periods.keys.toList(growable: false);
+                final currentIndex = periods.indexOf(_period);
+                setState(() => _period = periods[(currentIndex + 1) % periods.length]);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
                 ),
-            ],
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: VirilColors.ice.withValues(alpha: .17),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_periods[_period]!, style: const TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w800, color: VirilColors.ice)),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.autorenew_rounded, size: 15, color: VirilColors.ice),
+                ]),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(_periods[_period]!, style: const TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w800, color: VirilColors.ice)),
-                const SizedBox(width: 5),
-                const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: VirilColors.ice),
-              ]),
             ),
           ),
         ),
@@ -2026,22 +2017,15 @@ class _GoalTileState extends State<_GoalTile> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 240),
       margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+      padding: const EdgeInsets.fromLTRB(2, 3, 0, 3),
       decoration: BoxDecoration(
         color: task.isPriority ? VirilColors.gold.withValues(alpha: .12) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         border: task.isPriority ? Border.all(color: VirilColors.gold.withValues(alpha: .55)) : null,
       ),
       child: Row(children: [
-        Container(
-          width: 27, height: 27,
-          alignment: Alignment.center,
-          margin: const EdgeInsets.only(right: 5),
-          decoration: BoxDecoration(
-            color: VirilColors.gold.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: VirilColors.gold.withValues(alpha: .30)),
-          ),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
           child: Text('${widget.number}', style: const TextStyle(
             color: VirilColors.gold, fontSize: 12, fontWeight: FontWeight.w900)),
         ),
