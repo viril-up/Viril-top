@@ -1154,15 +1154,21 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, setDialogState) => MediaQuery.removeViewInsets(
           context: context,
           removeBottom: true,
-          child: AlertDialog(
-          backgroundColor: const Color(0xFF29313D),
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
+          child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Container(
+          constraints: BoxConstraints(maxWidth: 420, maxHeight: MediaQuery.of(context).size.height - 32),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: Color(0xFF303A46), width: 1),
+            border: Border.all(color: const Color(0xFF9CA5B1), width: 0.8),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF25282E), Color(0xFF191C22), Color(0xFF0A0C10)]),
           ),
-          title: Row(children: [
-            const Expanded(child: Text('Новая цель')),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Expanded(child: Text('Новая цель', style: TextStyle(color: VirilColors.text, fontSize: 20, fontWeight: FontWeight.w800))),
             IconButton(
               tooltip: priority ? 'Снять приоритет' : 'Сделать приоритетной',
               onPressed: () => setDialogState(() => priority = !priority),
@@ -1170,14 +1176,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: priority ? VirilColors.gold : VirilColors.muted, size: 28),
             ),
           ]),
-          content: SingleChildScrollView(
+          const SizedBox(height: 12),
+          Flexible(child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
                   controller: controller,
-                  autofocus: true,
+                  autofocus: false,
                   maxLength: 90,
                   decoration: const InputDecoration(hintText: 'Напиши свою цель'),
                 ),
@@ -1251,9 +1258,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+          ),
+          const SizedBox(height: 10),
+          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            TextButton(style: TextButton.styleFrom(foregroundColor: VirilColors.ice, backgroundColor: const Color(0xFF252A32), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFF626C79)))), onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF384554),
+                foregroundColor: VirilColors.text,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: Color(0xFF8493A5), width: .8)),
+              ),
               onPressed: () async {
                 if (controller.text.trim().isEmpty) return;
                 final startHasDate = hasCalendarDate(plannedStartAt);
@@ -1284,8 +1299,10 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               child: const Text('Добавить'),
             ),
-          ],
-        ),
+          ]),
+          ]),
+          ),
+          ),
           ),
       ),
     );
