@@ -36,6 +36,7 @@ class _VirilShellState extends State<VirilShell> {
   @override void initState() { super.initState(); VirilStore.instance.initialize(); }
   @override Widget build(BuildContext context) => Scaffold(
     extendBody: true,
+    resizeToAvoidBottomInset: _index != 0,
     body: SafeArea(bottom: false, child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
