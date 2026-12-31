@@ -200,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 650;
-          final gap = compact ? 7.0 : 10.0;
+          final gap = compact ? 14.0 : 16.0;
           return Listener(
             onPointerDown: (event) {
               if (_businessZoneOpen) {
