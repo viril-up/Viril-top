@@ -734,22 +734,37 @@ class _IntellectualPauseLauncherCard extends StatelessWidget {
         radius: 20,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: Container(
+          child: SizedBox(
             height: 88,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [Color(0xFF1D3042), Color(0xFF171D27), Color(0xFF10151D)],
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                const Expanded(
-                  child: Text(
-                    'Интеллектуальная пауза',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                Image.asset(
+                  'assets/section_cards/intellectual_pause/intellectual-pause.png',
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF1D3042), Color(0xFF171D27), Color(0xFF10151D)],
+                      ),
+                    ),
+                  ),
+                ),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 18),
+                    child: Text(
+                      'Интеллектуальная пауза',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        shadows: [
+                          Shadow(color: Colors.black87, blurRadius: 9, offset: Offset(0, 2)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
