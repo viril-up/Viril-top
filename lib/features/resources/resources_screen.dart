@@ -194,7 +194,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
                   controller: search,
                   style: const TextStyle(color: VirilColors.text, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Найти инструмент...',
+                    hintText: context.tr('Найти инструмент...'),
                     hintStyle: const TextStyle(color: VirilColors.muted, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded, color: VirilColors.ice),
                     suffixIcon: query.isEmpty
@@ -352,7 +352,7 @@ class _ToolCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(item.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+                  Text(context.tr(item.title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
                   Text(
                     item.subtitle,
@@ -478,7 +478,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 17),
-                    Text(item.title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+                    Text(context.tr(item.title), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 7),
                     Text(
                       item.description,
@@ -582,7 +582,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
                   );
                 },
                 icon: Icon(completed ? Icons.undo_rounded : Icons.check_circle_outline_rounded),
-                label: Text(completed ? 'Отменить выполнение' : 'Я выполнил челлендж'),
+                label: Text(context.tr(completed ? 'Отменить выполнение' : 'Я выполнил челлендж')),
                 style: FilledButton.styleFrom(
                   backgroundColor: completed ? VirilColors.stone : VirilColors.gold,
                   foregroundColor: completed ? VirilColors.text : VirilColors.voidBlack,
@@ -642,7 +642,7 @@ class _ContentSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+          Text(context.tr(title), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           child,
         ],
