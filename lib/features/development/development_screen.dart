@@ -58,7 +58,7 @@ class DevelopmentDirectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text('Саморазвитие'), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: const Text(context.tr('Саморазвитие')), backgroundColor: Colors.transparent),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: const [
