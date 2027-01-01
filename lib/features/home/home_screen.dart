@@ -388,11 +388,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       onVerticalDragUpdate: (details) {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
+                      // Large invisible touch target; only the slim curved arrow is painted.
                       child: SizedBox(
-                        height: 18,
+                        height: 44,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(52, 22),
+                            size: const Size(64, 24),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -2301,26 +2302,26 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .58)
+      ..color = Colors.white.withValues(alpha: .62)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // A single delicate curved arrow, with no container, border, or label.
-    final curve = Path()
-      ..moveTo(size.width * .12, size.height * .82)
-      ..cubicTo(
-        size.width * .28, size.height * .18,
-        size.width * .67, size.height * .08,
-        size.width * .86, size.height * .28,
+    // Symmetrical arch that rises toward a centered upward-pointing arrowhead.
+    // No tail, container, background, border, or label.
+    final arch = Path()
+      ..moveTo(size.width * .08, size.height * .82)
+      ..quadraticBezierTo(
+        size.width * .50, size.height * .02,
+        size.width * .92, size.height * .82,
       );
-    canvas.drawPath(curve, paint);
+    canvas.drawPath(arch, paint);
 
     final arrowHead = Path()
-      ..moveTo(size.width * .62, size.height * .25)
-      ..lineTo(size.width * .86, size.height * .28)
-      ..lineTo(size.width * .80, size.height * .53);
+      ..moveTo(size.width * .37, size.height * .34)
+      ..lineTo(size.width * .50, size.height * .08)
+      ..lineTo(size.width * .63, size.height * .34);
     canvas.drawPath(arrowHead, paint);
   }
 
