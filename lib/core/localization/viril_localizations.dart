@@ -64,6 +64,12 @@ class VirilLocalizations {
 
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
+      'home': 'Главная',
+      'development': 'Развитие',
+      'resources': 'Ресурсы',
+      'progress': 'Прогресс',
+      'profile': 'Профиль',
+      'app_tagline': 'Система дисциплины и целей',
       'settings': 'Настройки', 'atmosphere': 'АТМОСФЕРА',
       'personalization': 'ПЕРСОНАЛИЗАЦИЯ', 'app_language': 'ЯЗЫК ПРИЛОЖЕНИЯ',
       'language': 'Язык', 'data_management': 'УПРАВЛЕНИЕ ДАННЫМИ',
@@ -82,6 +88,12 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      'home': 'Home',
+      'development': 'Development',
+      'resources': 'Resources',
+      'progress': 'Progress',
+      'profile': 'Profile',
+      'app_tagline': 'A system for discipline and goals',
       'settings': 'Settings', 'atmosphere': 'ATMOSPHERE',
       'personalization': 'PERSONALIZATION', 'app_language': 'APP LANGUAGE',
       'language': 'Language', 'data_management': 'DATA MANAGEMENT',
@@ -100,6 +112,12 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      'home': 'Ana Sayfa',
+      'development': 'Gelişim',
+      'resources': 'Kaynaklar',
+      'progress': 'İlerleme',
+      'profile': 'Profil',
+      'app_tagline': 'Disiplin ve hedef sistemi',
       'settings': 'Ayarlar', 'atmosphere': 'ATMOSFER',
       'personalization': 'KİŞİSELLEŞTİRME', 'app_language': 'UYGULAMA DİLİ',
       'language': 'Dil', 'data_management': 'VERİ YÖNETİMİ',
@@ -118,6 +136,12 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      'home': 'Baş sahypa',
+      'development': 'Ösüş',
+      'resources': 'Çeşmeler',
+      'progress': 'Ösüş görkezijileri',
+      'profile': 'Profil',
+      'app_tagline': 'Düzgün-nyzam we maksatlar ulgamy',
       'settings': 'Sazlamalar', 'atmosphere': 'ATMOSFERA',
       'personalization': 'ŞAHsyLAŞDYRMA', 'app_language': 'GOŞUNDYNYŇ DILI',
       'language': 'Dil', 'data_management': 'MAGLUMATLARY DOLANDYRMAK',
