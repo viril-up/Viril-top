@@ -1023,7 +1023,7 @@ class _HomeScreenState extends State<HomeScreen> {
           border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(_periods[_period]!, style: const TextStyle(
+          Text(context.tr(_periods[_period]!), style: const TextStyle(
             fontSize: 10, fontWeight: FontWeight.w800, color: VirilColors.ice)),
           const SizedBox(width: 5),
           const Icon(Icons.autorenew_rounded, size: 16, color: VirilColors.ice),
@@ -1256,7 +1256,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _GoalDeadlineButton(
-                      icon: Icons.play_arrow_rounded, label: 'Дата начала',
+                      icon: Icons.play_arrow_rounded, label: context.tr('Дата начала'),
                       value: dateLabel(plannedStartAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedStartAt, isEnd: false);
@@ -1265,7 +1265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),),
                   const SizedBox(width: 8),
                   Expanded(child: _GoalDeadlineButton(
-                      icon: Icons.flag_outlined, label: 'Дата завершения',
+                      icon: Icons.flag_outlined, label: context.tr('Дата завершения'),
                       value: dateLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickDate(dialogContext, plannedEndAt, isEnd: true);
@@ -1276,7 +1276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 7),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _GoalDeadlineButton(
-                      icon: Icons.schedule_rounded, label: 'Время начала',
+                      icon: Icons.schedule_rounded, label: context.tr('Время начала'),
                       value: timeLabel(plannedStartAt),
                       onTap: () async {
                         final picked = await pickTime(dialogContext, plannedStartAt, isEnd: false);
@@ -1285,7 +1285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),),
                   const SizedBox(width: 8),
                   Expanded(child: _GoalDeadlineButton(
-                      icon: Icons.alarm_rounded, label: 'Время завершения',
+                      icon: Icons.alarm_rounded, label: context.tr('Время завершения'),
                       value: timeLabel(plannedEndAt),
                       onTap: () async {
                         final picked = await pickTime(dialogContext, plannedEndAt, isEnd: true);
@@ -1702,7 +1702,7 @@ class _HomeQuickRail extends StatelessWidget {
         Row(children: [
           Icon(Icons.keyboard_arrow_up_rounded, color: VirilColors.muted, size: 19),
           const SizedBox(width: 3),
-          Expanded(child: Text(isTools ? 'ИНСТРУМЕНТЫ' : 'ДНЕВНИК',
+          Expanded(child: Text(context.tr(isTools ? 'ИНСТРУМЕНТЫ' : 'ДНЕВНИК'),
             style: const TextStyle(color: VirilColors.muted, fontSize: 9,
               letterSpacing: 1.0, fontWeight: FontWeight.w900))),
           InkWell(onTap: onClose, borderRadius: BorderRadius.circular(20),
@@ -1843,7 +1843,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
       const SizedBox(width: 8),
       Expanded(child: FilledButton.icon(onPressed: _toggle,
         icon: Icon(_watch.isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
-        label: Text(_watch.isRunning ? 'Пауза' : 'Старт'))),
+        label: Text(context.tr(_watch.isRunning ? 'Пауза' : 'Старт')))),
     ]),
     const SizedBox(height: 16),
     const Divider(color: VirilColors.line, height: 1),
@@ -1869,7 +1869,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
       const SizedBox(width: 8),
       Expanded(child: FilledButton.icon(onPressed: _startCountdown,
         icon: Icon(_countdownRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
-        label: Text(_countdownRunning ? 'Пауза' : 'Запустить'))),
+        label: Text(context.tr(_countdownRunning ? 'Пауза' : 'Запустить')))),
     ]),
   ]);
 }
