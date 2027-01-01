@@ -76,6 +76,12 @@ class VirilLocalizations {
       _strings[locale.languageCode]?[key] ?? _strings['ru']?[key] ?? key;
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
+      "ИНСТРУМЕНТЫ": "ИНСТРУМЕНТЫ",
+      "ДНЕВНИК": "ДНЕВНИК",
+      "Пауза": "Пауза",
+      "Старт": "Старт",
+      "Запустить": "Запустить",
+      "День": "День",
       "app_language": "Язык приложения",
       "atmosphere": "Атмосфера",
       "data_management": "Управление данными",
@@ -230,6 +236,12 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "ИНСТРУМЕНТЫ": "TOOLS",
+      "ДНЕВНИК": "DIARY",
+      "Пауза": "Pause",
+      "Старт": "Start",
+      "Запустить": "Start",
+      "День": "Day",
       "app_language": "App language",
       "atmosphere": "Atmosphere",
       "data_management": "Data management",
@@ -869,6 +881,12 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "ИНСТРУМЕНТЫ": "ARAÇLAR",
+      "ДНЕВНИК": "GÜNLÜK",
+      "Пауза": "Duraklat",
+      "Старт": "Başlat",
+      "Запустить": "Başlat",
+      "День": "Gün",
       "app_language": "Uygulama dili",
       "atmosphere": "Atmosfer",
       "data_management": "Veri yönetimi",
@@ -1508,6 +1526,12 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "ИНСТРУМЕНТЫ": "GURALLAR",
+      "ДНЕВНИК": "GÜNDELIK",
+      "Пауза": "Sägin",
+      "Старт": "Başla",
+      "Запустить": "Başlat",
+      "День": "Gün",
       "app_language": "Programmanyň dili",
       "atmosphere": "Atmosfera",
       "data_management": "Maglumatlary dolandyrmak",
