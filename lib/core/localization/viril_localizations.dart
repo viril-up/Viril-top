@@ -223,6 +223,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "Лига": "League",
+      "Уровень": "Level",
       "перед отправкой": "before sending",
       "секунд": "seconds",
       "Не удалось выполнить поиск:": "Search failed:",
@@ -852,6 +854,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "Лига": "Lig",
+      "Уровень": "Seviye",
       "перед отправкой": "göndermeden önce",
       "секунд": "saniye",
       "Не удалось выполнить поиск:": "Arama başarısız:",
@@ -1481,6 +1485,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "Лига": "Liga",
+      "Уровень": "Dereje",
       "перед отправкой": "ibermezden öň",
       "секунд": "sekunt",
       "Не удалось выполнить поиск:": "Gözleg şowsuz:",
