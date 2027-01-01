@@ -136,7 +136,7 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
                   ),
                   const SizedBox(height: 18),
                   if (link.isNotEmpty) ...[
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(context.tr('ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА'),
                         style: TextStyle(color: VirilColors.gold, fontSize: 10,
@@ -178,7 +178,7 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            const GlassCard(
+            GlassCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
