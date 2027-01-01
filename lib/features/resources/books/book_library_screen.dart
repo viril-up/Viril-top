@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../../core/localization/viril_localizations.dart';
+import '../../../core/localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
