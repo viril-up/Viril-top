@@ -276,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (pickerContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Изменить аватарку')),
+        title: Text(context.tr('Изменить аватарку')),
         content: SizedBox(
           width: double.maxFinite,
           child: GridView.builder(
@@ -319,7 +319,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (pickerContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Рамка профиля')),
+        title: Text(context.tr('Рамка профиля')),
         content: SizedBox(
           width: double.maxFinite,
           child: GridView.builder(
@@ -417,7 +417,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           return AlertDialog(
             backgroundColor: VirilColors.stone,
-            title: const Text(context.tr('Мой профиль')),
+            title: Text(context.tr('Мой профиль')),
             content: SizedBox(
               width: double.maxFinite,
               child: SingleChildScrollView(
@@ -425,7 +425,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(context.tr('НИКНЕЙМ'), style: TextStyle(
+                    Text(context.tr('НИКНЕЙМ'), style: TextStyle(
                       color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
                     )),
                     const SizedBox(height: 6),
@@ -434,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: const InputDecoration(hintText: 'Твой никнейм'),
                     ),
                     const SizedBox(height: 10),
-                    const Text(context.tr('ЛИЧНАЯ ЦИТАТА'), style: TextStyle(
+                    Text(context.tr('ЛИЧНАЯ ЦИТАТА'), style: TextStyle(
                       color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
                     )),
                     const SizedBox(height: 6),
@@ -467,8 +467,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(context.tr('Отмена'))),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(context.tr('Сохранить'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.tr('Отмена'))),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.tr('Сохранить'))),
             ],
           );
         },
@@ -483,11 +483,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       };
       if (nickname.isEmpty) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(context.tr('Никнейм не может быть пустым.'))),
+          SnackBar(content: Text(context.tr('Никнейм не может быть пустым.'))),
         );
       } else if (demoNicknames.contains(nickname)) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(context.tr('Этот никнейм уже занят. Выбери другой.'))),
+          SnackBar(content: Text(context.tr('Этот никнейм уже занят. Выбери другой.'))),
         );
       } else {
         await profile.updateProfile(
@@ -507,7 +507,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (connected == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(context.tr('Аккаунт Viril успешно подключён.'))),
+        SnackBar(content: Text(context.tr('Аккаунт Viril успешно подключён.'))),
       );
     }
   }
@@ -524,11 +524,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(context.tr('Отмена')),
+            child: Text(context.tr('Отмена')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(context.tr('Выйти')),
+            child: Text(context.tr('Выйти')),
           ),
         ],
       ),
@@ -538,13 +538,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await ProfileStore.instance.signOut();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(context.tr('Вы вышли из аккаунта.'))),
+          SnackBar(content: Text(context.tr('Вы вышли из аккаунта.'))),
         );
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(context.tr('Не удалось выйти. Проверь интернет и повтори попытку.'))),
+          SnackBar(content: Text(context.tr('Не удалось выйти. Проверь интернет и повтори попытку.'))),
         );
       }
     }
@@ -567,7 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 Future<void> launchExternal(BuildContext context, Uri uri) async {
   final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(context.tr('Не удалось открыть приложение. Проверь, установлено ли нужное приложение.'))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Не удалось открыть приложение. Проверь, установлено ли нужное приложение.'))));
   }
 }
 
@@ -634,7 +634,7 @@ class _FaqScreen extends StatelessWidget {
     
     appBar: AppBar(title: const Text('Ответы на вопросы'), ),
     body: ListView(padding: const EdgeInsets.all(18), children: [
-      const Text(context.tr('ПОМОЩЬ VIRIL'), style: TextStyle(color: VirilColors.gold, letterSpacing: 2, fontWeight: FontWeight.w900)),
+      Text(context.tr('ПОМОЩЬ VIRIL'), style: TextStyle(color: VirilColors.gold, letterSpacing: 2, fontWeight: FontWeight.w900)),
       const SizedBox(height: 14),
       for (final item in _items) Card(color: VirilColors.stone, child: ExpansionTile(
         iconColor: VirilColors.gold, collapsedIconColor: VirilColors.muted,
@@ -845,7 +845,7 @@ class _AboutVirilScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(context.tr('О приложении'))),
+    appBar: AppBar(title: Text(context.tr('О приложении'))),
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -861,7 +861,7 @@ class _AboutVirilScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(18), border: Border.all(color: VirilColors.line)),
-          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(context.tr('О VIRIL'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
             SizedBox(height: 9),
             Text(
