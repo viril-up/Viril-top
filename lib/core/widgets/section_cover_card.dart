@@ -9,12 +9,14 @@ class SectionCoverCard extends StatelessWidget {
     required this.imagePath,
     required this.accent,
     required this.onTap,
+    this.fitWholeCover = false,
   });
 
   final String title;
   final String imagePath;
   final Color accent;
   final VoidCallback onTap;
+  final bool fitWholeCover;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -31,6 +33,25 @@ class SectionCoverCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
+              if (fitWholeCover)
+                ColoredBox(
+                  color: Colors.black,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FractionallySizedBox(
+                      widthFactor: .72,
+                      heightFactor: .94,
+                      alignment: Alignment.centerRight,
+                      child: Image.asset(
+                        imagePath,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerRight,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                )
+              else
               Image.asset(
                 imagePath,
                 fit: BoxFit.cover,
