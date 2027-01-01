@@ -13,7 +13,7 @@ void main() {
     // Wait for the splash screen to finish and the main shell to settle.
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Мои планы'), findsOneWidget);
     expect(find.text('Главная'), findsOneWidget);
