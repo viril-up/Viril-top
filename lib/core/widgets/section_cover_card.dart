@@ -48,16 +48,6 @@ class SectionCoverCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0xB8000000), Color(0x52000000), Color(0x00000000)],
-                    stops: [0, .48, 1],
-                  ),
-                ),
-              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
