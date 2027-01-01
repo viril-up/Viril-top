@@ -539,7 +539,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
       const SizedBox(height: 18),
       Text(context.tr('Диалог открыт'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
-      Text('${context.tr('Напиши первое сообщение — здесь начнётся ваша переписка.').replaceFirst('your', name)}',
+      Text(context.tr('Напиши первое сообщение — здесь начнётся ваша переписка.'),
         textAlign: TextAlign.center,
         style: const TextStyle(color: VirilColors.muted, fontSize: 14, height: 1.5)),
     ]),
