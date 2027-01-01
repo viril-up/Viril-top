@@ -26,7 +26,7 @@ class ToolsLauncherCard extends StatelessWidget {
           child: Row(children: [
           const Icon(Icons.grid_view_rounded, color: VirilColors.ice, size: 20),
           const SizedBox(width: 8),
-          const Expanded(child: Column(
+          Expanded(child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -49,7 +49,7 @@ class ToolsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text(context.tr('Инструменты')),
+      title: Text(context.tr('Инструменты')),
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
@@ -74,7 +74,7 @@ class _FutureToolsNote extends StatelessWidget {
       const Icon(Icons.add_circle_outline_rounded, color: VirilColors.muted, size: 20),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text(context.tr('Новые инструменты появятся здесь'),
+        Text(context.tr('Новые инструменты появятся здесь'),
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
         const SizedBox(height: 3),
         Text(context.tr('Это отдельный раздел, который можно будет постепенно дополнять.'),
@@ -185,7 +185,7 @@ class _PomodoroToolState extends State<PomodoroTool> {
           Expanded(child: OutlinedButton.icon(
             onPressed: _reset,
             icon: const Icon(Icons.restart_alt_rounded, size: 17),
-            label: const Text(context.tr('Сбросить')),
+            label: Text(context.tr('Сбросить')),
           )),
           const SizedBox(width: 10),
           Expanded(child: FilledButton.icon(
