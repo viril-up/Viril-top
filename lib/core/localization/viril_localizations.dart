@@ -15,14 +15,38 @@ class VirilLocaleController extends ChangeNotifier {
   Locale _locale = const Locale('ru');
   Locale get locale => _locale;
 
+  String get languageName => switch (_locale.languageCode) {
+    'en' => 'English',
+    'tr' => 'Türkçe',
+    'tk' => 'Türkmençe',
+    _ => 'Русский',
+  };
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(preferenceKey);
-    final locale = _localeFromSaved(saved);
-    if (locale != _locale) {
-      _locale = locale;
-      notifyListeners();
+    // A manually selected language always wins. On a fresh install, use the
+    // device language when supported and otherwise keep Russian as default.
+    final initialLocale = saved == null
+        ? _localeFromDevice(WidgetsBinding.instance.platformDispatcher.locale)
+        : _localeFromSaved(saved);
+    final changed = initialLocale != _locale;
+    _locale = initialLocale;
+    if (saved == null) {
+      await prefs.setString(preferenceKey, languageName);
     }
+    if (changed) notifyListeners();
+  }
+
+  Locale _localeFromDevice(Locale deviceLocale) {
+    final code = deviceLocale.languageCode.toLowerCase();
+    return switch (code) {
+      'en' => const Locale('en'),
+      'tr' => const Locale('tr'),
+      'tk' => const Locale('tk'),
+      'ru' => const Locale('ru'),
+      _ => const Locale('ru'),
+    };
   }
 
   Future<void> setLanguage(String languageName) async {
@@ -35,12 +59,10 @@ class VirilLocaleController extends ChangeNotifier {
     _locale = locale;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(preferenceKey, switch (locale.languageCode) {
-      'en' => 'English', 'tr' => 'Türkçe', 'tk' => 'Türkmençe', _ => 'Русский',
-    });
+    await prefs.setString(preferenceKey, this.languageName);
   }
 
-  Locale _localeFromSaved(String? saved) => switch (saved) {
+  Locale _localeFromSaved(String saved) => switch (saved) {
     'English' || 'Английский' => const Locale('en'),
     'Türkçe' || 'Турецкий' => const Locale('tr'),
     'Türkmençe' || 'Туркменский' => const Locale('tk'),
