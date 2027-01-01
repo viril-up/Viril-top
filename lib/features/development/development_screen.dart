@@ -194,7 +194,7 @@ class _DevelopmentFeatureCard extends StatelessWidget {
     children: [
       Image.asset(
         imagePath,
-        fit: BoxFit.fill,
+        fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
