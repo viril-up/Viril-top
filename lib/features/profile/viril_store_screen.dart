@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import '../../core/data/viril_store.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/viril_coin.dart';
@@ -16,7 +17,7 @@ class VirilStoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Магазин')),
+    appBar: AppBar(title: const Text(context.tr('Магазин'))),
     body: AnimatedBuilder(
       animation: VirilStore.instance,
       builder: (context, _) {
@@ -31,7 +32,7 @@ class VirilStoreScreen extends StatelessWidget {
               Container(width: 3, height: 16, decoration: BoxDecoration(
                 color: VirilColors.gold, borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 9),
-              const Text('ОФОРМЛЕНИЕ', style: TextStyle(
+              const Text(context.tr('ОФОРМЛЕНИЕ'), style: TextStyle(
                 color: VirilColors.ice, fontSize: 10, letterSpacing: 1.35,
                 fontWeight: FontWeight.w900)),
             ]),
@@ -50,10 +51,10 @@ class VirilStoreScreen extends StatelessWidget {
                   const Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Зимнее оформление', style: TextStyle(
+                      Text(context.tr('Зимнее оформление'), style: TextStyle(
                         color: VirilColors.text, fontSize: 12, fontWeight: FontWeight.w800)),
                       SizedBox(height: 4),
-                      Text('Снегопад отображается на всех экранах.',
+                      Text(context.tr('Снегопад отображается на всех экранах.'),
                         style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                     ],
                   )),
@@ -84,12 +85,12 @@ class VirilStoreScreen extends StatelessWidget {
       const VirilCoin(size: 62),
       const SizedBox(width: 14),
       const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ТВОЙ БАЛАНС', style: TextStyle(color: VirilColors.muted, fontSize: 9,
+        Text(context.tr('ТВОЙ БАЛАНС'), style: TextStyle(color: VirilColors.muted, fontSize: 9,
           letterSpacing: 1.5, fontWeight: FontWeight.w900)),
         SizedBox(height: 4),
         Text('V-Coin', style: TextStyle(color: VirilColors.gold, fontSize: 19, fontWeight: FontWeight.w900)),
         SizedBox(height: 2),
-        Text('Валюта твоего прогресса', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+        Text(context.tr('Валюта твоего прогресса'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
       ])),
       Text(balance.toString(), style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
     ]),
@@ -136,7 +137,7 @@ class VirilStoreScreen extends StatelessWidget {
             Text('${item.price} V-Coin', style: const TextStyle(
               color: VirilColors.gold, fontSize: 11, fontWeight: FontWeight.w900)),
             const Spacer(),
-            if (owned) const Text('Куплено', style: TextStyle(
+            if (owned) const Text(context.tr('Куплено'), style: TextStyle(
               color: VirilColors.ice, fontSize: 10, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 10),
@@ -158,7 +159,7 @@ class VirilStoreScreen extends StatelessWidget {
                   disabledBackgroundColor: VirilColors.line,
                   disabledForegroundColor: VirilColors.subdued,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-                child: const Text('Купить', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+                child: const Text(context.tr('Купить'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
               )),
         ]),
       ),
