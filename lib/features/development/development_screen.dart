@@ -62,7 +62,7 @@ class DevelopmentDirectionsScreen extends StatelessWidget {
     appBar: AppBar(title: Text(context.tr('Саморазвитие')), backgroundColor: Colors.transparent),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-      children: const [
+      children: [
         _DirectionCard(icon: Icons.fitness_center_rounded, title: context.tr('Физическое развитие'), color: VirilColors.lava, domain: 'Физическое'),
         _DirectionCard(icon: Icons.psychology_alt_rounded, title: context.tr('Ментальное развитие'), color: VirilColors.ice, domain: 'Ментальное'),
         _DirectionCard(icon: Icons.auto_stories_rounded, title: context.tr('Интеллектуальное развитие'), color: VirilColors.gold, domain: 'Интеллект'),
