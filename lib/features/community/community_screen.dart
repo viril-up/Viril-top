@@ -50,7 +50,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _searching = false);
-      _message('Не удалось выполнить поиск: $e');
+      _message('${context.tr('Не удалось выполнить поиск:')} $e');
     }
   }
 
@@ -114,7 +114,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _sendRequest(Map<String, dynamic> person) async {
     try {
       await _db.rpc('viril_send_friend_request', params: {'p_recipient_id': person['user_id']});
-      _message('Заявка отправлена. После взаимного подтверждения откроется чат.');
+      _message(context.tr('Заявка отправлена. После взаимного подтверждения откроется чат.'));
       await _findUsers(_search.text);
       _refresh();
     } catch (e) { _message(_friendlyError(e)); }
@@ -539,7 +539,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
       const SizedBox(height: 18),
       Text(context.tr('Диалог открыт'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
-      Text('Напиши $name первое сообщение — здесь начнётся ваша переписка.',
+      Text('${context.tr('Напиши первое сообщение — здесь начнётся ваша переписка.').replaceFirst('your', name)}',
         textAlign: TextAlign.center,
         style: const TextStyle(color: VirilColors.muted, fontSize: 14, height: 1.5)),
     ]),
@@ -556,7 +556,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
     }
     if (_secondsRemaining > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Подожди ещё ${_secondsRemaining} секунд перед отправкой.')));
+        SnackBar(content: Text('${context.tr('Подожди ещё')} ${_secondsRemaining} ${context.tr('секунд')} ${context.tr('перед отправкой')}')));
       return;
     }
     setState(() => _sending = true);
