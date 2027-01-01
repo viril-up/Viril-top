@@ -54,10 +54,10 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
 
   @override Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text(context.tr('Медитация')), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: Text(context.tr('Медитация')), backgroundColor: Colors.transparent),
     body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
       GlassCard(child: Column(children: [
-        const Text(context.tr('ВРЕМЯ ДЛЯ СЕБЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w900)),
+        Text(context.tr('ВРЕМЯ ДЛЯ СЕБЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w900)),
         const SizedBox(height: 22),
         AnimatedBuilder(animation: _breath, builder: (context, _) => Transform.scale(
           scale: _breathing ? _breath.value : 1,
@@ -74,7 +74,7 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
           ),
         )),
         const SizedBox(height: 24),
-        const Text(context.tr('ДЛИТЕЛЬНОСТЬ'), style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
+        Text(context.tr('ДЛИТЕЛЬНОСТЬ'), style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         Wrap(spacing: 7, children: [for (final m in _presets)
           ChoiceChip(label: Text('$m мин'), selected: _minutes == m, onSelected: _active ? null : (_) => setState(() { _minutes = m; _remaining = m * 60; }))]),
@@ -84,11 +84,11 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
             icon: Icon(_active ? Icons.pause_rounded : Icons.play_arrow_rounded),
             label: Text(_active ? 'Пауза' : 'Начать'))),
           const SizedBox(width: 9),
-          OutlinedButton(onPressed: _reset, child: const Text(context.tr('Сбросить'))),
+          OutlinedButton(onPressed: _reset, child: Text(context.tr('Сбросить'))),
         ]),
       ])),
       const SizedBox(height: 14),
-      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(context.tr('ПРОСТАЯ ПРАКТИКА'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
         SizedBox(height: 12),
         _MeditationStep(number: '01', title: 'Устройся удобно', text: 'Выбери спокойное место и расслабь плечи.'),
