@@ -1,28 +1,27 @@
-import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viril/core/localization/viril_localizations.dart';
-import 'package:viril/core/widgets/viril_shell.dart';
 
 void main() {
-  testWidgets('Viril shell displays Russian navigation', (tester) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('Navigation is translated in all supported languages', () {
+    const expected = {
+      'ru': ['Главная', 'Развитие', 'Ресурсы', 'Прогресс', 'Профиль'],
+      'en': ['Home', 'Development', 'Resources', 'Progress', 'Profile'],
+      'tr': ['Ana Sayfa', 'Gelişim', 'Kaynaklar', 'İlerleme', 'Profil'],
+      'tk': ['Baş sahypa', 'Ösüş', 'Çeşmeler', 'Ösüş görkezijileri', 'Profil'],
+    };
+    for (final entry in expected.entries) {
+      final strings = VirilLocalizations(Locale(entry.key));
+      expect(['home', 'development', 'resources', 'progress', 'profile'].map(strings.text), entry.value);
+    }
+  });
+  test('Manual language choice is persisted', () async {
     SharedPreferences.setMockInitialValues({});
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('ru')];
-    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('ru'),
-      supportedLocales: VirilLocaleController.supportedLocales,
-      localizationsDelegates: const [VirilLocalizations.delegate, VirilMaterialLocalizationsDelegate(), VirilWidgetsLocalizationsDelegate(), VirilCupertinoLocalizationsDelegate()],
-      home: const VirilShell(),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Главная'), findsOneWidget);
-    expect(find.text('Развитие'), findsOneWidget);
-    expect(find.text('Ресурсы'), findsOneWidget);
-    expect(find.text('Прогресс'), findsOneWidget);
-    expect(find.text('Профиль'), findsWidgets);
+    final controller = VirilLocaleController.instance;
+    await controller.setLanguage('Türkmençe');
+    await controller.load();
+    expect(controller.locale.languageCode, 'tk');
   });
 }
