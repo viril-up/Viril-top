@@ -292,7 +292,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           )),
         ])),
         const SizedBox(height: 12),
-        const Text(context.tr('Работай в комфортном диапазоне, не выполняй движение через боль и при необходимости попроси тренера проверить технику.'), style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5)),
+        Text(context.tr('Работай в комфортном диапазоне, не выполняй движение через боль и при необходимости попроси тренера проверить технику.'), style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5)),
       ]),
     );
   }
