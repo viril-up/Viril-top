@@ -46,7 +46,7 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
   Widget build(BuildContext context) => Scaffold(
     
     appBar: AppBar(
-      title: const Text(context.tr('Библиотека книг')),
+      title: Text(context.tr('Библиотека книг')),
       backgroundColor: Colors.transparent,
       actions: [
         IconButton(
@@ -60,7 +60,7 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
       future: books,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return const Center(child: Text(context.tr('Не удалось загрузить каталог')));
+        if (snapshot.hasError) return Center(child: Text(context.tr('Не удалось загрузить каталог')));
         final allBooks = snapshot.data ?? [];
         if (allBooks.isEmpty) return const Center(
           child: Padding(
@@ -177,7 +177,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   int page=1;
   @override void initState(){super.initState();page=ResourceStore.instance.pageForBook(widget.book.id);note.text=ResourceStore.instance.noteForBookPage(widget.book.id,page);}
   @override void dispose(){note.dispose();super.dispose();}
-  Future<void> saveNote()async{await ResourceStore.instance.saveBookPageNote(widget.book.id,page,note.text);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text(context.tr('Заметка сохранена'))));}
+  Future<void> saveNote()async{await ResourceStore.instance.saveBookPageNote(widget.book.id,page,note.text);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Заметка сохранена'))));}
   @override Widget build(BuildContext context)=>Scaffold(
     
     appBar:AppBar(title:Text(widget.book.title,maxLines:1,overflow:TextOverflow.ellipsis),backgroundColor:Colors.transparent,actions:[
@@ -186,9 +186,9 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('Заметка · страница $page',style:const TextStyle(fontWeight:FontWeight.w800)),const SizedBox(height:12),
           TextField(controller:note,minLines:3,maxLines:6,decoration:const InputDecoration(hintText:'Что важно запомнить?')),
-          const SizedBox(height:12),FilledButton(onPressed:(){saveNote();Navigator.pop(ctx);},child:const Text(context.tr('Сохранить')))
+          SizedBox(height:12),FilledButton(onPressed:(){saveNote();Navigator.pop(ctx);},child:Text(context.tr('Сохранить')))
         ])))),
-      PopupMenuButton<int>(tooltip:'Закладки',icon:const Icon(Icons.bookmark_add_outlined),onSelected:(value)async{if(value==-1){await ResourceStore.instance.toggleBookBookmark(widget.book.id,page);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text(context.tr('Закладка обновлена'))));}else{await controller.goToPage(pageNumber:value);}},itemBuilder:(_){final saved=ResourceStore.instance.bookmarksForBook(widget.book.id);return [PopupMenuItem<int>(value:-1,child:Text('Добавить / убрать страницу $page')),if(saved.isNotEmpty)const PopupMenuDivider(),for(final savedPage in saved)PopupMenuItem<int>(value:savedPage,child:Text('Перейти к странице $savedPage'))];})
+      PopupMenuButton<int>(tooltip:'Закладки',icon:Icon(Icons.bookmark_add_outlined),onSelected:(value)async{if(value==-1){await ResourceStore.instance.toggleBookBookmark(widget.book.id,page);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Закладка обновлена'))));}else{await controller.goToPage(pageNumber:value);}},itemBuilder:(_){final saved=ResourceStore.instance.bookmarksForBook(widget.book.id);return [PopupMenuItem<int>(value:-1,child:Text('Добавить / убрать страницу $page')),if(saved.isNotEmpty)const PopupMenuDivider(),for(final savedPage in saved)PopupMenuItem<int>(value:savedPage,child:Text('Перейти к странице $savedPage'))];})
     ]),
     body:Column(children:[
       Expanded(child:PdfViewer.asset(
@@ -222,11 +222,11 @@ class ReadingJournalScreen extends StatefulWidget{
 class _ReadingJournalScreenState extends State<ReadingJournalScreen>{
   late final TextEditingController controller=TextEditingController(text:ResourceStore.instance.journal);
   @override void dispose(){controller.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text(context.tr('Дневник читателя')),backgroundColor:Colors.transparent),
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(context.tr('Дневник читателя')),backgroundColor:Colors.transparent),
     body:ListView(padding:const EdgeInsets.all(20),children:[
       const Text('МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ',style:TextStyle(color:VirilColors.gold,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w800)),
       const SizedBox(height:10),const Text('Записывай идеи, выводы и вопросы, к которым захочешь вернуться.',style:TextStyle(color:VirilColors.muted,height:1.5)),
       const SizedBox(height:16),TextField(controller:controller,minLines:14,maxLines:30,decoration:InputDecoration(hintText:'Сегодня я прочитал(а)…\\n\\nГлавная мысль…\\n\\nЧто хочу применить…',filled:true,fillColor:VirilColors.stone,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:const BorderSide(color:VirilColors.line)))),
-      const SizedBox(height:14),FilledButton.icon(onPressed:()async{await ResourceStore.instance.saveJournal(controller.text);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Дневник сохранён')));},icon:const Icon(Icons.save_rounded),label:const Text(context.tr('Сохранить записи')))
+      SizedBox(height:14),FilledButton.icon(onPressed:()async{await ResourceStore.instance.saveJournal(controller.text);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Дневник сохранён')));},icon:Icon(Icons.save_rounded),label:Text(context.tr('Сохранить записи')))
     ]));
 }
