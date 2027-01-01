@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/viril_staggered_list.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/section_cover_card.dart';
 import 'domains/domain_detail_screen.dart';
 import '../workouts/workouts_screen.dart';
 import 'personal_dictionary_screen.dart';
@@ -15,54 +16,25 @@ class DevelopmentScreen extends StatelessWidget {
   Widget build(BuildContext context) => VirilStaggeredList(pageIndex: 1, 
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
     children: [
-      InkWell(
-        borderRadius: BorderRadius.circular(24),
+      SectionCoverCard(
+        title: 'Тренировки',
+        imagePath: 'assets/section_cards/training/training.png',
+        accent: VirilColors.lava,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WorkoutsScreen())),
-        child: GlassCard(
-          padding: EdgeInsets.zero,
-          margin: const EdgeInsets.only(bottom: 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: SizedBox(
-              height: 88,
-              child: Stack(fit: StackFit.expand, children: [
-                Image.asset(
-                  'assets/section_cards/training/training.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [Color(0xFF343A42), Color(0xFF171D26)]),
-                    ),
-                  ),
-                ),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 18),
-                    child: Text('Тренировки', style: TextStyle(
-                      color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900,
-                      shadows: [Shadow(color: Colors.black87, blurRadius: 9, offset: Offset(0, 2))],
-                    )),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
       ),
-      _DevelopmentFeatureCard(
+      SectionCoverCard(
         title: 'Бег',
         imagePath: 'assets/section_cards/running/running.png',
         accent: VirilColors.lava,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RunningScreen())),
       ),
-      _DevelopmentFeatureCard(
+      SectionCoverCard(
         title: 'Медитация',
         imagePath: 'assets/section_cards/meditation/meditation.png',
         accent: VirilColors.ice,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MeditationScreen())),
       ),
-      _DevelopmentFeatureCard(
+      SectionCoverCard(
         title: 'Мой словарь',
         imagePath: 'assets/section_cards/my_dictionary/my_dictionary.png',
         accent: VirilColors.gold,
@@ -70,7 +42,7 @@ class DevelopmentScreen extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const PersonalDictionaryScreen()),
         ),
       ),
-      _DevelopmentFeatureCard(
+      SectionCoverCard(
         title: 'Саморазвитие',
         imagePath: 'assets/section_cards/self_development/self-development.png',
         accent: VirilColors.gold,
@@ -126,68 +98,3 @@ class _DirectionCard extends StatelessWidget {
 }
 
 
-class _DevelopmentFeatureCard extends StatelessWidget {
-  const _DevelopmentFeatureCard({
-    required this.title,
-    required this.imagePath,
-    required this.accent,
-    required this.onTap,
-  });
-
-  final String title;
-  final String imagePath;
-  final Color accent;
-  final VoidCallback onTap;
-
-  Widget _buildImageStack() => Stack(
-    fit: StackFit.expand,
-    children: [
-      Image.asset(
-        imagePath,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
-            ),
-          ),
-        ),
-      ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Text(
-            title,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              shadows: [
-                Shadow(color: Colors.black.withValues(alpha: .72), blurRadius: 9, offset: const Offset(0, 2)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(20),
-    child: GlassCard(
-      padding: EdgeInsets.zero,
-      margin: const EdgeInsets.only(bottom: 12),
-      radius: 20,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: SizedBox(
-          height: 88,
-          child: _buildImageStack(),
-        ),
-      ),
-    ),
-  );
-}
