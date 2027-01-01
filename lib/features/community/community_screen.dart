@@ -166,15 +166,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   Widget build(BuildContext context) {
     if (_uid == null) {
-      return Scaffold(appBar: AppBar(title: const Text(context.tr('Личные сообщения'))),
-        body: const Center(child: Padding(padding: EdgeInsets.all(24),
+      return Scaffold(appBar: AppBar(title: Text(context.tr('Личные сообщения'))),
+        body: Center(child: Padding(padding: EdgeInsets.all(24),
           child: Text(context.tr('Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.'), textAlign: TextAlign.center))));
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         titleSpacing: 20,
-        title: const Text(context.tr('Личные сообщения'),
+        title: Text(context.tr('Личные сообщения'),
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.4)),
         actions: [
           IconButton(tooltip: 'Обновить', onPressed: _refresh,
@@ -285,11 +285,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
           return _surface(child: Padding(padding: const EdgeInsets.all(10), child: Column(children: [
             _personTile(p, subtitle: 'Хочет добавить тебя в друзья', trailing: const SizedBox.shrink(), onTap: () {}),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => _respond(r,false), child: const Text(context.tr('Отклонить')))),
+              Expanded(child: OutlinedButton(onPressed: () => _respond(r,false), child: Text(context.tr('Отклонить')))),
               const SizedBox(width: 8),
               Expanded(child: FilledButton(onPressed: () => _respond(r,true),
                 style: FilledButton.styleFrom(backgroundColor: VirilColors.gold, foregroundColor: VirilColors.black),
-                child: const Text(context.tr('Принять')))),
+                child: Text(context.tr('Принять')))),
             ]),
           ])));
         });
@@ -456,7 +456,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
       body: Column(children: [
         Expanded(child: StreamBuilder<List<Map<String,dynamic>>>(stream: _messagesStream,
           builder: (context,snapshot) {
-            if (snapshot.hasError) return const Center(child: Text(context.tr('Не удалось загрузить сообщения.')));
+            if (snapshot.hasError) return Center(child: Text(context.tr('Не удалось загрузить сообщения.')));
             if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
             final messages = snapshot.data!;
             if (messages.isEmpty) return _chatEmpty(name);
@@ -537,7 +537,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
           border: Border.all(color: VirilColors.chartBlue.withValues(alpha: .4))),
         child: const Icon(Icons.mark_chat_unread_rounded, size: 34, color: VirilColors.chartBlueLight)),
       const SizedBox(height: 18),
-      const Text(context.tr('Диалог открыт'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+      Text(context.tr('Диалог открыт'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       Text('Напиши $name первое сообщение — здесь начнётся ваша переписка.',
         textAlign: TextAlign.center,
@@ -551,7 +551,7 @@ class _DirectChatScreenState extends State<_DirectChatScreen> {
     if (body.isEmpty || user == null || _sending) return;
     if (body.runes.length > 30) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(context.tr('Сообщение должно содержать не более 30 символов.'))));
+        SnackBar(content: Text(context.tr('Сообщение должно содержать не более 30 символов.'))));
       return;
     }
     if (_secondsRemaining > 0) {
