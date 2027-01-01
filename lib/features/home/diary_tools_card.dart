@@ -916,7 +916,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: context.tr('Название записи'),
                 border: InputBorder.none,
                 hintStyle: TextStyle(color: VirilColors.muted, fontWeight: FontWeight.w700),
