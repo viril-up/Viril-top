@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart' show MaterialLocalizations;
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 /// Global language state for Viril. The selected locale is persisted locally.
 class VirilLocaleController extends ChangeNotifier {
@@ -1913,6 +1916,57 @@ class VirilLocalizations {
     },
   };
 }
+/// Flutter's built-in material, widget and cupertino strings do not
+/// currently ship a complete Turkmen locale. Keep Viril's own locale as tk,
+/// while using Turkish for framework-owned labels such as date-picker buttons.
+class VirilMaterialLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const VirilMaterialLocalizationsDelegate();
+  @override
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'tk' ||
+      GlobalMaterialLocalizations.delegate.isSupported(locale);
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      GlobalMaterialLocalizations.delegate.load(
+        locale.languageCode == 'tk' ? const Locale('tr') : locale,
+      );
+  @override
+  bool shouldReload(VirilMaterialLocalizationsDelegate old) => false;
+}
+
+class VirilWidgetsLocalizationsDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const VirilWidgetsLocalizationsDelegate();
+  @override
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'tk' ||
+      GlobalWidgetsLocalizations.delegate.isSupported(locale);
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      GlobalWidgetsLocalizations.delegate.load(
+        locale.languageCode == 'tk' ? const Locale('tr') : locale,
+      );
+  @override
+  bool shouldReload(VirilWidgetsLocalizationsDelegate old) => false;
+}
+
+class VirilCupertinoLocalizationsDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const VirilCupertinoLocalizationsDelegate();
+  @override
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'tk' ||
+      GlobalCupertinoLocalizations.delegate.isSupported(locale);
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      GlobalCupertinoLocalizations.delegate.load(
+        locale.languageCode == 'tk' ? const Locale('tr') : locale,
+      );
+  @override
+  bool shouldReload(VirilCupertinoLocalizationsDelegate old) => false;
+}
+
 class _VirilLocalizationsDelegate
     extends LocalizationsDelegate<VirilLocalizations> {
   const _VirilLocalizationsDelegate();
