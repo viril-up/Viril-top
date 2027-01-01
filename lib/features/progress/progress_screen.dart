@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../core/widgets/viril_staggered_list.dart';
 import '../../core/data/viril_store.dart';
