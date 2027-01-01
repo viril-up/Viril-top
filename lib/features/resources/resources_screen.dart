@@ -66,6 +66,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Интеллектуальная пауза',
               imagePath: 'assets/section_cards/intellectual_pause/intellectual-pause.png',
+              imageAlignment: const Alignment(0, 0.65),
                     accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
