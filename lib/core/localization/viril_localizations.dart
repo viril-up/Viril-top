@@ -223,6 +223,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "секунд": "seconds",
+      "Не удалось выполнить поиск:": "Search failed:",
       "Центр уведомлений будет подключён на следующем этапе.": "The notification center will be connected in a future update.",
       "дней подряд": "days in a row",
       "Сегодня заработано": "Earned today",
@@ -849,6 +851,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "секунд": "saniye",
+      "Не удалось выполнить поиск:": "Arama başarısız:",
       "Центр уведомлений будет подключён на следующем этапе.": "Bildirim merkezi sonraki bir güncellemede eklenecek.",
       "дней подряд": "gündür üst üste",
       "Сегодня заработано": "Bugün kazanılan",
@@ -1475,6 +1479,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "секунд": "sekunt",
+      "Не удалось выполнить поиск:": "Gözleg şowsuz:",
       "Центр уведомлений будет подключён на следующем этапе.": "Bildiriş merkezi indiki täzelenmede birikdiriler.",
       "дней подряд": "gün yzly-yzyna",
       "Сегодня заработано": "Şu gün gazanyldy",
