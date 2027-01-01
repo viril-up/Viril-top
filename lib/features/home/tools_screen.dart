@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/localization/viril_localizations.dart';
 
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class ToolsLauncherCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Инструменты', maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(context.tr('Инструменты'), maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             ],
           )),
@@ -48,7 +49,7 @@ class ToolsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Инструменты'),
+      title: const Text(context.tr('Инструменты')),
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
@@ -73,10 +74,10 @@ class _FutureToolsNote extends StatelessWidget {
       const Icon(Icons.add_circle_outline_rounded, color: VirilColors.muted, size: 20),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Новые инструменты появятся здесь',
+        const Text(context.tr('Новые инструменты появятся здесь'),
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
         const SizedBox(height: 3),
-        Text('Это отдельный раздел, который можно будет постепенно дополнять.',
+        Text(context.tr('Это отдельный раздел, который можно будет постепенно дополнять.'),
           style: TextStyle(color: VirilColors.muted, fontSize: 9)),
       ])),
     ]),
@@ -155,7 +156,7 @@ class _PomodoroToolState extends State<PomodoroTool> {
           const Icon(Icons.timer_rounded, color: VirilColors.ice, size: 21),
           const SizedBox(width: 8),
           const Expanded(child: Text('Pomodoro', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
-          Text('ЦИКЛ 25 / 5', style: TextStyle(color: VirilColors.muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: .8)),
+          Text(context.tr('ЦИКЛ 25 / 5'), style: TextStyle(color: VirilColors.muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: .8)),
         ]),
         const SizedBox(height: 7),
         const Text('25 минут сосредоточенной работы, затем 5 минут отдыха. После отдыха следующий рабочий цикл начнётся автоматически.',
@@ -184,7 +185,7 @@ class _PomodoroToolState extends State<PomodoroTool> {
           Expanded(child: OutlinedButton.icon(
             onPressed: _reset,
             icon: const Icon(Icons.restart_alt_rounded, size: 17),
-            label: const Text('Сбросить'),
+            label: const Text(context.tr('Сбросить')),
           )),
           const SizedBox(width: 10),
           Expanded(child: FilledButton.icon(
