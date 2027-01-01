@@ -223,6 +223,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "Здесь будут появляться короткие видео о мышлении, психологии, привычках, общении, науке и важных жизненных навыках.": "Short videos about thinking, psychology, habits, communication, science and important life skills will appear here.",
       "Лига": "League",
       "Уровень": "Level",
       "перед отправкой": "before sending",
@@ -854,6 +855,7 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "Здесь будут появляться короткие видео о мышлении, психологии, привычках, общении, науке и важных жизненных навыках.": "Burada düşünme, psikoloji, alışkanlıklar, iletişim, bilim ve önemli yaşam becerileri hakkında kısa videolar yer alacak.",
       "Лига": "Lig",
       "Уровень": "Seviye",
       "перед отправкой": "göndermeden önce",
@@ -1485,6 +1487,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "Здесь будут появляться короткие видео о мышлении, психологии, привычках, общении, науке и важных жизненных навыках.": "Bu ýerde pikirlenmek, psihologiýa, endikler, aragatnaşyk, ylym we möhüm durmuş başarnyklary barada gysga wideolar peýda bolar.",
       "Лига": "Liga",
       "Уровень": "Dereje",
       "перед отправкой": "ibermezden öň",
