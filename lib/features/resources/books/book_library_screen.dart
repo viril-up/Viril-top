@@ -62,7 +62,7 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
         if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
         if (snapshot.hasError) return Center(child: Text(context.tr('Не удалось загрузить каталог')));
         final allBooks = snapshot.data ?? [];
-        if (allBooks.isEmpty) return const Center(
+        if (allBooks.isEmpty) return Center(
           child: Padding(
             padding: EdgeInsets.all(28),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -185,7 +185,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         padding:EdgeInsets.fromLTRB(20,20,20,MediaQuery.of(ctx).viewInsets.bottom+20),
         child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('Заметка · страница $page',style:const TextStyle(fontWeight:FontWeight.w800)),const SizedBox(height:12),
-          TextField(controller:note,minLines:3,maxLines:6,decoration:const InputDecoration(hintText:context.tr('Что важно запомнить?'))),
+          TextField(controller:note,minLines:3,maxLines:6,decoration:InputDecoration(hintText:context.tr('Что важно запомнить?'))),
           SizedBox(height:12),FilledButton(onPressed:(){saveNote();Navigator.pop(ctx);},child:Text(context.tr('Сохранить')))
         ])))),
       PopupMenuButton<int>(tooltip:context.tr('Закладки'),icon:Icon(Icons.bookmark_add_outlined),onSelected:(value)async{if(value==-1){await ResourceStore.instance.toggleBookBookmark(widget.book.id,page);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Закладка обновлена'))));}else{await controller.goToPage(pageNumber:value);}},itemBuilder:(_){final saved=ResourceStore.instance.bookmarksForBook(widget.book.id);return [PopupMenuItem<int>(value:-1,child:Text('Добавить / убрать страницу $page')),if(saved.isNotEmpty)const PopupMenuDivider(),for(final savedPage in saved)PopupMenuItem<int>(value:savedPage,child:Text('Перейти к странице $savedPage'))];})
@@ -224,8 +224,8 @@ class _ReadingJournalScreenState extends State<ReadingJournalScreen>{
   @override void dispose(){controller.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(context.tr('Дневник читателя')),backgroundColor:Colors.transparent),
     body:ListView(padding:const EdgeInsets.all(20),children:[
-      const Text(context.tr('МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ'),style:TextStyle(color:VirilColors.gold,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w800)),
-      const SizedBox(height:10),const Text(context.tr('Записывай идеи, выводы и вопросы, к которым захочешь вернуться.'),style:TextStyle(color:VirilColors.muted,height:1.5)),
+      Text(context.tr('МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ'),style:TextStyle(color:VirilColors.gold,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w800)),
+      const SizedBox(height:10),Text(context.tr('Записывай идеи, выводы и вопросы, к которым захочешь вернуться.'),style:TextStyle(color:VirilColors.muted,height:1.5)),
       const SizedBox(height:16),TextField(controller:controller,minLines:14,maxLines:30,decoration:InputDecoration(hintText:context.tr('Сегодня я прочитал(а)…\n\nГлавная мысль…\n\nЧто хочу применить…'),filled:true,fillColor:VirilColors.stone,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:const BorderSide(color:VirilColors.line)))),
       SizedBox(height:14),FilledButton.icon(onPressed:()async{await ResourceStore.instance.saveJournal(controller.text);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Дневник сохранён'))));},icon:Icon(Icons.save_rounded),label:Text(context.tr('Сохранить записи')))
     ]));
