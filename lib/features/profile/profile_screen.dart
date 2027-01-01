@@ -632,7 +632,7 @@ class _FaqScreen extends StatelessWidget {
   ];
   @override Widget build(BuildContext context) => Scaffold(
     
-    appBar: AppBar(title: const Text('Ответы на вопросы'), ),
+    appBar: AppBar(title: const Text(context.tr("Ответы на вопросы")), ),
     body: ListView(padding: const EdgeInsets.all(18), children: [
       Text(context.tr('ПОМОЩЬ VIRIL'), style: TextStyle(color: VirilColors.gold, letterSpacing: 2, fontWeight: FontWeight.w900)),
       const SizedBox(height: 14),
