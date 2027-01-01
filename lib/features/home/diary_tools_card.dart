@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/localization/viril_localizations.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -91,14 +92,14 @@ class DiaryToolsPage extends StatelessWidget {
       return _DiaryWorkspacePage(initialSection: initialSection);
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Дневник')),
+      appBar: AppBar(title: const Text(context.tr('Дневник'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
-          const Text('ЛИЧНОЕ ПРОСТРАНСТВО', style: TextStyle(
+          const Text(context.tr('ЛИЧНОЕ ПРОСТРАНСТВО'), style: TextStyle(
             color: VirilColors.gold, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
-          const Text('Место для мыслей, открытий и благодарности',
+          const Text(context.tr('Место для мыслей, открытий и благодарности'),
             style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
           const SizedBox(height: 18),
           _DiaryEntryCard(title: 'Дневник', subtitle: 'Мысли, заметки и голосовые записи',
@@ -234,7 +235,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     if (mounted) {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Запись сохранена')),
+        const SnackBar(content: Text(context.tr('Запись сохранена'))),
       );
     }
   }
@@ -298,7 +299,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
           child: TextButton.icon(
             onPressed: () => _openJournalEditor(),
             icon: const Icon(Icons.add_rounded, color: VirilColors.ice, size: 23),
-            label: const Text('Добавить'),
+            label: const Text(context.tr('Добавить')),
             style: TextButton.styleFrom(
               foregroundColor: VirilColors.ice,
               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
@@ -355,10 +356,10 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       const SizedBox(height: 9),
       Align(alignment: Alignment.centerRight, child: FilledButton.icon(
         onPressed: _saveText, icon: const Icon(Icons.favorite_rounded, size: 15),
-        label: const Text('Сохранить благодарность'))),
+        label: const Text(context.tr('Сохранить благодарность')))),
       _historyHeader(entries.length),
       if (entries.isEmpty)
-        const Text('За этот день записей пока нет.', style: TextStyle(color: VirilColors.muted, fontSize: 11))
+        const Text(context.tr('За этот день записей пока нет.'), style: TextStyle(color: VirilColors.muted, fontSize: 11))
       else ...entries.map(_entryTile),
     ]);
   }
@@ -405,13 +406,13 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Удалить запись?'),
-        content: const Text('Эту запись нельзя будет восстановить.'),
+        title: const Text(context.tr('Удалить запись?')),
+        content: const Text(context.tr('Эту запись нельзя будет восстановить.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(context.tr('Отмена'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: VirilColors.lava),
-            onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+            onPressed: () => Navigator.pop(ctx, true), child: const Text(context.tr('Удалить'))),
         ],
       ),
     );
@@ -509,8 +510,8 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
               if (value == 'delete') _deleteJournalEntry(entry);
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'edit', child: Text('Редактировать')),
-              PopupMenuItem(value: 'delete', child: Text('Удалить')),
+              PopupMenuItem(value: 'edit', child: Text(context.tr('Редактировать'))),
+              PopupMenuItem(value: 'delete', child: Text(context.tr('Удалить'))),
             ]),
         ]),
         if ((entry['mood'] ?? '').isNotEmpty)
@@ -524,7 +525,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
           Text(_formatTime(entry['createdAt']), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
           const Spacer(),
           TextButton(onPressed: () => _openJournalEditor(entry: entry),
-            child: const Text('Открыть запись', style: TextStyle(fontSize: 10))),
+            child: const Text(context.tr('Открыть запись'), style: TextStyle(fontSize: 10))),
         ]),
       ])),
   );
@@ -569,13 +570,13 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
   static const _studyLanguages = ['Английский', 'Русский', 'Китайский', 'Французский', 'Немецкий', 'Испанский', 'Итальянский', 'Турецкий', 'Фарси', 'Корейский', 'Японский'];
 
   Widget _newWordContent() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const Text('КАКОЕ СЛОВО ТЫ ХОЧЕШЬ СОХРАНИТЬ?',
+    const Text(context.tr('КАКОЕ СЛОВО ТЫ ХОЧЕШЬ СОХРАНИТЬ?'),
       style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
     const SizedBox(height: 10),
     Wrap(spacing: 8, runSpacing: 8, children: [
-      ChoiceChip(label: const Text('Для изучения языка'), selected: _wordKind == 'foreign',
+      ChoiceChip(label: const Text(context.tr('Для изучения языка')), selected: _wordKind == 'foreign',
         onSelected: (_) => setState(() => _wordKind = 'foreign')),
-      ChoiceChip(label: const Text('В словарный запас'), selected: _wordKind == 'native',
+      ChoiceChip(label: const Text(context.tr('В словарный запас')), selected: _wordKind == 'native',
         onSelected: (_) => setState(() => _wordKind = 'native')),
     ]),
     if (_wordKind == 'foreign') ...[
@@ -599,13 +600,13 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
     const SizedBox(height: 8),
     Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _saveNewWord,
-      icon: const Icon(Icons.bookmark_add_rounded, size: 15), label: const Text('Сохранить слово'))),
+      icon: const Icon(Icons.bookmark_add_rounded, size: 15), label: const Text(context.tr('Сохранить слово')))),
     const SizedBox(height: 8),
     const Text('Слова сохраняются в «Мой словарь». Значение можно посмотреть, нажав на название.',
       style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
     if (_savedWords.isNotEmpty) ...[
       const SizedBox(height: 16),
-      const Text('СОХРАНЁННЫЕ СЛОВА', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+      const Text(context.tr('СОХРАНЁННЫЕ СЛОВА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
       const SizedBox(height: 7),
       for (final item in _savedWords.where((item) => item['notes'] == 'Добавлено через раздел «Новые слова»'))
         Container(
@@ -629,7 +630,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
     child: Row(children: [
       const Icon(Icons.history_rounded, size: 13, color: VirilColors.gold),
       const SizedBox(width: 4),
-      const Text('ИСТОРИЯ ЗА ДЕНЬ', style: TextStyle(color: VirilColors.gold, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w900)),
+      const Text(context.tr('ИСТОРИЯ ЗА ДЕНЬ'), style: TextStyle(color: VirilColors.gold, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w900)),
       const Spacer(),
       Text('$count', style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
     ]),
@@ -707,7 +708,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
       _body.text = draft['text'] as String? ?? '';
       if (mounted && _body.text.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Черновик восстановлен')),
+          const SnackBar(content: Text(context.tr('Черновик восстановлен'))),
         );
       }
     } catch (_) {}
@@ -929,7 +930,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                 child: DropdownButton<String>(
                   value: _mood.isEmpty ? null : _mood,
                   isExpanded: true,
-                  hint: const Text('Какое у тебя настроение?', style: TextStyle(fontSize: 12)),
+                  hint: const Text(context.tr('Какое у тебя настроение?'), style: TextStyle(fontSize: 12)),
                   items: _moods.map((mood) => DropdownMenuItem(value: mood, child: Text(mood))).toList(),
                   onChanged: (value) => setState(() => _mood = value ?? ''),
                 ),
@@ -955,11 +956,11 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
                     icon: const Icon(Icons.palette_outlined, color: VirilColors.ice, size: 19),
                     onSelected: (color) => _formatSelectionPair('{$color}', '{/$color}'),
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'red', child: Text('Красный текст')),
-                      PopupMenuItem(value: 'blue', child: Text('Синий текст')),
-                      PopupMenuItem(value: 'green', child: Text('Зелёный текст')),
-                      PopupMenuItem(value: 'purple', child: Text('Фиолетовый текст')),
-                      PopupMenuItem(value: 'orange', child: Text('Оранжевый текст')),
+                      PopupMenuItem(value: 'red', child: Text(context.tr('Красный текст'))),
+                      PopupMenuItem(value: 'blue', child: Text(context.tr('Синий текст'))),
+                      PopupMenuItem(value: 'green', child: Text(context.tr('Зелёный текст'))),
+                      PopupMenuItem(value: 'purple', child: Text(context.tr('Фиолетовый текст'))),
+                      PopupMenuItem(value: 'orange', child: Text(context.tr('Оранжевый текст'))),
                     ],
                   ),
                   _FormatButton(icon: Icons.format_list_bulleted_rounded, label: 'Список', onTap: _insertBullet),
