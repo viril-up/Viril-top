@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/viril_staggered_list.dart';
+import '../../core/localization/viril_localizations.dart';
 import '../../core/widgets/glass_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/viril_colors.dart';
@@ -39,45 +40,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return VirilStaggeredList(pageIndex: 4, 
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 118),
         children: [
-          _profileCover(profile, stats, league),
+          _profileCover(context, profile, stats, league),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: _ProfileQuickAction(icon: Icons.chat_bubble_rounded, title: 'Личные сообщения',
+            Expanded(child: _ProfileQuickAction(icon: Icons.chat_bubble_rounded, title: context.tr('Личные сообщения'),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CommunityScreen(initialTab: 0))))),
             const SizedBox(width: 8),
-            Expanded(child: _ProfileQuickAction(icon: Icons.emoji_events_rounded, title: 'Глобальная лига',
+            Expanded(child: _ProfileQuickAction(icon: Icons.emoji_events_rounded, title: context.tr('Глобальная лига'),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GlobalLeagueScreen())))),
             const SizedBox(width: 8),
-            Expanded(child: _ProfileQuickAction(icon: Icons.shopping_bag_rounded, title: 'Магазин',
+            Expanded(child: _ProfileQuickAction(icon: Icons.shopping_bag_rounded, title: context.tr('Магазин'),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VirilStoreScreen())))),
             const SizedBox(width: 8),
-            Expanded(child: _ProfileQuickAction(icon: Icons.sports_esports_rounded, title: 'Мотивационная игра',
+            Expanded(child: _ProfileQuickAction(icon: Icons.sports_esports_rounded, title: context.tr('Мотивационная игра'),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MotivationGameScreen())))),
           ]),
           const SizedBox(height: 12),
           _FutureProfileTile(
-            icon: Icons.redeem_rounded, title: 'Пригласить друга +', accent: VirilColors.ice,
+            icon: Icons.redeem_rounded, title: context.tr('Пригласить друга')+' +', accent: VirilColors.ice,
             compact: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InviteFriendScreen())),
           ),
           _ActionTile(
             icon: profile.isSignedIn ? Icons.verified_user_rounded : Icons.person_add_alt_1_rounded,
             compact: true,
-            title: profile.isSignedIn ? 'Аккаунт подключён' : 'Войти / зарегистрироваться',
+            title: profile.isSignedIn ? context.tr('Аккаунт Viril успешно подключён.') : context.tr('Войти'),
             subtitle: '',
             onTap: () => profile.isSignedIn
                 ? _manageAccount(context)
                 : _openAuth(context),
           ),
-          _ActionTile(compact: true, icon: Icons.quiz_outlined, title: 'Ответы на вопросы',
+          _ActionTile(compact: true, icon: Icons.quiz_outlined, title: context.tr('Ответы на вопросы'),
             subtitle: '', onTap: () => _openFaq(context)),
-          _ActionTile(compact: true, icon: Icons.support_agent_rounded, title: 'Поддержка',
+          _ActionTile(compact: true, icon: Icons.support_agent_rounded, title: context.tr('Поддержка'),
             subtitle: '', onTap: () => _openSupport(context)),
-          _ActionTile(compact: true, icon: Icons.send_rounded, title: 'Менеджер',
+          _ActionTile(compact: true, icon: Icons.send_rounded, title: context.tr('Менеджер'),
             subtitle: '', onTap: () => _openTelegram(context)),
           _ActionTile(compact: true, 
             icon: Icons.shield_outlined,
-            title: 'Конфиденциальность',
+            title: context.tr('Конфиденциальность'),
             subtitle: '',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const _PrivacyCenterScreen()),
@@ -85,21 +86,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ActionTile(compact: true, 
             icon: Icons.info_outline_rounded,
-            title: 'О приложении',
+            title: context.tr('О приложении'),
             subtitle: '',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const _AboutVirilScreen()),
             ),
           ),
           const SizedBox(height: 16),
-          Center(child: Text('VIRIL · ПУТЬ СОЗДАЁШЬ ТЫ', style: TextStyle(
+          Center(child: Text(context.tr('VIRIL · ПУТЬ СОЗДАЁШЬ ТЫ'), style: TextStyle(
             color: VirilColors.gold.withValues(alpha: .55), fontSize: 9, letterSpacing: 2.1, fontWeight: FontWeight.w800))),
         ],
       );
     },
   );
 
-  Widget _profileCover(ProfileStore profile, VirilStore stats, _League league) {
+  Widget _profileCover(BuildContext context, ProfileStore profile, VirilStore stats, _League league) {
     return CustomPaint(
       foregroundPainter: _ProfileMaskPainter(25),
       child: Container(
@@ -115,7 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: [Color(0xFF626870), Color(0xFF242830), Color(0xFF08090C)])))),
         Positioned(right: 12, top: 10, child: IconButton(
-          tooltip: 'Настройки профиля',
+          tooltip: context.tr('Настройки профиля'),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileSettingsScreen())),
           style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: .35),
             side: BorderSide(color: VirilColors.gold.withValues(alpha: .45))),
@@ -131,14 +132,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(profile.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
                 const SizedBox(height: 4),
-                Text('УРОВЕНЬ ${stats.level}  ·  ${league.name.toUpperCase()}',
+                Text('${context.tr('УРОВЕНЬ')} ${stats.level}  ·  ${league.name.toUpperCase()}',
                   style: const TextStyle(fontSize: 9, letterSpacing: 1.15, color: VirilColors.gold, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 3),
                 Text('ID: ${profile.userId.isEmpty ? 'создаётся…' : profile.userId}',
                   style: const TextStyle(fontSize: 9, letterSpacing: .8, color: Colors.white70, fontWeight: FontWeight.w600)),
               ])),
               IconButton(
-                tooltip: 'Изменить никнейм, цитату и аватар',
+                tooltip: context.tr('Изменить никнейм, цитату и аватар'),
                 onPressed: _editProfile,
                 style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: .36),
                   side: BorderSide(color: VirilColors.ice.withValues(alpha: .5))),
@@ -154,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: Colors.white.withValues(alpha: .15)),
               ),
-              child: Text(profile.bio.isEmpty ? 'Добавь свою личную цитату…' : '«${profile.bio}»',
+              child: Text(profile.bio.isEmpty ? context.tr('Добавь свою личную цитату…') : '«${profile.bio}»',
                 maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.35, fontStyle: FontStyle.italic)),
             ),
@@ -172,13 +173,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     decoration: BoxDecoration(color: Colors.black.withValues(alpha: .48),
       borderRadius: BorderRadius.circular(15), border: Border.all(color: VirilColors.gold.withValues(alpha: .25))),
     child: Row(children: [
-      _StatItem(icon: Icons.local_fire_department_rounded, value: '${stats.activeDaysStreak}', label: 'АКТИВ'),
+      _StatItem(icon: Icons.local_fire_department_rounded, value: '${stats.activeDaysStreak}', label: context.tr('АКТИВ')),
       _statDivider(),
-      _StatItem(icon: Icons.bolt_rounded, value: '${stats.xp}', label: 'ОБЩИЙ XP'),
+      _StatItem(icon: Icons.bolt_rounded, value: '${stats.xp}', label: context.tr('ОБЩИЙ XP')),
       _statDivider(),
-      _StatItem(icon: Icons.task_alt_rounded, value: '${stats.completedCount}', label: 'ЗАДАЧ'),
+      _StatItem(icon: Icons.task_alt_rounded, value: '${stats.completedCount}', label: context.tr('ЗАДАЧ')),
       _statDivider(),
-      _StatItem(icon: Icons.military_tech_rounded, value: '${stats.level}', label: 'УРОВЕНЬ'),
+      _StatItem(icon: Icons.military_tech_rounded, value: '${stats.level}', label: context.tr('УРОВЕНЬ')),
     ]),
   );
 
@@ -211,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('ГЛОБАЛЬНАЯ ЛИГА', style: TextStyle(color: VirilColors.gold, fontSize: 11,
+          Expanded(child: Text(context.tr('ГЛОБАЛЬНАЯ ЛИГА'), style: TextStyle(color: VirilColors.gold, fontSize: 11,
             letterSpacing: 1.7, fontWeight: FontWeight.w900))),
           const Icon(Icons.open_in_new_rounded, color: VirilColors.gold, size: 16),
         ]),
@@ -229,19 +230,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(league.name, style: TextStyle(color: league.color, fontSize: 17, fontWeight: FontWeight.w900)),
             Text(league.description, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
           ])),
-          const Text('СЕЗОН', style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.1)),
+          Text(context.tr('СЕЗОН'), style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.1)),
         ]),
         const SizedBox(height: 8),
         Row(children: [
-          _LeagueValue(label: 'МЕСТО В ЛИГЕ', value: '—'),
+          _LeagueValue(label: context.tr('МЕСТО В ЛИГЕ'), value: '—'),
           const SizedBox(width: 20),
-          _LeagueValue(label: 'ТЕКУЩИЙ СЕЗОН', value: '${stats.xp} XP'),
+          _LeagueValue(label: context.tr('ТЕКУЩИЙ СЕЗОН'), value: '${stats.xp} XP'),
           const SizedBox(width: 20),
-          const _LeagueValue(label: 'ПРОШЛЫЙ СЕЗОН', value: '—'),
+          _LeagueValue(label: context.tr('ПРОШЛЫЙ СЕЗОН'), value: '—'),
         ]),
 
-        const Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          Text('ОТКРЫТЬ ЛИГУ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          Text(context.tr('ОТКРЫТЬ ЛИГУ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
           SizedBox(width: 5), Icon(Icons.arrow_forward_rounded, color: VirilColors.gold, size: 15),
         ]),
             ]),
