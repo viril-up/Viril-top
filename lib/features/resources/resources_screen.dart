@@ -136,7 +136,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text(context.tr('Инструменты развития')),
+            title: Text(context.tr('Инструменты развития')),
             backgroundColor: Colors.transparent,
           ),
           body: ListView(
@@ -420,7 +420,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text(context.tr('Инструмент развития')),
+            title: Text(context.tr('Инструмент развития')),
             backgroundColor: Colors.transparent,
             actions: [
               IconButton(
