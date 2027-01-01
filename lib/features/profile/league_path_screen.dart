@@ -21,7 +21,7 @@ class _LeaguePathScreenState extends State<LeaguePathScreen> {
       final color = _colors[league.epochNumber - 1];
       return Scaffold(
         
-        appBar: AppBar(title: const Text(context.tr('Путь 60 глобальных лиг')), ),
+        appBar: AppBar(title: Text(context.tr('Путь 60 глобальных лиг')), ),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
           _current(xp, league, level, inner, color),
           const SizedBox(height: 15),
@@ -34,7 +34,7 @@ class _LeaguePathScreenState extends State<LeaguePathScreen> {
               Expanded(child: _Summary(value: '17 900', label: 'XP ДО ФИНИША')),
             ])),
           const SizedBox(height: 20),
-          const Text(context.tr('ПЯТЬ ЭПОХ · ШЕСТЬДЕСЯТ ЛИГ'), style: TextStyle(color: VirilColors.gold,
+          Text(context.tr('ПЯТЬ ЭПОХ · ШЕСТЬДЕСЯТ ЛИГ'), style: TextStyle(color: VirilColors.gold,
             fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           for (final epoch in LeagueSystem.epochs) _epoch(epoch, xp),
@@ -49,7 +49,7 @@ class _LeaguePathScreenState extends State<LeaguePathScreen> {
           colors: [Color(0xFF342D20), Color(0xFF171923), Color(0xFF11151F)]),
         border: Border.all(color: color.withValues(alpha: .7))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text(context.tr('ТВОЯ ТЕКУЩАЯ ЛИГА'), style: TextStyle(color: VirilColors.gold, fontSize: 9,
+        Text(context.tr('ТВОЯ ТЕКУЩАЯ ЛИГА'), style: TextStyle(color: VirilColors.gold, fontSize: 9,
           letterSpacing: 1.6, fontWeight: FontWeight.w900)),
         const SizedBox(height: 12),
         Row(children: [
