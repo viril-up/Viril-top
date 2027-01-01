@@ -223,6 +223,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "ГОТОВЫЕ ПРОГРАММЫ": "READY-MADE PROGRAMS",
+      "из": "of",
       "Дедлайн должен быть позже времени начала": "The deadline must be later than the start time",
       "Например: освоить основы французского": "For example: learn the basics of French",
       "Срок по дням": "Duration in days",
@@ -798,6 +800,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "ГОТОВЫЕ ПРОГРАММЫ": "HAZIR PROGRAMLAR",
+      "из": "/",
       "Дедлайн должен быть позже времени начала": "Son tarih başlangıç saatinden sonra olmalı",
       "Например: освоить основы французского": "Örneğin: Fransızcanın temellerini öğren",
       "Срок по дням": "Gün cinsinden süre",
@@ -1373,6 +1377,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "ГОТОВЫЕ ПРОГРАММЫ": "TAÝÝAR MEÝILNAMALAR",
+      "из": "/",
       "Дедлайн должен быть позже времени начала": "Soňky möhlet başlangyç wagtyndan soň bolmaly",
       "Например: освоить основы французского": "Mysal: fransuz diliniň esaslaryny öwren",
       "Срок по дням": "Gün boýunça möhlet",
