@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import '../../core/widgets/viril_staggered_list.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
