@@ -720,10 +720,10 @@ class VirilLocalizations {
       "ТВОЯ АУДИОТЕКА": "YOUR AUDIO LIBRARY",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril audio content will be collected here: useful lectures, practices, meditations and audiobooks.",
       "СКОРО ПОЯВИТСЯ": "COMING SOON",
-      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "One main high-difficulty challenge. Tasks work offline.",
+      
       "ИГРА": "GAME",
       "Испытание": "Challenge",
-      "5 сложных вопросов на мышление и знания": "5 challenging questions on thinking and knowledge",
+      
       "Раунд завершён": "Round complete",
       "Вернуться к заданиям": "Back to challenges",
       "Библиотека книг": "Book library",
@@ -1320,10 +1320,10 @@ class VirilLocalizations {
       "ТВОЯ АУДИОТЕКА": "SES KÜTÜPHANEN",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril ses içerikleri burada toplanacak: faydalı dersler, uygulamalar, meditasyonlar ve sesli kitaplar.",
       "СКОРО ПОЯВИТСЯ": "YAKINDA",
-      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Yüksek zorlukta tek bir ana sınav. Görevler çevrimdışı çalışır.",
+      
       "ИГРА": "OYUN",
       "Испытание": "Meydan okuma",
-      "5 сложных вопросов на мышление и знания": "Düşünme ve bilgi üzerine 5 zor soru",
+      
       "Раунд завершён": "Tur tamamlandı",
       "Вернуться к заданиям": "Görevlere dön",
       "Библиотека книг": "Kitap kütüphanesi",
@@ -1920,10 +1920,10 @@ class VirilLocalizations {
       "ТВОЯ АУДИОТЕКА": "SENIŇ AUDIO KITAPHANAŇ",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril audio materiallary şu ýerde jemlener: peýdaly leksiýalar, amalyýetler, meditasiýalar we audiokitaplar.",
       "СКОРО ПОЯВИТСЯ": "TIZDEN",
-      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Ýokary kynçylykly bir esasy synag. Tabşyryklar internetsiz işleýär.",
+      
       "ИГРА": "OÝUN",
       "Испытание": "Synag",
-      "5 сложных вопросов на мышление и знания": "Pikirlenmek we bilim boýunça 5 kyn sorag",
+      
       "Раунд завершён": "Tapgyr tamamlandy",
       "Вернуться к заданиям": "Tabşyryklara dolan",
       "Библиотека книг": "Kitap kitaphanasy",
