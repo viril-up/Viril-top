@@ -347,7 +347,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
       TextField(
         controller: _textController, minLines: 3, maxLines: 7, maxLength: 1200,
         decoration: InputDecoration(
-          hintText: 'За что ты благодарен сегодня? Запиши даже маленькую вещь…',
+          hintText: context.tr('За что ты благодарен сегодня? Запиши даже маленькую вещь…'),
           counterText: '', filled: true,
           fillColor: VirilColors.stoneLight.withValues(alpha: .35),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
@@ -475,7 +475,7 @@ class _DiaryWorkspacePageState extends State<_DiaryWorkspacePage> {
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         )),
         IconButton(
-          tooltip: 'Воспроизвести',
+          tooltip: context.tr('Воспроизвести'),
           onPressed: () => _playAudio(entry),
           icon: Icon(
             _playing && _playingEntryId == entry['id']
@@ -917,7 +917,7 @@ class _JournalEditorPageState extends State<_JournalEditorPage> {
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
               decoration: const InputDecoration(
-                hintText: 'Название записи',
+                hintText: context.tr('Название записи'),
                 border: InputBorder.none,
                 hintStyle: TextStyle(color: VirilColors.muted, fontWeight: FontWeight.w700),
               ),
