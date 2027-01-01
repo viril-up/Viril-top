@@ -23,7 +23,7 @@ class VirilLocaleController extends ChangeNotifier {
     // A manually selected language always wins. On a fresh install, use the
     // device language when supported and otherwise keep Russian as default.
     final initialLocale = saved == null
-        ? _localeFromDevice(WidgetsBinding.instance.platformDispatcher.locale)
+        ? _localeFromDevicePreferences(WidgetsBinding.instance.platformDispatcher.locales)
         : _localeFromSaved(saved);
     final changed = initialLocale != _locale;
     _locale = initialLocale;
@@ -31,6 +31,15 @@ class VirilLocaleController extends ChangeNotifier {
       await prefs.setString(preferenceKey, languageName);
     }
     if (changed) notifyListeners();
+  }
+  Locale _localeFromDevicePreferences(List<Locale> deviceLocales) {
+    for (final deviceLocale in deviceLocales) {
+      final code = deviceLocale.languageCode.toLowerCase();
+      if (code == 'en' || code == 'tr' || code == 'tk' || code == 'ru') {
+        return Locale(code);
+      }
+    }
+    return const Locale('ru');
   }
   Locale _localeFromDevice(Locale deviceLocale) {
     final code = deviceLocale.languageCode.toLowerCase();
