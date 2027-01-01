@@ -935,7 +935,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.all(compact ? 11 : 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text(context.tr('Мои планы'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+          Expanded(child: Text(context.tr('Мои планы'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
           Material(
             color: VirilColors.ice.withValues(alpha: .13),
             borderRadius: BorderRadius.circular(10),
@@ -1215,7 +1215,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Expanded(child: Text(context.tr('Новая цель'), style: TextStyle(color: VirilColors.text, fontSize: 20, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(context.tr('Новая цель'), style: TextStyle(color: VirilColors.text, fontSize: 20, fontWeight: FontWeight.w800))),
             IconButton(
               tooltip: priority ? 'Снять приоритет' : 'Сделать приоритетной',
               onPressed: () => setDialogState(() => priority = !priority),
@@ -1300,7 +1300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         plannedEndAt = null;
                       }),
                       icon: const Icon(Icons.close_rounded, size: 15),
-                      label: const Text(context.tr('Очистить сроки')),
+                      label: Text(context.tr('Очистить сроки')),
                     ),
               ],
             ),
@@ -1308,7 +1308,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
-            TextButton(style: TextButton.styleFrom(foregroundColor: VirilColors.ice, backgroundColor: const Color(0xFF252A32), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFF626C79)))), onPressed: () => Navigator.pop(dialogContext), child: const Text(context.tr('Отмена'))),
+            TextButton(style: TextButton.styleFrom(foregroundColor: VirilColors.ice, backgroundColor: Color(0xFF252A32), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Color(0xFF626C79)))), onPressed: () => Navigator.pop(dialogContext), child: Text(context.tr('Отмена'))),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF384554),
@@ -1344,7 +1344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
                 if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
-              child: const Text(context.tr('Добавить')),
+              child: Text(context.tr('Добавить')),
             ),
           ]),
           ]),
@@ -2180,7 +2180,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Новый расход')),
+        title: Text(context.tr('Новый расход')),
         content: Form(key: formKey, child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextFormField(controller: title, autofocus: true, decoration: const InputDecoration(labelText: 'На что потрачено'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Укажи название' : null),
@@ -2189,14 +2189,14 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
             decoration: const InputDecoration(labelText: 'Сумма')),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(context.tr('Отмена'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(context.tr('Отмена'))),
           FilledButton(onPressed: () async {
             final value = double.tryParse(amount.text.trim().replaceAll(',', '.'));
             if (!formKey.currentState!.validate() || value == null || value <= 0) return;
             setState(() => _expenses.insert(0, {'title': title.text.trim(), 'amount': value, 'date': DateTime.now().toIso8601String()}));
             await _save();
             if (dialogContext.mounted) Navigator.pop(dialogContext);
-          }, child: const Text(context.tr('Добавить'))),
+          }, child: Text(context.tr('Добавить'))),
         ],
       ),
     );
@@ -2221,7 +2221,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
           Text('Записей: ${_expenses.length}', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
         ])),
         const SizedBox(height: 16),
-        const Text(context.tr('История'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        Text(context.tr('История'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         if (_expenses.isEmpty)
           const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Пока нет записанных расходов', style: TextStyle(color: VirilColors.muted))))
