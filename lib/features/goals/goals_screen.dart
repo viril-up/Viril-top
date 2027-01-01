@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
@@ -94,7 +95,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           sheetContext,
                           DateTime(current.year, current.month, current.day, selectedHour, selectedMinute),
                         ),
-                        child: const Text('Готово'),
+                        child: const Text(context.tr('Готово')),
                       ),
                     ],
                   ),
@@ -170,7 +171,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Новая цель'),
+        title: const Text(context.tr('Новая цель')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
             controller: _titleController,
@@ -194,7 +195,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           const SizedBox(height: 18),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)',
+            child: Text(context.tr('РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)'),
               style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
           ),
           const SizedBox(height: 8),
@@ -259,13 +260,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
               child: TextButton.icon(
                 onPressed: () => setDialogState(() { _plannedStartAt = null; _plannedEndAt = null; }),
                 icon: const Icon(Icons.close, size: 15),
-                label: const Text('Сбросить расписание'),
+                label: const Text(context.tr('Сбросить расписание')),
               ),
             ),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Создать')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(context.tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text(context.tr('Создать'))),
         ],
       )),
     );
@@ -285,7 +286,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Новый этап'),
+        title: const Text(context.tr('Новый этап')),
         content: TextField(
           controller: _stepController,
           autofocus: true,
@@ -294,8 +295,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
           onSubmitted: (_) => Navigator.pop(dialogContext, true),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Добавить')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(context.tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text(context.tr('Добавить'))),
         ],
       ),
     );
@@ -325,13 +326,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
             const SectionTitle('Мои цели', subtitle: 'Превращай большие планы в конкретные шаги'),
             GlassCard(child: Row(children: [
               const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('ДВИЖЕНИЕ К РЕЗУЛЬТАТУ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
+                Text(context.tr('ДВИЖЕНИЕ К РЕЗУЛЬТАТУ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
                 SizedBox(height: 5),
-                Text('Одна цель — много небольших побед', style: TextStyle(fontSize: 12, color: VirilColors.muted)),
+                Text(context.tr('Одна цель — много небольших побед'), style: TextStyle(fontSize: 12, color: VirilColors.muted)),
               ])),
               Column(children: [
                 Text('${store.activeGoals.length}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: VirilColors.gold)),
-                const Text('АКТИВНЫХ', style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: 1)),
+                const Text(context.tr('АКТИВНЫХ'), style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: 1)),
               ]),
             ])),
             const SizedBox(height: 14),
@@ -339,7 +340,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               Expanded(child: FilledButton.icon(
                 onPressed: _createGoal,
                 icon: const Icon(Icons.add),
-                label: const Text('Создать цель'),
+                label: const Text(context.tr('Создать цель')),
               )),
               const SizedBox(width: 8),
               IconButton(
@@ -387,8 +388,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 if (value == 'delete') GoalStore.instance.deleteGoal(goal.id);
               },
               itemBuilder: (_) => [
-                if (!goal.isArchived) const PopupMenuItem(value: 'archive', child: Text('В архив')),
-                const PopupMenuItem(value: 'delete', child: Text('Удалить')),
+                if (!goal.isArchived) const PopupMenuItem(value: 'archive', child: Text(context.tr('В архив'))),
+                const PopupMenuItem(value: 'delete', child: Text(context.tr('Удалить'))),
               ],
             ),
           ]),
@@ -420,15 +421,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            const Expanded(child: Text('ЭТАПЫ', style: TextStyle(fontSize: 10, letterSpacing: 1.3, color: VirilColors.muted, fontWeight: FontWeight.w800))),
+            const Expanded(child: Text(context.tr('ЭТАПЫ'), style: TextStyle(fontSize: 10, letterSpacing: 1.3, color: VirilColors.muted, fontWeight: FontWeight.w800))),
             Text('${goal.completedSteps}/${goal.steps.length}', style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
             if (!goal.isArchived && !goal.isCompleted)
-              TextButton.icon(onPressed: () => _addStep(goal), icon: const Icon(Icons.add, size: 16), label: const Text('Этап')),
+              TextButton.icon(onPressed: () => _addStep(goal), icon: const Icon(Icons.add, size: 16), label: const Text(context.tr('Этап'))),
           ]),
           if (goal.steps.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('Добавь первый этап, чтобы отслеживать прогресс.', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+              child: Text(context.tr('Добавь первый этап, чтобы отслеживать прогресс.'), style: TextStyle(color: VirilColors.muted, fontSize: 11)),
             )
           else
             ...goal.steps.map((step) => Row(children: [
@@ -454,7 +455,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 ),
             ])),
           if (goal.isCompleted && !goal.isArchived)
-            const Text('Отличная работа! Все этапы выполнены.', style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
+            const Text(context.tr('Отличная работа! Все этапы выполнены.'), style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
       ),
     );
