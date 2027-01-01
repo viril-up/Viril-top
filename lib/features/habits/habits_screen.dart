@@ -41,8 +41,8 @@ class _HabitsScreenState extends State<HabitsScreen> {
           onSubmitted: (value) => Navigator.pop(context, value),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text(context.tr('Отмена'))),
-          FilledButton(onPressed: () => Navigator.pop(context, _controller.text), child: const Text(context.tr('Добавить'))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(context, _controller.text), child: Text(context.tr('Добавить'))),
         ],
       ),
     );
@@ -85,7 +85,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
             const SizedBox(height: 18),
             Row(children: [
               Expanded(child: Text(context.tr('ТВОИ РИТУАЛЫ'), style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: VirilColors.muted, fontWeight: FontWeight.w800))),
-              TextButton.icon(onPressed: _addHabit, icon: const Icon(Icons.add, size: 18), label: const Text(context.tr('Добавить'))),
+              TextButton.icon(onPressed: _addHabit, icon: const Icon(Icons.add, size: 18), label: Text(context.tr('Добавить'))),
             ]),
             if (habits.isEmpty)
               GlassCard(child: Column(children: [
