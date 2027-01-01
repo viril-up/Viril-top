@@ -40,7 +40,7 @@ class _VirilShellState extends State<VirilShell> {
     body: SafeArea(bottom: false, child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-      if (_index == 1 || _index == 3)
+      if (_index == 1)
         SizedBox(height: 64, child: _header()),
       Expanded(child: VirilAnimatedStack(index: _index, children: _screens)),
     ])),
