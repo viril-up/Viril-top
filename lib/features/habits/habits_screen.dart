@@ -32,7 +32,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Новая привычка')),
+        title: Text(context.tr('Новая привычка')),
         content: TextField(
           controller: _controller,
           autofocus: true,
@@ -65,7 +65,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
             GlassCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Expanded(child: Text(context.tr('РИТМ СЕГОДНЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800))),
+                  Expanded(child: Text(context.tr('РИТМ СЕГОДНЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w800))),
                   Text('${store.completedToday}/${habits.length}', style: const TextStyle(fontWeight: FontWeight.w800)),
                 ]),
                 const SizedBox(height: 12),
@@ -84,18 +84,18 @@ class _HabitsScreenState extends State<HabitsScreen> {
             ),
             const SizedBox(height: 18),
             Row(children: [
-              const Expanded(child: Text(context.tr('ТВОИ РИТУАЛЫ'), style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: VirilColors.muted, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(context.tr('ТВОИ РИТУАЛЫ'), style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: VirilColors.muted, fontWeight: FontWeight.w800))),
               TextButton.icon(onPressed: _addHabit, icon: const Icon(Icons.add, size: 18), label: const Text('Добавить')),
             ]),
             if (habits.isEmpty)
               GlassCard(child: Column(children: [
                 const Icon(Icons.spa_outlined, size: 38, color: VirilColors.gold),
                 const SizedBox(height: 10),
-                const Text(context.tr('Создай первую привычку'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                Text(context.tr('Создай первую привычку'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 5),
-                const Text(context.tr('Начни с простого действия, которое реально повторять каждый день.'), textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.5)),
+                Text(context.tr('Начни с простого действия, которое реально повторять каждый день.'), textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.5)),
                 const SizedBox(height: 12),
-                FilledButton.icon(onPressed: _addHabit, icon: const Icon(Icons.add), label: const Text(context.tr('Создать привычку'))),
+                FilledButton.icon(onPressed: _addHabit, icon: Icon(Icons.add), label: Text(context.tr('Создать привычку'))),
               ]))
             else
               ...habits.map((habit) => Padding(
@@ -124,7 +124,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                       onSelected: (value) {
                         if (value == 'delete') store.removeHabit(habit.id);
                       },
-                      itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text(context.tr('Удалить привычку')))],
+                      itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(context.tr('Удалить привычку')))],
                     ),
                   ]),
                 ),
@@ -132,7 +132,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
             if (habits.isNotEmpty) ...[
               const SizedBox(height: 8),
               GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text(context.tr('НЕДЕЛЬНЫЙ РИТМ'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.2)),
+                Text(context.tr('НЕДЕЛЬНЫЙ РИТМ'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.2)),
                 const SizedBox(height: 12),
                 ...habits.map((habit) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -154,11 +154,11 @@ class _HabitsScreenState extends State<HabitsScreen> {
                   ]),
                 )),
                 const SizedBox(height: 6),
-                const Text(context.tr('Квадраты показывают выполнение за последние 7 дней.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                Text(context.tr('Квадраты показывают выполнение за последние 7 дней.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
               ])),
             ],
             const SizedBox(height: 12),
-            const Text(context.tr('Отметки и серии хранятся локально на этом устройстве.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+            Text(context.tr('Отметки и серии хранятся локально на этом устройстве.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
           ],
         );
       },
