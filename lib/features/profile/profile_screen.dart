@@ -56,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ]),
           const SizedBox(height: 12),
           _FutureProfileTile(
-            icon: Icons.redeem_rounded, title: 'Пригласить друга +', accent: VirilColors.ice,
+            icon: Icons.redeem_rounded, title: 'Пригласить друга +', accent: const Color(0xFFD5D9DF),
             compact: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InviteFriendScreen())),
           ),
@@ -602,17 +602,9 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: compact && title != 'Менеджер TG' ? _ProfilePlainTile(
-          icon: icon, title: title, subtitle: subtitle,
-        ) : GlassCard(radius: 17, padding: EdgeInsets.zero,
-          child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-            leading: Icon(icon, color: VirilColors.gold, size: 23),
-            title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
-            trailing: compact ? null : const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
-        ),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(14),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14),
+        child: _ProfilePlainTile(icon: icon, title: title, iconColor: const Color(0xFFD5D9DF)),
       ),
     ),
   );
@@ -942,7 +934,7 @@ class _ProfilePlainTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
-      color: VirilColors.stoneLight.withValues(alpha: .28),
+      color: const Color(0xFF25282E),
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: VirilColors.line),
     ),
