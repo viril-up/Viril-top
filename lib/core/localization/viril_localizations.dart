@@ -76,6 +76,17 @@ class VirilLocalizations {
       _strings[locale.languageCode]?[key] ?? _strings['ru']?[key] ?? key;
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
+      "СОХРАНЁННЫЕ СЛОВА": "СОХРАНЁННЫЕ СЛОВА",
+      "ВСЕГО СЛОВ": "ВСЕГО СЛОВ",
+      "ЗА 7 ДНЕЙ": "ЗА 7 ДНЕЙ",
+      "ПОВТОРЯЛИСЬ": "ПОВТОРЯЛИСЬ",
+      "К ПОВТОРЕНИЮ": "К ПОВТОРЕНИЮ",
+      "ТЕМАТИЧЕСКИХ КАТЕГОРИЙ": "ТЕМАТИЧЕСКИХ КАТЕГОРИЙ",
+      "Новое слово": "Новое слово",
+      "Редактировать слово": "Редактировать слово",
+      "Повторений с отметкой «Помню»: ": "Повторений с отметкой «Помню»: ",
+      "Добавлено: ": "Добавлено: ",
+      "* Обязательные поля. Все определения и примеры ты записываешь самостоятельно.": "* Обязательные поля. Все определения и примеры ты записываешь самостоятельно.",
       "Отменить выполнение": "Отменить выполнение",
       "Я выполнил челлендж": "Я выполнил челлендж",
       "развитие": "развитие",
@@ -325,6 +336,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "Новое слово": "New word",
+      "Редактировать слово": "Edit word",
       "Отменить выполнение": "Undo completion",
       "Я выполнил челлендж": "I completed the challenge",
       "развитие": "development",
@@ -1028,6 +1041,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "Новое слово": "Yeni kelime",
+      "Редактировать слово": "Kelimeyi düzenle",
       "Отменить выполнение": "Tamamlamayı geri al",
       "Я выполнил челлендж": "Görevi tamamladım",
       "развитие": "gelişim",
@@ -1731,6 +1746,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "Новое слово": "Täze söz",
+      "Редактировать слово": "Sözi redaktirle",
       "Отменить выполнение": "Ýerine ýetirmäni yzyna al",
       "Я выполнил челлендж": "Synagy ýerine ýetirdim",
       "развитие": "ösüş",
