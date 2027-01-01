@@ -188,20 +188,20 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
     children: [
       TextField(
         onChanged: (value) => setState(() => _search = value),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: context.tr('Найти слово или значение'),
           prefixIcon: Icon(Icons.search_rounded),
         ),
       ),
       const SizedBox(height: 12),
       if (_words.isEmpty)
-        const _EmptyDictionaryState(
+        _EmptyDictionaryState(
           icon: Icons.menu_book_rounded,
           title: context.tr('Твой словарь пока пуст'),
           subtitle: context.tr('Добавляй новые, редкие и интересные слова. Значения и примеры ты записываешь сам.'),
         )
       else if (words.isEmpty)
-        const _EmptyDictionaryState(
+        _EmptyDictionaryState(
           icon: Icons.search_off_rounded,
           title: context.tr('Ничего не найдено'),
           subtitle: context.tr('Попробуй изменить поисковый запрос.'),
@@ -222,7 +222,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
       Text(context.tr('ИНОСТРАННЫЕ СЛОВА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       if (words.isEmpty)
-        const _EmptyDictionaryState(icon: Icons.translate_rounded, title: context.tr('Иностранных слов пока нет'), subtitle: context.tr('Добавляй слова через «Новые слова» или кнопку добавления и выбирай язык.'))
+        _EmptyDictionaryState(icon: Icons.translate_rounded, title: context.tr('Иностранных слов пока нет'), subtitle: context.tr('Добавляй слова через «Новые слова» или кнопку добавления и выбирай язык.'))
       else
         for (final language in _studyLanguages) ...[
           if (words.any((word) => word.language == language)) ...[
@@ -479,25 +479,25 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
         ]),
         if (_kind == 'foreign') ...[
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(value: _language, decoration: const InputDecoration(labelText: context.tr('Язык')),
+          DropdownButtonFormField<String>(value: _language, decoration: InputDecoration(labelText: context.tr('Язык')),
             items: _studyLanguages.map((language) => DropdownMenuItem(value: language, child: Text(language))).toList(),
             onChanged: (value) => setState(() => _language = value ?? 'Английский')),
         ],
         const SizedBox(height: 10),
         TextField(controller: _word, autofocus: true, textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: context.tr('Слово или выражение *'), hintText: context.tr('Например: целеустремлённость'))),
+          decoration: InputDecoration(labelText: context.tr('Слово или выражение *'), hintText: context.tr('Например: целеустремлённость'))),
         const SizedBox(height: 10),
         TextField(controller: _meaning, minLines: 2, maxLines: 5,
-          decoration: const InputDecoration(labelText: context.tr('Твоё значение *'), hintText: context.tr('Объясни своими словами, что это означает'))),
+          decoration: InputDecoration(labelText: context.tr('Твоё значение *'), hintText: context.tr('Объясни своими словами, что это означает'))),
         const SizedBox(height: 10),
         TextField(controller: _example, minLines: 2, maxLines: 4,
-          decoration: const InputDecoration(labelText: context.tr('Пример использования'), hintText: context.tr('Составь своё предложение'))),
+          decoration: InputDecoration(labelText: context.tr('Пример использования'), hintText: context.tr('Составь своё предложение'))),
         const SizedBox(height: 10),
         TextField(controller: _category,
-          decoration: const InputDecoration(labelText: context.tr('Тема или категория'), hintText: context.tr('Например: характер, наука, общение'))),
+          decoration: InputDecoration(labelText: context.tr('Тема или категория'), hintText: context.tr('Например: характер, наука, общение'))),
         const SizedBox(height: 10),
         TextField(controller: _notes, minLines: 2, maxLines: 4,
-          decoration: const InputDecoration(labelText: context.tr('Личные заметки'), hintText: context.tr('Ассоциации, оттенки смысла, где встретил слово'))),
+          decoration: InputDecoration(labelText: context.tr('Личные заметки'), hintText: context.tr('Ассоциации, оттенки смысла, где встретил слово'))),
         const SizedBox(height: 7),
         const Text('* Обязательные поля. Все определения и примеры ты записываешь самостоятельно.',
           style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
@@ -675,7 +675,7 @@ class _StatCard extends StatelessWidget {
 }
 
 class _EmptyDictionaryState extends StatelessWidget {
-  const _EmptyDictionaryState({required this.icon, required this.title, required this.subtitle});
+  _EmptyDictionaryState({required this.icon, required this.title, required this.subtitle});
   final IconData icon;
   final String title;
   final String subtitle;
