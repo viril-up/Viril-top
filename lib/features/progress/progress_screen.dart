@@ -98,15 +98,15 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ]),
               const SizedBox(height: 12),
               const SizedBox(height: 15),
-              const Text('ДИНАМИКА РАЗВИТИЯ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+              Text(context.tr('ДИНАМИКА РАЗВИТИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
-              const Text('Рост, снижение и периоды стабильности твоей активности', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+              Text(context.tr('Рост, снижение и периоды стабильности твоей активности'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
               const SizedBox(height: 12),
               SegmentedButton<_ProgressRange>(
                 segments: const [
-                  ButtonSegment(value: _ProgressRange.week, label: Text('7 дней')),
-                  ButtonSegment(value: _ProgressRange.month, label: Text('30 дней')),
-                  ButtonSegment(value: _ProgressRange.year, label: Text('Год')),
+                  ButtonSegment(value: _ProgressRange.week, label: Text(context.tr('7 дней'))),
+                  ButtonSegment(value: _ProgressRange.month, label: Text(context.tr('30 дней'))),
+                  ButtonSegment(value: _ProgressRange.year, label: Text(context.tr('Год'))),
                 ],
                 selected: {_range},
                 showSelectedIcon: false,
@@ -137,7 +137,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Row(children: [
                 const Expanded(child: Text('История выбранного дня', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
                 TextButton(onPressed: () => setState(() => _selectedDay = _dateOnly(DateTime.now())),
-                  child: const Text('Сегодня', style: TextStyle(fontSize: 10))),
+                  child: Text(context.tr('Сегодня'), style: TextStyle(fontSize: 10))),
               ]),
               Text(_formatDate(_selectedDay), style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -175,16 +175,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 const Padding(padding: EdgeInsets.only(top: 8), child: Text('За этот день пока нет целей.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
               const SizedBox(height: 8),
               const Divider(color: VirilColors.line, height: 18),
-              const Text('ЛИЧНЫЕ ЗАПИСИ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+              Text(context.tr('ЛИЧНЫЕ ЗАПИСИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               ...store.journalEntries.where((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
-              }).map((entry) => _HistoryRow(icon: Icons.menu_book_rounded, title: 'Дневник мыслей', subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
+              }).map((entry) => _HistoryRow(icon: Icons.menu_book_rounded, title: context.tr('Дневник мыслей'), subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
               ...store.gratitudeEntries.where((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
-              }).map((entry) => _HistoryRow(icon: Icons.favorite_rounded, title: 'Благодарность', subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
+              }).map((entry) => _HistoryRow(icon: Icons.favorite_rounded, title: context.tr('Благодарность'), subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
               if (!store.journalEntries.any((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
@@ -204,7 +204,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   const Icon(Icons.open_in_new_rounded, color: VirilColors.gold, size: 17),
                 ]),
                 const SizedBox(height: 4),
-                const Text('Четыре независимых направления · 100 уровней', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                Text(context.tr('Четыре независимых направления · 100 уровней'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                 const SizedBox(height: 13),
                 _DomainLevel(label: 'Физический', icon: Icons.fitness_center_rounded, color: VirilColors.lava, level: store.developmentLevel('Физическое'), progress: store.developmentLevelProgress('Физическое'), xp: store.developmentEnergy('Физическое')),
                 _DomainLevel(label: 'Ментальный', icon: Icons.psychology_alt_rounded, color: VirilColors.ice, level: store.developmentLevel('Ментальное'), progress: store.developmentLevelProgress('Ментальное'), xp: store.developmentEnergy('Ментальное')),
