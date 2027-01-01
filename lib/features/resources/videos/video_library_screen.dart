@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/localization/viril_localizations.dart';
+import '../../../core/localization/viril_localizations.dart';
 import '../../../core/theme/viril_colors.dart';
 
 class VideoLibraryScreen extends StatelessWidget {
