@@ -223,6 +223,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      " ИЗ ": " OF ",
+      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "One main high-difficulty challenge. Tasks work offline.",
       "Логика": "Logic",
       "Задачи и закономерности": "Puzzles and patterns",
       "Память": "Memory",
@@ -821,6 +823,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      " ИЗ ": " / ",
+      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Yüksek zorlukta tek bir ana sınav. Görevler çevrimdışı çalışır.",
       "Логика": "Mantık",
       "Задачи и закономерности": "Bulmacalar ve örüntüler",
       "Память": "Hafıza",
@@ -1419,6 +1423,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      " ИЗ ": " / ",
+      "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Ýokary kynçylykly bir esasy synag. Tabşyryklar internetsiz işleýär.",
       "Логика": "Logika",
       "Задачи и закономерности": "Meseleler we kanunalaýyklyklar",
       "Память": "Ýat",
