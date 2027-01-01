@@ -39,6 +39,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Библиотека',
               imagePath: 'assets/section_cards/library/library.png',
+              height: 112,
               accent: VirilColors.gold,
               onTap: () => Navigator.push(
                 context,
@@ -48,6 +49,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Видеотека',
               imagePath: 'assets/section_cards/videoteka/videoteka.png',
+              height: 112,
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
@@ -57,6 +59,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Аудиотека',
               imagePath: 'assets/section_cards/audio_library/audio-library.png',
+              height: 112,
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
@@ -66,6 +69,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Интеллектуальная пауза',
               imagePath: 'assets/section_cards/intellectual_pause/intellectual-pause.png',
+              height: 112,
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
