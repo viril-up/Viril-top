@@ -31,7 +31,7 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
         timer.cancel();
         _breath.stop();
         setState(() { _remaining = 0; _active = false; _breathing = false; });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Практика завершена. Отличная работа!')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Практика завершена. Отличная работа!'))));
       } else {
         setState(() => _remaining--);
       }
@@ -69,7 +69,7 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
             child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(_formatted, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
               const SizedBox(height: 5),
-              Text(_active ? 'ДЫШИ СПОКОЙНО' : 'МЕДИТАЦИЯ', style: const TextStyle(color: VirilColors.ice, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
+              Text(context.tr(_active ? 'ДЫШИ СПОКОЙНО' : 'МЕДИТАЦИЯ'), style: const TextStyle(color: VirilColors.ice, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
             ])),
           ),
         )),
@@ -82,7 +82,7 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
         Row(children: [
           Expanded(child: FilledButton.icon(onPressed: _active ? _pause : _start,
             icon: Icon(_active ? Icons.pause_rounded : Icons.play_arrow_rounded),
-            label: Text(_active ? 'Пауза' : 'Начать'))),
+            label: Text(context.tr(_active ? 'Пауза' : 'Начать')))),
           const SizedBox(width: 9),
           OutlinedButton(onPressed: _reset, child: Text(context.tr('Сбросить'))),
         ]),
@@ -97,7 +97,7 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
         _MeditationStep(number: '04', title: 'Заверши практику', text: 'Не спеши вставать. Заметь, как ты себя чувствуешь.'),
       ])),
       const SizedBox(height: 12),
-      const Text('Начинай с комфортной продолжительности. Если практика вызывает дискомфорт, можно остановиться в любой момент.',
+      Text(context.tr('Начинай с комфортной продолжительности. Если практика вызывает дискомфорт, можно остановиться в любой момент.'),
         style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5)),
     ]),
   );
@@ -110,9 +110,9 @@ class _MeditationStep extends StatelessWidget {
     Text(number, style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w900)),
     const SizedBox(width: 12),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+      Text(context.tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
       const SizedBox(height: 3),
-      Text(text, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
+      Text(context.tr(text), style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
     ])),
   ]));
 }
