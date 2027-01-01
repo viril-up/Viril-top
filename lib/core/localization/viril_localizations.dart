@@ -76,6 +76,7 @@ class VirilLocalizations {
       _strings[locale.languageCode]?[key] ?? _strings['ru']?[key] ?? key;
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
+
       "Архив пока пуст": "Архив пока пуст",
       "Пока нет целей": "Пока нет целей",
       "Завершённые или отложенные цели появятся здесь.": "Завершённые или отложенные цели появятся здесь.",
@@ -350,6 +351,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+
       "Архив пока пуст": "Archive is empty",
       "Пока нет целей": "No goals yet",
       "Завершённые или отложенные цели появятся здесь.": "Completed or postponed goals will appear here.",
@@ -1069,6 +1071,7 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+
       "Архив пока пуст": "Arşiv henüz boş",
       "Пока нет целей": "Henüz hedef yok",
       "Завершённые или отложенные цели появятся здесь.": "Tamamlanan veya ertelenen hedefler burada görünür.",
@@ -1788,6 +1791,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+
       "Архив пока пуст": "Arhiw entek boş",
       "Пока нет целей": "Entek maksat ýok",
       "Завершённые или отложенные цели появятся здесь.": "Tamamlanan ýa-da soňa goýlan maksatlar şu ýerde görüner.",
