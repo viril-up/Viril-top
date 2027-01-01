@@ -389,10 +389,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 12,
+                        height: 26,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(96, 12),
+                            size: const Size(96, 26),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -2301,23 +2301,31 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .88)
-      ..style = PaintingStyle.fill;
-    final mid = size.height * .58;
-    final path = Path()
-      ..moveTo(0, mid)
-      ..lineTo(size.width * .42, mid)
-      ..lineTo(size.width * .5, size.height * .22)
-      ..lineTo(size.width * .58, mid)
-      ..lineTo(size.width, mid)
-      ..lineTo(size.width, mid + 1.5)
-      ..lineTo(size.width * .57, mid + 1.5)
-      ..lineTo(size.width * .5, size.height * .22 + 1.5)
-      ..lineTo(size.width * .43, mid + 1.5)
-      ..lineTo(0, mid + 1.5)
-      ..close();
-    canvas.drawPath(path, paint);
+      ..color = Colors.white.withValues(alpha: .62)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final lowerArc = Path()
+      ..moveTo(size.width * .06, size.height * .66)
+      ..cubicTo(
+        size.width * .25, size.height * .02,
+        size.width * .75, size.height * .02,
+        size.width * .94, size.height * .66,
+      );
+    final upperArc = Path()
+      ..moveTo(size.width * .25, size.height * .36)
+      ..cubicTo(
+        size.width * .36, size.height * .02,
+        size.width * .64, size.height * .02,
+        size.width * .75, size.height * .36,
+      );
+
+    canvas.drawPath(lowerArc, paint);
+    canvas.drawPath(upperArc, paint..color = Colors.white.withValues(alpha: .48));
   }
+
   @override
   bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
