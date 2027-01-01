@@ -392,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 18,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(42, 16),
+                            size: const Size(52, 22),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -2301,25 +2301,26 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .48)
+      ..color = Colors.white.withValues(alpha: .58)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final arc = Path()
-      ..moveTo(size.width * .08, size.height * .76)
+    // A single delicate curved arrow, with no container, border, or label.
+    final curve = Path()
+      ..moveTo(size.width * .12, size.height * .82)
       ..cubicTo(
-        size.width * .24, size.height * .10,
-        size.width * .76, size.height * .10,
-        size.width * .92, size.height * .76,
+        size.width * .28, size.height * .18,
+        size.width * .67, size.height * .08,
+        size.width * .86, size.height * .28,
       );
-    canvas.drawPath(arc, paint);
+    canvas.drawPath(curve, paint);
 
     final arrowHead = Path()
-      ..moveTo(size.width * .72, size.height * .53)
-      ..lineTo(size.width * .92, size.height * .76)
-      ..lineTo(size.width * .96, size.height * .45);
+      ..moveTo(size.width * .62, size.height * .25)
+      ..lineTo(size.width * .86, size.height * .28)
+      ..lineTo(size.width * .80, size.height * .53);
     canvas.drawPath(arrowHead, paint);
   }
 
