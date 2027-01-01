@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/viril_theme.dart';
 import 'core/widgets/particle_backdrop.dart';
 import 'core/widgets/viril_splash_screen.dart';
@@ -47,6 +48,9 @@ class _VirilAppState extends State<VirilApp> with WidgetsBindingObserver {
         supportedLocales: VirilLocaleController.supportedLocales,
         localizationsDelegates: const [
           VirilLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) => ParticleBackdrop(
           child: AchievementNotificationHost(
