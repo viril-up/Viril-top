@@ -237,7 +237,7 @@ class VirilLocalizations {
       "ПЛАН ВЫПОЛНЕН": "PLAN COMPLETED",
       "мин": "min",
       "сек": "sec",
-      "Не удалось выполнить поиск:": "Search failed:",
+      
       "Заявка отправлена. После взаимного подтверждения откроется чат.": "Request sent. The chat will open after both sides confirm.",
       "Обновить": "Refresh",
       "Найти по ID или никнейму": "Find by ID or nickname",
@@ -366,7 +366,7 @@ class VirilLocalizations {
       "ТВОЙ ПОМОЩНИК В РАЗВИТИИ": "YOUR GROWTH ASSISTANT",
       "БЫСТРЫЕ ПОДСКАЗКИ": "QUICK PROMPTS",
       "ДНЕВНОЙ ЛИМИТ ИСЧЕРПАН": "DAILY LIMIT REACHED",
-      "Написать сообщение…": "Write a message…",
+      
       "Viril AI думает…": "Viril AI is thinking…",
       "Подготовил план. Проверь задачи и добавь их в Viril.": "Your plan is ready. Review the tasks and add them to Viril.",
       "План от Viril AI": "Plan by Viril AI",
@@ -410,15 +410,15 @@ class VirilLocalizations {
       "ТЕМАТИЧЕСКИХ КАТЕГОРИЙ": "TOPIC CATEGORIES",
       "Повторений с отметкой «Помню»: ": "Reviews marked “I remember”: ",
       "Добавлено: ": "Added: ",
-      "Заявка отправлена. После взаимного подтверждения откроется чат.": "Request sent. The chat will open after both sides confirm.",
-      "Напиши первое сообщение — здесь начнётся ваша переписка.": "Send the first message to start your conversation here.",
+      
+      
       "Виджеты главной": "Home widgets",
       "Выбери, какие блоки показывать на рабочем столе": "Choose which sections to show on your dashboard",
       "Бизнес зона": "Business zone",
       "Расходы": "Expenses",
       "Учёт и история": "Tracking & history",
-      "Активность и рекорды": "Activity & records",
-      "Открыть магазин V-Coin": "Open V-Coin store",
+      
+      
       "Уведомления": "Notifications",
       "ТЕКУЩАЯ СЕРИЯ": "CURRENT STREAK",
       "ИСТОРИЯ РЕКОРДОВ": "RECORD HISTORY",
@@ -492,7 +492,7 @@ class VirilLocalizations {
       "УНИКАЛЬНЫЙ ID": "UNIQUE ID",
       "ГЛОБАЛЬНАЯ ЛИГА": "GLOBAL LEAGUE",
       "Повторить": "Retry",
-      "Обновить": "Refresh",
+      
       "Закрыть": "Close",
       "ТВОЙ ПУТЬ МАСТЕРСТВА": "YOUR PATH TO MASTERY",
       "Достижения открываются автоматически по мере твоего прогресса.": "Achievements unlock automatically as you progress.",
@@ -677,7 +677,7 @@ class VirilLocalizations {
       "Не удалось загрузить сообщения.": "Could not load messages.",
       "Принять": "Accept",
       "Отклонить": "Decline",
-      "Найти по ID или никнейму": "Find by ID or nickname",
+      
       "Не передавай пароль другим людям. Viril никогда не попросит отправить его в чате.": "Do not share your password. Viril will never ask you to send it in a chat.",
       "Продолжить с Google": "Continue with Google",
       "Сервис авторизации пока недоступен. Проверь подключение и попробуй снова.": "Authentication service is unavailable. Check your connection and try again.",
@@ -866,7 +866,7 @@ class VirilLocalizations {
       "ПЛАН ВЫПОЛНЕН": "PLAN TAMAMLANDI",
       "мин": "dk",
       "сек": "sn",
-      "Не удалось выполнить поиск:": "Arama başarısız:",
+      
       "Заявка отправлена. После взаимного подтверждения откроется чат.": "İstek gönderildi. İki taraf da onayladıktan sonra sohbet açılacak.",
       "Обновить": "Yenile",
       "Найти по ID или никнейму": "ID veya kullanıcı adına göre bul",
@@ -995,7 +995,7 @@ class VirilLocalizations {
       "ТВОЙ ПОМОЩНИК В РАЗВИТИИ": "GELİŞİM ASİSTANIN",
       "БЫСТРЫЕ ПОДСКАЗКИ": "HIZLI ÖNERİLER",
       "ДНЕВНОЙ ЛИМИТ ИСЧЕРПАН": "GÜNLÜK SINIRA ULAŞILDI",
-      "Написать сообщение…": "Mesaj yaz…",
+      
       "Viril AI думает…": "Viril AI düşünüyor…",
       "Подготовил план. Проверь задачи и добавь их в Viril.": "Planın hazır. Görevleri kontrol et ve Viril’e ekle.",
       "План от Viril AI": "Viril AI planı",
@@ -1039,15 +1039,15 @@ class VirilLocalizations {
       "ТЕМАТИЧЕСКИХ КАТЕГОРИЙ": "KONU KATEGORİSİ",
       "Повторений с отметкой «Помню»: ": "“Hatırlıyorum” olarak işaretlenen tekrarlar: ",
       "Добавлено: ": "Eklendi: ",
-      "Заявка отправлена. После взаимного подтверждения откроется чат.": "İstek gönderildi. İki taraf da onayladıktan sonra sohbet açılacak.",
-      "Напиши первое сообщение — здесь начнётся ваша переписка.": "Sohbetinizi başlatmak için ilk mesajı gönder.",
+      
+      
       "Виджеты главной": "Ana ekran bileşenleri",
       "Выбери, какие блоки показывать на рабочем столе": "Ana ekranda hangi bölümlerin gösterileceğini seç",
       "Бизнес зона": "İş alanı",
       "Расходы": "Harcamalar",
       "Учёт и история": "Takip ve geçmiş",
-      "Активность и рекорды": "Etkinlik ve rekorlar",
-      "Открыть магазин V-Coin": "V-Coin mağazasını aç",
+      
+      
       "Уведомления": "Bildirimler",
       "ТЕКУЩАЯ СЕРИЯ": "MEVCUT SERİ",
       "ИСТОРИЯ РЕКОРДОВ": "REKOR GEÇMİŞİ",
@@ -1121,7 +1121,7 @@ class VirilLocalizations {
       "УНИКАЛЬНЫЙ ID": "UNIQUE ID",
       "ГЛОБАЛЬНАЯ ЛИГА": "KÜRESEL LİG",
       "Повторить": "Tekrar dene",
-      "Обновить": "Yenile",
+      
       "Закрыть": "Kapat",
       "ТВОЙ ПУТЬ МАСТЕРСТВА": "USTALIK YOLUN",
       "Достижения открываются автоматически по мере твоего прогресса.": "Başarımlar ilerledikçe otomatik olarak açılır.",
@@ -1306,7 +1306,7 @@ class VirilLocalizations {
       "Не удалось загрузить сообщения.": "Mesajlar yüklenemedi.",
       "Принять": "Kabul et",
       "Отклонить": "Reddet",
-      "Найти по ID или никнейму": "ID veya takma ada göre bul",
+      
       "Не передавай пароль другим людям. Viril никогда не попросит отправить его в чате.": "Şifreni kimseyle paylaşma. Viril senden şifreni sohbetten göndermeni asla istemez.",
       "Продолжить с Google": "Google ile devam et",
       "Сервис авторизации пока недоступен. Проверь подключение и попробуй снова.": "Kimlik doğrulama hizmeti şu anda kullanılamıyor. Bağlantını kontrol edip tekrar dene.",
@@ -1495,7 +1495,7 @@ class VirilLocalizations {
       "ПЛАН ВЫПОЛНЕН": "MEÝILNAMA ÝERINE ÝETIRILDI",
       "мин": "min",
       "сек": "sek",
-      "Не удалось выполнить поиск:": "Gözleg şowsuz:",
+      
       "Заявка отправлена. После взаимного подтверждения откроется чат.": "Isleg iberildi. Iki tarap hem tassyklandan soň söhbet açylar.",
       "Обновить": "Täzele",
       "Найти по ID или никнейму": "ID ýa-da lakam boýunça gözle",
@@ -1624,7 +1624,7 @@ class VirilLocalizations {
       "ТВОЙ ПОМОЩНИК В РАЗВИТИИ": "ÖSÜŞ KÖMEKÇIŇ",
       "БЫСТРЫЕ ПОДСКАЗКИ": "ÇALT MASLAHATLAR",
       "ДНЕВНОЙ ЛИМИТ ИСЧЕРПАН": "GÜNLÜK ÇÄKLENME TAMAMLANDY",
-      "Написать сообщение…": "Habar ýaz…",
+      
       "Viril AI думает…": "Viril AI pikirlenýär…",
       "Подготовил план. Проверь задачи и добавь их в Viril.": "Meýilnama taýýar. Tabşyryklary barla we Viril-e goş.",
       "План от Viril AI": "Viril AI meýilnamasy",
@@ -1668,15 +1668,15 @@ class VirilLocalizations {
       "ТЕМАТИЧЕСКИХ КАТЕГОРИЙ": "TEMA KATEGORIÝASY",
       "Повторений с отметкой «Помню»: ": "“Ýadymda” diýlip bellenen gaýtalamalar: ",
       "Добавлено: ": "Goşuldy: ",
-      "Заявка отправлена. После взаимного подтверждения откроется чат.": "Isleg iberildi. Iki tarap hem tassyklandan soň söhbet açylar.",
-      "Напиши первое сообщение — здесь начнётся ваша переписка.": "Söhbetiňizi başlatmak üçin ilkinji habary iber.",
+      
+      
       "Виджеты главной": "Baş sahypanyň widjetleri",
       "Выбери, какие блоки показывать на рабочем столе": "Baş sahypada görkeziljek bölümleri saýla",
       "Бизнес зона": "Biznes zolagy",
       "Расходы": "Çykdajylar",
       "Учёт и история": "Hasaba alyş we taryh",
-      "Активность и рекорды": "Işjeňlik we rekordlar",
-      "Открыть магазин V-Coin": "V-Coin dükanyny aç",
+      
+      
       "Уведомления": "Bildirişler",
       "ТЕКУЩАЯ СЕРИЯ": "HÄZIRKI YZYGIDERLILIK",
       "ИСТОРИЯ РЕКОРДОВ": "REKORDLAR TARYHY",
@@ -1750,7 +1750,7 @@ class VirilLocalizations {
       "УНИКАЛЬНЫЙ ID": "UNIQUE ID",
       "ГЛОБАЛЬНАЯ ЛИГА": "GLOBAL LIGA",
       "Повторить": "Gaýtadan synanyş",
-      "Обновить": "Täzele",
+      
       "Закрыть": "Ýap",
       "ТВОЙ ПУТЬ МАСТЕРСТВА": "USSATLYK ÝOLUŇ",
       "Достижения открываются автоматически по мере твоего прогресса.": "Üstünlikler ösüşiň bilen awtomatik açylýar.",
@@ -1935,7 +1935,7 @@ class VirilLocalizations {
       "Не удалось загрузить сообщения.": "Habarlar ýüklenmedi.",
       "Принять": "Kabul et",
       "Отклонить": "Ret et",
-      "Найти по ID или никнейму": "ID ýa-da ulanyjy ady boýunça gözle",
+      
       "Не передавай пароль другим людям. Viril никогда не попросит отправить его в чате.": "Açarsözüňi hiç kime berme. Viril ony söhbetde ibermegiňi hiç haçan soramaz.",
       "Продолжить с Google": "Google bilen dowam et",
       "Сервис авторизации пока недоступен. Проверь подключение и попробуй снова.": "Hasaba giriş hyzmaty häzir elýeterli däl. Baglanyşygy barlap gaýtadan synanyş.",
