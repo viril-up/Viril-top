@@ -295,7 +295,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.48))),
         child:const Icon(Icons.psychology_alt_rounded,color:VirilColors.chartBlueLight,size:24)),
       const SizedBox(width:12),
-      const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('Viril AI',style:TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
         SizedBox(height:2),
         Text(context.tr('ТВОЙ ПОМОЩНИК В РАЗВИТИИ'),style:TextStyle(
@@ -350,7 +350,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
             foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:12),
             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),
           icon:const Icon(Icons.add_task_rounded,size:18),
-          label:const Text(context.tr('Добавить задачи в Viril'),style:TextStyle(fontWeight:FontWeight.w800)))),
+          label:Text(context.tr('Добавить задачи в Viril'),style:TextStyle(fontWeight:FontWeight.w800)))),
       ]));
   }
 
@@ -406,7 +406,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(context.tr('Понятно')),
+            child: Text(context.tr('Понятно')),
           ),
         ],
       ),
@@ -466,7 +466,7 @@ class _Typing extends StatelessWidget {
   Widget build(BuildContext context)=>Align(alignment:Alignment.centerLeft,
     child:Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.symmetric(horizontal:16,vertical:13),
       decoration:BoxDecoration(color:VirilColors.navy.withValues(alpha:.52),borderRadius:BorderRadius.circular(16)),
-      child:const Row(mainAxisSize:MainAxisSize.min,children:[
+      child:Row(mainAxisSize:MainAxisSize.min,children:[
         SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2,color:VirilColors.chartBlueLight)),
         SizedBox(width:10),Text(context.tr('Viril AI думает…'),style:TextStyle(color:VirilColors.muted,fontSize:12)),
       ])));
