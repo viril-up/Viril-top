@@ -17,6 +17,8 @@ class VirilStore extends ChangeNotifier {
   static const _vcoinKey = 'viril.vcoin.v1';
   static const _coinRewardedTasksKey = 'viril.vcoin_rewarded_tasks.v1';
   static const _purchasedItemsKey = 'viril.store_purchases.v1';
+  static const _winterEnabledKey = 'viril.winter_theme_enabled.v1';
+  static const winterThemeItemId = 'winter_snow_theme';
   static const _achievementRewardsKey = 'viril.achievement_rewards.v1';
   static const _achievementRewardDayKey = 'viril.achievement_reward_day.v1';
   static const _developmentEnergyKey = 'viril.development_energy.v1';
@@ -36,6 +38,7 @@ class VirilStore extends ChangeNotifier {
   final List<Map<String, String>> _gratitudeEntries = [];
   final Map<String, int> _developmentEnergy = {'Физическое': 0, 'Ментальное': 0, 'Интеллект': 0, 'Духовное': 0};
   final List<Map<String, dynamic>> _developmentSessions = [];
+  bool _winterThemeEnabled = false;
   bool _ready = false;
   List<VirilTask> get tasks => List.unmodifiable(_tasks);
   List<VirilTask> dailyTasksFor(DateTime date) {
@@ -53,6 +56,15 @@ class VirilStore extends ChangeNotifier {
     notifyListeners();
   }
   bool ownsStoreItem(String id) => _purchasedItems.contains(id);
+  bool get ownsWinterTheme => ownsStoreItem(winterThemeItemId);
+  bool get winterThemeEnabled => ownsWinterTheme && _winterThemeEnabled;
+  Future<void> setWinterThemeEnabled(bool enabled) async {
+    await initialize();
+    if (!ownsWinterTheme) return;
+    _winterThemeEnabled = enabled;
+    await _preferences?.setBool(_winterEnabledKey, enabled);
+    notifyListeners();
+  }
   int get purchasedItemsCount => _purchasedItems.length;
   Set<String> get earnedAchievements => Set.unmodifiable(_achievementRewards);
   static const developmentDomains = ['Физическое', 'Ментальное', 'Интеллект', 'Духовное'];
@@ -145,6 +157,7 @@ class VirilStore extends ChangeNotifier {
     _purchasedItems.add(id);
     await _preferences?.setInt(_vcoinKey, _vcoins);
     await _preferences?.setStringList(_purchasedItemsKey, _purchasedItems.toList());
+    await _preferences?.setBool(_winterEnabledKey, _winterThemeEnabled);
     notifyListeners();
     return true;
   }
@@ -205,6 +218,7 @@ class VirilStore extends ChangeNotifier {
     _vcoins = _preferences!.getInt(_vcoinKey) ?? 0;
     _coinRewardedTasks.addAll(_preferences!.getStringList(_coinRewardedTasksKey) ?? <String>[]);
     _purchasedItems.addAll(_preferences!.getStringList(_purchasedItemsKey) ?? <String>[]);
+    _winterThemeEnabled = _preferences!.getBool(_winterEnabledKey) ?? false;
     _habitRewards.addAll(_preferences!.getStringList(_habitRewardsKey) ?? <String>[]);
     _achievementRewards.addAll(_preferences!.getStringList(_achievementRewardsKey) ?? <String>[]);
     _lastAchievementRewardDay = _preferences!.getString(_achievementRewardDayKey);
@@ -369,6 +383,7 @@ class VirilStore extends ChangeNotifier {
     'tasks': _tasks.map((task) => task.toJson()).toList(),
     'coinRewardedTasks': _coinRewardedTasks.toList(),
     'purchasedItems': _purchasedItems.toList(),
+    'winterThemeEnabled': _winterThemeEnabled,
     'habitRewards': _habitRewards.toList(),
     'achievementRewards': _achievementRewards.toList(),
     'achievementRewardDay': _lastAchievementRewardDay,
@@ -393,6 +408,7 @@ class VirilStore extends ChangeNotifier {
     _purchasedItems
       ..clear()
       ..addAll((data['purchasedItems'] as List<dynamic>? ?? []).whereType<String>());
+    _winterThemeEnabled = data['winterThemeEnabled'] == true && _purchasedItems.contains(winterThemeItemId);
     _habitRewards
       ..clear()
       ..addAll((data['habitRewards'] as List<dynamic>? ?? []).whereType<String>());
@@ -447,11 +463,11 @@ class VirilStore extends ChangeNotifier {
   Future<void> resetProgress() async {
     await initialize();
     _tasks.clear(); _xp = 0; _vcoins = 0; _coinRewardedTasks.clear();
-    _purchasedItems.clear(); _habitRewards.clear(); _achievementRewards.clear(); _activeDays.clear();
+    _purchasedItems.clear(); _winterThemeEnabled = false; _habitRewards.clear(); _achievementRewards.clear(); _activeDays.clear();
     _lastAchievementRewardDay = null;
     _dailyXp.clear(); _journalEntries.clear(); _gratitudeEntries.clear();
     _developmentEnergy.updateAll((key, value) => 0); _developmentSessions.clear();
-    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _achievementRewardsKey, _achievementRewardDayKey, _developmentEnergyKey, _developmentSessionsKey]) {
+    for (final key in [_tasksKey, _xpKey, _habitRewardsKey, _activeDaysKey, _dailyXpKey, _journalKey, _gratitudeKey, _vcoinKey, _coinRewardedTasksKey, _purchasedItemsKey, _winterEnabledKey, _achievementRewardsKey, _achievementRewardDayKey, _developmentEnergyKey, _developmentSessionsKey]) {
       await _preferences?.remove(key);
     }
     notifyListeners();
