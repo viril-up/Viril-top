@@ -816,50 +816,56 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'Уровень ' + store.level.toString(),
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  color: VirilColors.ice,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Уровень ' + store.level.toString(),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: VirilColors.ice,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    xpToNext == 0 ? 'Максимальный уровень' : xpToNext.toString() + ' XP до следующего',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: VirilColors.muted,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 4),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              backgroundColor: VirilColors.line,
-              valueColor: const AlwaysStoppedAnimation(VirilColors.ice),
+            child: ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Color(0xFFF7FCFF),
+                  Color(0xFFBDEBFF),
+                  Color(0xFF45BFFF),
+                  Color(0xFF168FEA),
+                ],
+                stops: [0.0, .34, .72, 1.0],
+              ).createShader(bounds),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 5,
+                backgroundColor: VirilColors.line,
+                valueColor: const AlwaysStoppedAnimation(Colors.white),
+              ),
             ),
-          ),
-          const SizedBox(height: 3),
-          Row(
-            children: [
-              Text(
-                store.xp.toString() + ' XP',
-                style: const TextStyle(
-                  color: VirilColors.muted,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                xpToNext == 0
-                    ? 'Максимальный уровень'
-                    : xpToNext.toString() + ' XP до следующего',
-                style: const TextStyle(
-                  color: VirilColors.muted,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -905,9 +911,6 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Expanded(child: Text('Мои планы', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
-          Text('${goals.length} активные',
-            style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
-          const SizedBox(width: 4),
           Material(
             color: VirilColors.ice.withValues(alpha: .13),
             borderRadius: BorderRadius.circular(10),
@@ -932,7 +935,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 5),
+          _periodSelector(),
+          const SizedBox(width: 5),
           Material(
             color: VirilColors.ice.withValues(alpha: .14),
             borderRadius: BorderRadius.circular(12),
@@ -947,34 +952,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ]),
         SizedBox(height: compact ? 8 : 11),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Material(
-            color: VirilColors.ice.withValues(alpha: .17),
-            borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () {
-                final periods = _periods.keys.toList(growable: false);
-                final currentIndex = periods.indexOf(_period);
-                setState(() => _period = periods[(currentIndex + 1) % periods.length]);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_periods[_period]!, style: const TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w800, color: VirilColors.ice)),
-                  const SizedBox(width: 5),
-                  const Icon(Icons.autorenew_rounded, size: 15, color: VirilColors.ice),
-                ]),
-              ),
-            ),
-          ),
-        ),
         SizedBox(height: compact ? 7 : 10),
         Expanded(
           child: goals.isEmpty
@@ -1003,6 +980,32 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget _periodSelector() => Material(
+    color: VirilColors.ice.withValues(alpha: .17),
+    borderRadius: BorderRadius.circular(10),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () {
+        final periods = _periods.keys.toList(growable: false);
+        final currentIndex = periods.indexOf(_period);
+        setState(() => _period = periods[(currentIndex + 1) % periods.length]);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: VirilColors.ice.withValues(alpha: .55)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(_periods[_period]!, style: const TextStyle(
+            fontSize: 9, fontWeight: FontWeight.w800, color: VirilColors.ice)),
+          const SizedBox(width: 3),
+          const Icon(Icons.autorenew_rounded, size: 13, color: VirilColors.ice),
+        ]),
+      ),
+    ),
+  );
 
   Widget _dailyQuote() {
     final fallback = 'Время нельзя накопить. Его можно только вложить — или потерять.';
