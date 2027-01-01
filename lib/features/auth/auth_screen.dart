@@ -50,7 +50,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text(context.tr('Аккаунт Viril'))),
+      appBar: AppBar(title: Text(context.tr('Аккаунт Viril'))),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -88,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     OutlinedButton.icon(
                       onPressed: _isBusy ? null : _signInWithGoogle,
                       icon: const Icon(Icons.g_mobiledata_rounded, size: 27),
-                      label: const Text(context.tr('Продолжить с Google')),
+                      label: Text(context.tr('Продолжить с Google')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: VirilColors.line),
@@ -96,7 +96,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 18),
                       child: Row(children: [
                         Expanded(child: Divider(color: VirilColors.line)),
