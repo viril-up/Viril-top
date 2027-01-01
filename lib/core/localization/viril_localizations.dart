@@ -76,6 +76,7 @@ class VirilLocalizations {
       _strings[locale.languageCode]?[key] ?? _strings['ru']?[key] ?? key;
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
+      "Ур.": "Ур.",
       "Отдых": "Отдых",
       "Отметить подход": "Отметить подход",
       "Все подходы выполнены": "Все подходы выполнены",
@@ -239,6 +240,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "Ур.": "Lvl.",
       "Отдых": "Rest",
       "Отметить подход": "Mark set",
       "Все подходы выполнены": "All sets completed",
@@ -887,6 +889,7 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "Ур.": "Sv.",
       "Отдых": "Dinlenme",
       "Отметить подход": "Seti işaretle",
       "Все подходы выполнены": "Tüm setler tamamlandı",
@@ -1535,6 +1538,7 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "Ур.": "D.",
       "Отдых": "Dynç alyş",
       "Отметить подход": "Tapgyry belle",
       "Все подходы выполнены": "Ähli tapgyrlar ýerine ýetirildi",
