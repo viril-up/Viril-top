@@ -847,30 +847,39 @@ class _HomeScreenState extends State<HomeScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LayoutBuilder(
-              builder: (context, constraints) => Container(
-                width: double.infinity,
-                height: 5,
-                color: VirilColors.line,
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: progress,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Color(0xFFF7FCFF),
-                          Color(0xFFBDEBFF),
-                          Color(0xFF45BFFF),
-                          Color(0xFF168FEA),
-                        ],
-                        stops: [0.0, .34, .72, 1.0],
+              builder: (context, constraints) {
+                final filledWidth = constraints.maxWidth * progress;
+                return SizedBox(
+                  width: constraints.maxWidth,
+                  height: 5,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      Positioned.fill(
+                        child: ColoredBox(color: VirilColors.line),
                       ),
-                    ),
+                      if (filledWidth > 0)
+                        Container(
+                          width: filledWidth,
+                          height: 5,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                Color(0xFFF7FCFF),
+                                Color(0xFFBDEBFF),
+                                Color(0xFF45BFFF),
+                                Color(0xFF168FEA),
+                              ],
+                              stops: [0.0, .34, .72, 1.0],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
