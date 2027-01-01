@@ -281,14 +281,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           LinearProgressIndicator(value: _done / _sets, color: VirilColors.gold, backgroundColor: VirilColors.line, minHeight: 6, borderRadius: BorderRadius.circular(8)),
           if (_seconds > 0) Padding(
             padding: const EdgeInsets.only(top: 15),
-            child: Center(child: Text('Отдых: ${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2,'0')}', style: const TextStyle(color: VirilColors.gold, fontSize: 24, fontWeight: FontWeight.w900))),
+            child: Center(child: Text('${context.tr('Отдых')}: ${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2,'0')}', style: const TextStyle(color: VirilColors.gold, fontSize: 24, fontWeight: FontWeight.w900))),
           ),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: VirilColors.gold, foregroundColor: VirilColors.voidBlack),
             onPressed: _done < _sets ? _finishSet : null,
             icon: const Icon(Icons.check_rounded),
-            label: Text(_done < _sets ? 'Отметить подход' : 'Все подходы выполнены'),
+            label: Text(context.tr(_done < _sets ? 'Отметить подход' : 'Все подходы выполнены')),
           )),
         ])),
         const SizedBox(height: 12),
