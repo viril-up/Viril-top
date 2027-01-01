@@ -47,9 +47,6 @@ class _VirilAppState extends State<VirilApp> with WidgetsBindingObserver {
         supportedLocales: VirilLocaleController.supportedLocales,
         localizationsDelegates: const [
           VirilLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultCupertinoLocalizations.delegate,
         ],
         builder: (context, child) => ParticleBackdrop(
           child: AchievementNotificationHost(
