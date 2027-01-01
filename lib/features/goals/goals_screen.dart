@@ -177,13 +177,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
             controller: _titleController,
             autofocus: true,
             maxLength: 60,
-            decoration: const InputDecoration(hintText: context.tr('Например: освоить основы французского')),
+            decoration: InputDecoration(hintText: context.tr('Например: освоить основы французского')),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(
             value: _duration,
             decoration: const InputDecoration(labelText: 'Срок по дням'),
-            items: const [
+            items: [
               DropdownMenuItem(value: 7, child: Text(context.tr('7 дней'))),
               DropdownMenuItem(value: 30, child: Text(context.tr('30 дней'))),
               DropdownMenuItem(value: 90, child: Text(context.tr('90 дней'))),
@@ -232,7 +232,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               if (value == null) return;
               if (_plannedStartAt != null && !value.isAfter(_plannedStartAt!)) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
+                  SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
                 );
                 return;
               }
@@ -247,7 +247,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               if (value == null) return;
               if (_plannedStartAt != null && !value.isAfter(_plannedStartAt!)) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
+                  SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
                 );
                 return;
               }
@@ -361,7 +361,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             else
               ...goals.map(_goalCard),
             const SizedBox(height: 12),
-            const Text(context.tr('Цели и этапы сохраняются локально на этом устройстве.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+            Text(context.tr('Цели и этапы сохраняются локально на этом устройстве.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
           ],
         );
       },
