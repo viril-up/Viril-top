@@ -315,7 +315,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
             border: Border.all(color: VirilColors.gold.withValues(alpha: .6))),
           child: const Icon(Icons.route_rounded, color: VirilColors.gold)),
         const SizedBox(width: 12),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('ПУТЬ 60 ГЛОБАЛЬНЫХ ЛИГ'), style: TextStyle(
             color: VirilColors.gold, fontSize: 10, letterSpacing: .9, fontWeight: FontWeight.w900)),
           SizedBox(height: 4),
