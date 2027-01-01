@@ -17,7 +17,7 @@ class VirilStoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(context.tr('Магазин'))),
+    appBar: AppBar(title: Text(context.tr('Магазин'))),
     body: AnimatedBuilder(
       animation: VirilStore.instance,
       builder: (context, _) {
@@ -32,7 +32,7 @@ class VirilStoreScreen extends StatelessWidget {
               Container(width: 3, height: 16, decoration: BoxDecoration(
                 color: VirilColors.gold, borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 9),
-              const Text(context.tr('ОФОРМЛЕНИЕ'), style: TextStyle(
+              Text(context.tr('ОФОРМЛЕНИЕ'), style: TextStyle(
                 color: VirilColors.ice, fontSize: 10, letterSpacing: 1.35,
                 fontWeight: FontWeight.w900)),
             ]),
@@ -137,7 +137,7 @@ class VirilStoreScreen extends StatelessWidget {
             Text('${item.price} V-Coin', style: const TextStyle(
               color: VirilColors.gold, fontSize: 11, fontWeight: FontWeight.w900)),
             const Spacer(),
-            if (owned) const Text(context.tr('Куплено'), style: TextStyle(
+            if (owned) Text(context.tr('Куплено'), style: TextStyle(
               color: VirilColors.ice, fontSize: 10, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 10),
@@ -159,7 +159,7 @@ class VirilStoreScreen extends StatelessWidget {
                   disabledBackgroundColor: VirilColors.line,
                   disabledForegroundColor: VirilColors.subdued,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-                child: const Text(context.tr('Купить'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+                child: Text(context.tr('Купить'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
               )),
         ]),
       ),
