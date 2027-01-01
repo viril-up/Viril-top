@@ -388,12 +388,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       onVerticalDragUpdate: (details) {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
-                      // Large invisible touch target; only the slim curved arrow is painted.
                       child: SizedBox(
-                        height: 44,
+                        height: 12,
                         child: Center(
                           child: CustomPaint(
-                            size: const Size(64, 24),
+                            size: const Size(96, 12),
                             painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
@@ -2302,31 +2301,23 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .62)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.45
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Two clean, symmetrical upward arches: the lower one is longer,
-    // the upper one is shorter. Together they suggest an upward gesture.
-    final lowerArc = Path()
-      ..moveTo(size.width * .08, size.height * .78)
-      ..quadraticBezierTo(
-        size.width * .50, size.height * .28,
-        size.width * .92, size.height * .78,
-      );
-    canvas.drawPath(lowerArc, paint);
-
-    final upperArc = Path()
-      ..moveTo(size.width * .29, size.height * .40)
-      ..quadraticBezierTo(
-        size.width * .50, size.height * .06,
-        size.width * .71, size.height * .40,
-      );
-    canvas.drawPath(upperArc, paint);
+      ..color = Colors.white.withValues(alpha: .88)
+      ..style = PaintingStyle.fill;
+    final mid = size.height * .58;
+    final path = Path()
+      ..moveTo(0, mid)
+      ..lineTo(size.width * .42, mid)
+      ..lineTo(size.width * .5, size.height * .22)
+      ..lineTo(size.width * .58, mid)
+      ..lineTo(size.width, mid)
+      ..lineTo(size.width, mid + 1.5)
+      ..lineTo(size.width * .57, mid + 1.5)
+      ..lineTo(size.width * .5, size.height * .22 + 1.5)
+      ..lineTo(size.width * .43, mid + 1.5)
+      ..lineTo(0, mid + 1.5)
+      ..close();
+    canvas.drawPath(path, paint);
   }
-
   @override
   bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
