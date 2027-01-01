@@ -143,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }), child: Text(context.tr('Сбросить'))),
               ]),
               const SizedBox(height: 5),
-              const Align(alignment: Alignment.centerLeft, child: Text(
+              Align(alignment: Alignment.centerLeft, child: Text(
                 context.tr('Выбери, какие блоки показывать на рабочем столе'),
                 style: TextStyle(color: VirilColors.muted, fontSize: 11))),
               const SizedBox(height: 10),
