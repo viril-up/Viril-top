@@ -39,7 +39,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Библиотека',
               imagePath: 'assets/section_cards/library/library.png',
-              accent: VirilColors.gold,
+                    accent: VirilColors.gold,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const BookLibraryScreen()),
@@ -48,7 +48,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Видеотека',
               imagePath: 'assets/section_cards/videoteka/videoteka.png',
-              accent: VirilColors.ice,
+                    accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const VideoLibraryScreen()),
@@ -57,7 +57,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Аудиотека',
               imagePath: 'assets/section_cards/audio_library/audio-library.png',
-              accent: VirilColors.ice,
+                    accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AudioLibraryScreen()),
@@ -66,7 +66,8 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             SectionCoverCard(
               title: 'Интеллектуальная пауза',
               imagePath: 'assets/section_cards/intellectual_pause/intellectual-pause.png',
-              accent: VirilColors.ice,
+              imageAlignment: const Alignment(0, 0.65),
+                    accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const IntellectualPauseScreen()),
