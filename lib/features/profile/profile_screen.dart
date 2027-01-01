@@ -60,29 +60,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             compact: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InviteFriendScreen())),
           ),
-          const SizedBox(height: 12),
           _ActionTile(
             icon: profile.isSignedIn ? Icons.verified_user_rounded : Icons.person_add_alt_1_rounded,
             compact: true,
             title: profile.isSignedIn ? 'Аккаунт подключён' : 'Войти / зарегистрироваться',
-            subtitle: profile.isSignedIn
-                ? 'Аккаунт Viril подключён'
-                : 'Google или электронная почта',
+            subtitle: '',
             onTap: () => profile.isSignedIn
                 ? _manageAccount(context)
                 : _openAuth(context),
           ),
           _ActionTile(compact: true, icon: Icons.quiz_outlined, title: 'Ответы на вопросы',
-            subtitle: 'Всё, что нужно знать о приложении', onTap: () => _openFaq(context)),
+            subtitle: '', onTap: () => _openFaq(context)),
           _ActionTile(compact: true, icon: Icons.support_agent_rounded, title: 'Поддержка',
-            subtitle: 'Написать команде Viril', onTap: () => _openSupport(context)),
-          _ActionTile(compact: true, icon: Icons.send_rounded, title: 'Менеджер TG',
-            subtitle: '@Virilgo', onTap: () => _openTelegram(context)),
-          const SizedBox(height: 6),
+            subtitle: '', onTap: () => _openSupport(context)),
+          _ActionTile(compact: true, icon: Icons.send_rounded, title: 'Менеджер',
+            subtitle: '', onTap: () => _openTelegram(context)),
           _ActionTile(compact: true, 
             icon: Icons.shield_outlined,
             title: 'Конфиденциальность',
-            subtitle: 'Политики, соглашения и правила Viril',
+            subtitle: '',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const _PrivacyCenterScreen()),
             ),
@@ -90,7 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _ActionTile(compact: true, 
             icon: Icons.info_outline_rounded,
             title: 'О приложении',
-            subtitle: 'Назначение, возраст и сведения о Viril',
+            subtitle: '',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const _AboutVirilScreen()),
             ),
@@ -604,14 +600,14 @@ class _ActionTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: compact && title != 'Менеджер TG' ? _ProfilePlainTile(
-          icon: icon, title: title, subtitle: subtitle,
+        child: compact ? _ProfilePlainTile(
+          icon: icon, title: title,
         ) : GlassCard(radius: 17, padding: EdgeInsets.zero,
           child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
             leading: Icon(icon, color: VirilColors.gold, size: 23),
             title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
-            trailing: compact ? null : const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
         ),
       ),
     ),
