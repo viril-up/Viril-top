@@ -31,7 +31,6 @@ class DevelopmentScreen extends StatelessWidget {
       SectionCoverCard(
         title: 'Медитация',
         imagePath: 'assets/section_cards/meditation/meditation.png',
-        height: 112,
         accent: VirilColors.ice,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MeditationScreen())),
       ),
