@@ -62,7 +62,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(context.tr('Глобальная лига')),
+        title: Text(context.tr('Глобальная лига')),
         actions: [
           IconButton(onPressed: _load, tooltip: 'Обновить рейтинг',
               icon: const Icon(Icons.refresh_rounded, color: VirilColors.ice)),
@@ -79,7 +79,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
                     Text(_error!, textAlign: TextAlign.center,
                         style: const TextStyle(color: VirilColors.muted, height: 1.5)),
                     const SizedBox(height: 14),
-                    FilledButton(onPressed: _load, child: const Text(context.tr('Повторить'))),
+                    FilledButton(onPressed: _load, child: Text(context.tr('Повторить'))),
                   ]),
                 ))
               : RefreshIndicator(
@@ -132,12 +132,12 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
         Text('СЕЗОН · $label', style: const TextStyle(
           color: VirilColors.gold, fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text(context.tr('Рейтинг обновляется каждый календарный месяц'),
+        Text(context.tr('Рейтинг обновляется каждый календарный месяц'),
           style: TextStyle(color: VirilColors.muted, fontSize: 10)),
       ])),
       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('$daysLeft', style: const TextStyle(color: VirilColors.ice, fontSize: 22, fontWeight: FontWeight.w900)),
-        const Text(context.tr('ДНЕЙ'), style: TextStyle(color: VirilColors.muted, fontSize: 8, letterSpacing: 1)),
+        Text(context.tr('ДНЕЙ'), style: TextStyle(color: VirilColors.muted, fontSize: 8, letterSpacing: 1)),
       ]),
     ]),
   );
@@ -155,7 +155,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
         border: Border.all(color: VirilColors.gold.withValues(alpha: .55)),
       ),
       child: Column(children: [
-        const Text(context.tr('ЗАЛ СЛАВЫ · ТЕКУЩИЙ СЕЗОН'), style: TextStyle(
+        Text(context.tr('ЗАЛ СЛАВЫ · ТЕКУЩИЙ СЕЗОН'), style: TextStyle(
           color: VirilColors.gold, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
         const SizedBox(height: 18),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -218,7 +218,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text(context.tr('МЕСТО · ИГРОК'), style: TextStyle(
+          Expanded(child: Text(context.tr('МЕСТО · ИГРОК'), style: TextStyle(
             color: VirilColors.muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900))),
           Text(context.tr('СЕЗОННЫЙ XP'), style: TextStyle(
             color: VirilColors.muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w900)),
@@ -276,7 +276,7 @@ class _GlobalLeagueScreenState extends State<GlobalLeagueScreen> {
         border: Border.all(color: VirilColors.gold.withValues(alpha: .35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text(context.tr('ТВОЙ РЕЗУЛЬТАТ В СЕЗОНЕ'), style: TextStyle(
+        Text(context.tr('ТВОЙ РЕЗУЛЬТАТ В СЕЗОНЕ'), style: TextStyle(
           color: VirilColors.gold, fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 10)),
         const SizedBox(height: 16),
         _resultLine('Место в рейтинге', rank > 0 ? '#$rank' : '—'),
