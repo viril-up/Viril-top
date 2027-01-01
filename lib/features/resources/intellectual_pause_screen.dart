@@ -104,7 +104,7 @@ class _CategoryScreen extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(context.tr(category.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               context.tr('Одно основное испытание повышенной сложности. Задания работают офлайн.'),
               style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4),
             ),
