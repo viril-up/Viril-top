@@ -144,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ]),
               const SizedBox(height: 5),
               const Align(alignment: Alignment.centerLeft, child: Text(
-                'Выбери, какие блоки показывать на рабочем столе',
+                context.tr('Выбери, какие блоки показывать на рабочем столе'),
                 style: TextStyle(color: VirilColors.muted, fontSize: 11))),
               const SizedBox(height: 10),
               _widgetSwitch('Уровень, лига и эпоха', 'XP и текущий уровень',
@@ -518,7 +518,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 children: [
                   Tooltip(
-                      message: 'Профиль · ${profile.name}',
+                      message: '${context.tr('Профиль')} · ${profile.name}',
                       child: Material(
                         color: Colors.transparent,
                         shape: const CircleBorder(),
@@ -542,7 +542,7 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Tooltip(
-                  message: 'Активность и рекорды',
+                  message: context.tr('Активность и рекорды'),
                   child: Material(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
@@ -564,7 +564,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: 'Открыть магазин V-Coin',
+                  message: context.tr('Открыть магазин V-Coin'),
                   child: Material(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
@@ -607,14 +607,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: 'Уведомления',
+                  message: context.tr('Уведомления'),
                   child: Material(
                     color: VirilColors.stone,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),
                       side: const BorderSide(color: VirilColors.line)),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(15),
-                      onTap: () => _showInfo('Уведомления', 'Центр уведомлений будет подключён на следующем этапе.'),
+                      onTap: () => _showInfo(context.tr('Уведомления'), context.tr('Центр уведомлений будет подключён на следующем этапе.')),
                       child: const SizedBox(width: 40, height: 40,
                         child: Icon(Icons.notifications_none_rounded, color: VirilColors.ice, size: 20)),
                     ),
@@ -681,10 +681,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(context.tr('ТЕКУЩАЯ СЕРИЯ'), style: TextStyle(
                           color: VirilColors.muted, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 3),
-                        Text('${store.activeDaysStreak} дней подряд', style: const TextStyle(
+                        Text('${store.activeDaysStreak} ${context.tr('дней подряд')}', style: const TextStyle(
                           fontSize: 21, fontWeight: FontWeight.w900, color: VirilColors.text)),
                         const SizedBox(height: 3),
-                        Text('Сегодня заработано ${store.todayXp} XP', style: const TextStyle(
+                        Text('${context.tr('Сегодня заработано')} ${store.todayXp} XP', style: const TextStyle(
                           color: VirilColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
                       ])),
                     ]),
@@ -724,7 +724,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 10),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(date, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                            Text('$completed выполнено · $xp XP', style: const TextStyle(
+                            Text('$completed ${context.tr('выполнено')} · $xp XP', style: const TextStyle(
                               color: VirilColors.muted, fontSize: 10)),
                           ])),
                           if (day.year == DateTime.now().year && day.month == DateTime.now().month && day.day == DateTime.now().day)
@@ -815,7 +815,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Лига ' + (leagueIndex + 1).toString() + ' из 60',
+                      context.tr('Лига') + ' ' + (leagueIndex + 1).toString() + ' ' + context.tr('из') + ' 60',
                       style: const TextStyle(
                         color: VirilColors.muted,
                         fontSize: 10,
@@ -831,7 +831,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Уровень ' + store.level.toString(),
+                    context.tr('Уровень') + ' ' + store.level.toString(),
                     textAlign: TextAlign.end,
                     style: const TextStyle(
                       color: VirilColors.ice,
@@ -1233,12 +1233,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   controller: controller,
                   autofocus: false,
                   maxLength: 90,
-                  decoration: const InputDecoration(hintText: 'Напиши свою цель'),
+                  decoration: InputDecoration(hintText: context.tr('Напиши свою цель')),
                 ),
                 const SizedBox(height: 12),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _GoalCycleSelector(label: 'ПЕРИОД', value: _periods[goalPeriod]!,
+                    _GoalCycleSelector(label: context.tr('ПЕРИОД'), value: _periods[goalPeriod]!,
                       onTap: () => setDialogState(() {
                         const order = ['day', 'week', 'month', 'year'];
                         goalPeriod = order[(order.indexOf(goalPeriod) + 1) % order.length];
@@ -1854,11 +1854,11 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     Row(children: [
       Expanded(child: TextField(controller: _minutesController, enabled: !_countdownRunning,
         keyboardType: TextInputType.number, textAlign: TextAlign.center,
-        decoration: const InputDecoration(labelText: 'Минуты', isDense: true, suffixText: 'мин'))),
+        decoration: InputDecoration(labelText: context.tr('Минуты'), isDense: true, suffixText: context.tr('мин')))),
       const SizedBox(width: 9),
       Expanded(child: TextField(controller: _secondsController, enabled: !_countdownRunning,
         keyboardType: TextInputType.number, textAlign: TextAlign.center,
-        decoration: const InputDecoration(labelText: 'Секунды', isDense: true, suffixText: 'сек'))),
+        decoration: InputDecoration(labelText: context.tr('Секунды'), isDense: true, suffixText: context.tr('сек')))),
     ]),
     const SizedBox(height: 10),
     Text(_timerDisplay, style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
@@ -2006,7 +2006,7 @@ class _GoalTileState extends State<_GoalTile> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('ПЛАН ВЫПОЛНЕН',
+                    Text(context.tr('ПЛАН ВЫПОЛНЕН'),
                       style: TextStyle(color: Color(0xFF75D9A7), fontSize: 10,
                         fontWeight: FontWeight.w900, letterSpacing: 1.1)),
                     const SizedBox(height: 4),
@@ -2218,7 +2218,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
           const SizedBox(height: 8),
           Text(_total.toStringAsFixed(2), style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text('Записей: ${_expenses.length}', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
+          Text('${context.tr('Записей:')} ${_expenses.length}', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
         ])),
         const SizedBox(height: 16),
         Text(context.tr('История'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
