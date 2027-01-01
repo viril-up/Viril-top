@@ -382,21 +382,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   duration: const Duration(milliseconds: 180),
                   child: IgnorePointer(
                     ignoring: _businessZoneOpen,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _businessZoneOpen = true),
-                      onVerticalDragUpdate: (details) {
-                        if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
-                      },
-                      child: SizedBox(
-                        height: 12,
-                        child: Center(
-                          child: CustomPaint(
-                            size: const Size(96, 12),
-                            painter: _BusinessZoneHandlePainter(),
+                    child: Row(
+                      children: [
+                        if (_showDiary) const Expanded(child: SizedBox()),
+                        if (_showDiary) const SizedBox(width: 7),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _businessZoneOpen = true),
+                          onVerticalDragUpdate: (details) {
+                            if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
+                          },
+                          child: SizedBox(
+                            width: 49,
+                            height: 25,
+                            child: Center(
+                              child: CustomPaint(
+                                size: const Size(49, 25),
+                                painter: _BusinessZoneHandlePainter(),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        if (_showTools) const SizedBox(width: 7),
+                        if (_showTools) const Expanded(child: SizedBox()),
+                      ],
                     ),
                   ),
                 ),
@@ -2301,23 +2310,22 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .88)
-      ..style = PaintingStyle.fill;
-    final mid = size.height * .58;
-    final path = Path()
-      ..moveTo(0, mid)
-      ..lineTo(size.width * .42, mid)
-      ..lineTo(size.width * .5, size.height * .22)
-      ..lineTo(size.width * .58, mid)
-      ..lineTo(size.width, mid)
-      ..lineTo(size.width, mid + 1.5)
-      ..lineTo(size.width * .57, mid + 1.5)
-      ..lineTo(size.width * .5, size.height * .22 + 1.5)
-      ..lineTo(size.width * .43, mid + 1.5)
-      ..lineTo(0, mid + 1.5)
-      ..close();
-    canvas.drawPath(path, paint);
+      ..color = Colors.white.withValues(alpha: .78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round;
+
+    final lowerArc = Path()
+      ..moveTo(size.width * .08, size.height * .78)
+      ..quadraticBezierTo(size.width * .5, size.height * .28, size.width * .92, size.height * .78);
+    final upperArc = Path()
+      ..moveTo(size.width * .24, size.height * .35)
+      ..quadraticBezierTo(size.width * .5, size.height * .02, size.width * .76, size.height * .35);
+
+    canvas.drawPath(lowerArc, paint);
+    canvas.drawPath(upperArc, paint);
   }
+
   @override
   bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
