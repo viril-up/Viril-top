@@ -20,7 +20,7 @@ class IntellectualPauseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text(context.tr('Интеллектуальная пауза')), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: Text(context.tr('Интеллектуальная пауза')), backgroundColor: Colors.transparent),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: [
@@ -112,7 +112,7 @@ class _CategoryScreen extends StatelessWidget {
         ]),
       ),
       const SizedBox(height: 18),
-      const Text(context.tr('ИГРА'), style: TextStyle(
+      Text(context.tr('ИГРА'), style: TextStyle(
         color: VirilColors.muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
       )),
       const SizedBox(height: 10),
@@ -345,14 +345,14 @@ class _QuizScreenState extends State<_QuizScreen> {
         GlassCard(padding: const EdgeInsets.all(22), child: Column(children: [
           Icon(Icons.emoji_events_rounded, color: widget.category.color, size: 48),
           const SizedBox(height: 12),
-          const Text(context.tr('Раунд завершён'), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+          Text(context.tr('Раунд завершён'), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
           Text(score.toString() + ' из ' + questions.length.toString() + ' правильных ответов', style: TextStyle(color: widget.category.color, fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 8),
           Text(score == questions.length ? 'Отличный результат! Так держать.' : 'Хорошая тренировка. Попробуй ещё раз и улучши результат.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
         ])),
         const SizedBox(height: 14),
-        FilledButton(onPressed: () => Navigator.pop(context), style: FilledButton.styleFrom(backgroundColor: widget.category.color, foregroundColor: VirilColors.voidBlack, minimumSize: const Size.fromHeight(50)), child: const Text(context.tr('Вернуться к заданиям'), style: TextStyle(fontWeight: FontWeight.w900))),
+        FilledButton(onPressed: () => Navigator.pop(context), style: FilledButton.styleFrom(backgroundColor: widget.category.color, foregroundColor: VirilColors.voidBlack, minimumSize: Size.fromHeight(50)), child: Text(context.tr('Вернуться к заданиям'), style: TextStyle(fontWeight: FontWeight.w900))),
       ] else ...[
         Row(children: [
           Expanded(child: Text('ВОПРОС ' + (index + 1).toString() + ' ИЗ ' + questions.length.toString(), style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900))),
