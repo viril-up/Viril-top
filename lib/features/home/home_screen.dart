@@ -2262,8 +2262,8 @@ class _GoalCycleSelector extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
-          border: Border.all(color: const Color(0xFF3B4653)),
+            colors: [Color(0xFF555B64), Color(0xFF3B424C), Color(0xFF252B34)]),
+          border: Border.all(color: const Color(0xFF69717C)),
         ),
         child: Row(children: [
           Expanded(child: Text(label, style: const TextStyle(color: VirilColors.muted,
@@ -2290,8 +2290,8 @@ class _GoalDeadlineButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(12),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xFF252C35), Color(0xFF111720), Color(0xFF090D13)]),
-          border: Border.all(color: const Color(0xFF3B4653))),
+            colors: [Color(0xFF555B64), Color(0xFF3B424C), Color(0xFF252B34)]),
+          border: Border.all(color: const Color(0xFF69717C))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, color: VirilColors.ice, size: 15),
