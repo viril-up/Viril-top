@@ -207,7 +207,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
           subtitle: context.tr('Попробуй изменить поисковый запрос.'),
         )
       else ...[
-        Text('СОХРАНЁННЫЕ СЛОВА · ' + words.length.toString(),
+        Text(context.tr('СОХРАНЁННЫЕ СЛОВА') + ' · ' + words.length.toString(),
           style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         for (final word in words)
@@ -470,7 +470,7 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     backgroundColor: VirilColors.stone,
-    title: Text(widget.word == null ? 'Новое слово' : 'Редактировать слово'),
+    title: Text(context.tr(widget.word == null ? 'Новое слово' : 'Редактировать слово')),
     content: SingleChildScrollView(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 8, children: [
@@ -499,7 +499,7 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
         TextField(controller: _notes, minLines: 2, maxLines: 4,
           decoration: InputDecoration(labelText: context.tr('Личные заметки'), hintText: context.tr('Ассоциации, оттенки смысла, где встретил слово'))),
         const SizedBox(height: 7),
-        const Text('* Обязательные поля. Все определения и примеры ты записываешь самостоятельно.',
+        Text(context.tr('* Обязательные поля. Все определения и примеры ты записываешь самостоятельно.'),
           style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
       ]),
     ),
@@ -557,10 +557,10 @@ class _WordDetailScreen extends StatelessWidget {
         GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('ИСТОРИЯ ПОВТОРЕНИЯ'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('Повторений с отметкой «Помню»: ' + word.reviewCount.toString(),
+          Text(context.tr('Повторений с отметкой «Помню»: ') + word.reviewCount.toString(),
             style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
           const SizedBox(height: 4),
-          Text('Добавлено: ' + _dateLabel(word.createdAt),
+          Text(context.tr('Добавлено: ') + _dateLabel(word.createdAt),
             style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
         ])),
       ],
@@ -668,7 +668,7 @@ class _StatCard extends StatelessWidget {
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: VirilColors.ice)),
-        Text(label, style: const TextStyle(color: VirilColors.muted, fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w800)),
+        Text(context.tr(label), style: const TextStyle(color: VirilColors.muted, fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w800)),
       ])),
     ]),
   );
@@ -687,9 +687,9 @@ class _EmptyDictionaryState extends StatelessWidget {
       child: Column(children: [
         Icon(icon, color: VirilColors.gold, size: 34),
         const SizedBox(height: 10),
-        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+        Text(context.tr(title), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
         const SizedBox(height: 5),
-        Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
+        Text(context.tr(subtitle), textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
       ]),
     ),
   );
