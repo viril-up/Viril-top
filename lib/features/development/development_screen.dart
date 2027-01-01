@@ -189,6 +189,40 @@ class _DevelopmentFeatureCard extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
 
+  Widget _buildImageStack() => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(
+        imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
+            ),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              shadows: [
+                Shadow(color: Colors.black.withValues(alpha: .72), blurRadius: 9, offset: const Offset(0, 2)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
@@ -201,39 +235,7 @@ class _DevelopmentFeatureCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
           height: 88,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
-                    ),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      shadows: [
-                        Shadow(color: Colors.black.withValues(alpha: .72), blurRadius: 9, offset: const Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: _buildImageStack(),
         ),
       ),
     ),
