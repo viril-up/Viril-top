@@ -350,7 +350,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
             foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:12),
             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),
           icon:const Icon(Icons.add_task_rounded,size:18),
-          label:const Text('Добавить задачи в Viril',style:TextStyle(fontWeight:FontWeight.w800)))),
+          label:const Text(context.tr('Добавить задачи в Viril'),style:TextStyle(fontWeight:FontWeight.w800)))),
       ]));
   }
 
@@ -406,7 +406,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Понятно'),
+            child: const Text(context.tr('Понятно')),
           ),
         ],
       ),
