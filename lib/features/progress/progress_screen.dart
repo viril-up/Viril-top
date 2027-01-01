@@ -86,7 +86,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           children: [
             GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Expanded(child: Text('Динамика развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
+                const Expanded(child: Text(context.tr('Динамика развития'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
                 Text('${store.todayPercent}% сегодня', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 12),
@@ -136,7 +136,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ]),
               const Divider(color: VirilColors.line, height: 24),
               Row(children: [
-                const Expanded(child: Text('История выбранного дня', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+                const Expanded(child: Text(context.tr('История выбранного дня'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
                 TextButton(onPressed: () => setState(() => _selectedDay = _dateOnly(DateTime.now())),
                   child: Text(context.tr('Сегодня'), style: TextStyle(fontSize: 10))),
               ]),
@@ -173,7 +173,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 for (final task in selectedTasks)
                   _HistoryRow(icon: Icons.check_circle_rounded, title: task.title, subtitle: '${task.domain} · +${task.xpReward} XP'),
               ] else
-                const Padding(padding: EdgeInsets.only(top: 8), child: Text('За этот день пока нет целей.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
+                const Padding(padding: EdgeInsets.only(top: 8), child: Text(context.tr('За этот день пока нет целей.'), style: TextStyle(color: VirilColors.muted, fontSize: 10))),
               const SizedBox(height: 8),
               const Divider(color: VirilColors.line, height: 18),
               Text(context.tr('ЛИЧНЫЕ ЗАПИСИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
@@ -193,7 +193,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
               }))
-                const Padding(padding: EdgeInsets.only(top: 6), child: Text('Нет записей за выбранную дату.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
+                const Padding(padding: EdgeInsets.only(top: 6), child: Text(context.tr('Нет записей за выбранную дату.'), style: TextStyle(color: VirilColors.muted, fontSize: 10))),
             ])),
             const SizedBox(height: 14),
             InkWell(
@@ -201,7 +201,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DevelopmentBalanceScreen())),
               child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Expanded(child: Text('Баланс развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                  const Expanded(child: Text(context.tr('Баланс развития'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                   const Icon(Icons.open_in_new_rounded, color: VirilColors.gold, size: 17),
                 ]),
                 const SizedBox(height: 4),
@@ -230,7 +230,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   child: const Icon(Icons.emoji_events_rounded, color: VirilColors.gold, size: 25),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('Твои достижения',
+                const Expanded(child: Text(context.tr('Твои достижения'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900))),
               ])),
             ),
