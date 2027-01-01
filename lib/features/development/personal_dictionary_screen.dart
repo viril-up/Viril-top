@@ -79,14 +79,14 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Удалить слово?')),
+        title: Text(context.tr('Удалить слово?')),
         content: Text('«' + word.word + '» будет удалено из твоего словаря.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(context.tr('Отмена'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.tr('Отмена'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: VirilColors.lava),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(context.tr('Удалить')),
+            child: Text(context.tr('Удалить')),
           ),
         ],
       ),
@@ -138,7 +138,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
         backgroundColor: VirilColors.voidBlack,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text(context.tr('Мой словарь'), style: TextStyle(fontWeight: FontWeight.w900)),
+          title: Text(context.tr('Мой словарь'), style: TextStyle(fontWeight: FontWeight.w900)),
           actions: [
             IconButton(
               tooltip: 'Добавить слово',
@@ -177,7 +177,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
           backgroundColor: VirilColors.gold,
           foregroundColor: VirilColors.voidBlack,
           icon: const Icon(Icons.add_rounded),
-          label: const Text(context.tr('Добавить слово'), style: TextStyle(fontWeight: FontWeight.w800)),
+          label: Text(context.tr('Добавить слово'), style: TextStyle(fontWeight: FontWeight.w800)),
         ),
       ),
     );
@@ -219,7 +219,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
   Widget _foreignWordsTab(List<_DictionaryWord> words) => ListView(
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 100),
     children: [
-      const Text(context.tr('ИНОСТРАННЫЕ СЛОВА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+      Text(context.tr('ИНОСТРАННЫЕ СЛОВА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       if (words.isEmpty)
         const _EmptyDictionaryState(icon: Icons.translate_rounded, title: 'Иностранных слов пока нет', subtitle: 'Добавляй слова через «Новые слова» или кнопку добавления и выбирай язык.')
@@ -240,20 +240,20 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
       children: [
-        const Text(context.tr('ВРЕМЯ ОСВЕЖИТЬ ПАМЯТЬ'),
+        Text(context.tr('ВРЕМЯ ОСВЕЖИТЬ ПАМЯТЬ'),
           style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
         const SizedBox(height: 6),
-        const Text(context.tr('Выбери, какие слова повторять. Два типа слов остаются раздельными.'),
+        Text(context.tr('Выбери, какие слова повторять. Два типа слов остаются раздельными.'),
           style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           ChoiceChip(
-            label: const Text(context.tr('Словарный запас')),
+            label: Text(context.tr('Словарный запас')),
             selected: _reviewKind == 'native',
             onSelected: (_) => setState(() => _reviewKind = 'native'),
           ),
           ChoiceChip(
-            label: const Text(context.tr('Иностранный язык')),
+            label: Text(context.tr('Иностранный язык')),
             selected: _reviewKind == 'foreign',
             onSelected: (_) => setState(() => _reviewKind = 'foreign'),
           ),
@@ -293,7 +293,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
       children: [
-        const Text(context.tr('ТВОЙ СЛОВАРНЫЙ ЗАПАС'),
+        Text(context.tr('ТВОЙ СЛОВАРНЫЙ ЗАПАС'),
           style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
         const SizedBox(height: 12),
         Row(children: [
@@ -312,7 +312,7 @@ class _PersonalDictionaryScreenState extends State<PersonalDictionaryScreen> {
         const SizedBox(height: 16),
         GlassCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(context.tr('ТВОЯ СИСТЕМА ЗНАНИЙ'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+            Text(context.tr('ТВОЯ СИСТЕМА ЗНАНИЙ'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
             const SizedBox(height: 7),
             Text(
               _words.isEmpty
@@ -474,8 +474,8 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
     content: SingleChildScrollView(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 8, children: [
-          ChoiceChip(label: const Text(context.tr('Обычное слово')), selected: _kind == 'native', onSelected: (_) => setState(() => _kind = 'native')),
-          ChoiceChip(label: const Text(context.tr('Иностранный язык')), selected: _kind == 'foreign', onSelected: (_) => setState(() => _kind = 'foreign')),
+          ChoiceChip(label: Text(context.tr('Обычное слово')), selected: _kind == 'native', onSelected: (_) => setState(() => _kind = 'native')),
+          ChoiceChip(label: Text(context.tr('Иностранный язык')), selected: _kind == 'foreign', onSelected: (_) => setState(() => _kind = 'foreign')),
         ]),
         if (_kind == 'foreign') ...[
           const SizedBox(height: 10),
@@ -504,8 +504,8 @@ class _WordEditorDialogState extends State<_WordEditorDialog> {
       ]),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text(context.tr('Отмена'))),
-      FilledButton(onPressed: _submit, child: const Text(context.tr('Сохранить'))),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Отмена'))),
+      FilledButton(onPressed: _submit, child: Text(context.tr('Сохранить'))),
     ],
   );
 }
@@ -521,7 +521,7 @@ class _WordDetailScreen extends StatelessWidget {
     backgroundColor: VirilColors.voidBlack,
     appBar: AppBar(
       backgroundColor: Colors.transparent,
-      title: const Text(context.tr('Карточка слова')),
+      title: Text(context.tr('Карточка слова')),
       actions: [
         IconButton(tooltip: 'Редактировать', onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
         IconButton(tooltip: 'Удалить', onPressed: onDelete, icon: const Icon(Icons.delete_outline_rounded, color: VirilColors.lava)),
@@ -537,25 +537,25 @@ class _WordDetailScreen extends StatelessWidget {
           ],
           Text(word.word, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
           const SizedBox(height: 17),
-          const Text(context.tr('ЗНАЧЕНИЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+          Text(context.tr('ЗНАЧЕНИЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
           SelectableText(word.meaning, style: const TextStyle(fontSize: 15, height: 1.6)),
           if (word.example.isNotEmpty) ...[
             const Divider(color: VirilColors.line, height: 28),
-            const Text(context.tr('ПРИМЕР ИСПОЛЬЗОВАНИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+            Text(context.tr('ПРИМЕР ИСПОЛЬЗОВАНИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
             const SizedBox(height: 7),
             SelectableText(word.example, style: const TextStyle(fontSize: 13, height: 1.6, fontStyle: FontStyle.italic)),
           ],
           if (word.notes.isNotEmpty) ...[
             const Divider(color: VirilColors.line, height: 28),
-            const Text(context.tr('ЛИЧНЫЕ ЗАМЕТКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+            Text(context.tr('ЛИЧНЫЕ ЗАМЕТКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
             const SizedBox(height: 7),
             SelectableText(word.notes, style: const TextStyle(fontSize: 13, height: 1.6)),
           ],
         ])),
         const SizedBox(height: 12),
         GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text(context.tr('ИСТОРИЯ ПОВТОРЕНИЯ'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+          Text(context.tr('ИСТОРИЯ ПОВТОРЕНИЯ'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
           const SizedBox(height: 8),
           Text('Повторений с отметкой «Помню»: ' + word.reviewCount.toString(),
             style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
@@ -636,19 +636,19 @@ class _ReviewWordCardState extends State<_ReviewWordCard> {
         TextButton.icon(
           onPressed: () => setState(() => _revealed = true),
           icon: const Icon(Icons.visibility_outlined, size: 17),
-          label: const Text(context.tr('Показать моё значение')),
+          label: Text(context.tr('Показать моё значение')),
         ),
       if (_revealed) ...[
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: OutlinedButton(onPressed: widget.onLater, child: const Text(context.tr('Повторить завтра')))),
+          Expanded(child: OutlinedButton(onPressed: widget.onLater, child: Text(context.tr('Повторить завтра')))),
           const SizedBox(width: 8),
-          Expanded(child: FilledButton(onPressed: widget.onRemembered, child: const Text(context.tr('Помню')))),
+          Expanded(child: FilledButton(onPressed: widget.onRemembered, child: Text(context.tr('Помню')))),
         ]),
       ],
       Align(alignment: Alignment.centerRight, child: TextButton(
         onPressed: widget.onOpen,
-        child: const Text(context.tr('Открыть карточку')),
+        child: Text(context.tr('Открыть карточку')),
       )),
     ]),
   );
