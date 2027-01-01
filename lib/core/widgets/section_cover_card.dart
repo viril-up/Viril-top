@@ -9,12 +9,16 @@ class SectionCoverCard extends StatelessWidget {
     required this.imagePath,
     required this.accent,
     required this.onTap,
+    this.height = 88,
+    this.imageAlignment = Alignment.center,
   });
 
   final String title;
   final String imagePath;
   final Color accent;
   final VoidCallback onTap;
+  final double height;
+  final Alignment imageAlignment;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -27,19 +31,30 @@ class SectionCoverCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
-          height: 88,
+          height: height,
           child: Stack(
             fit: StackFit.expand,
             children: [
               Image.asset(
                 imagePath,
                 fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
+                alignment: imageAlignment,
+                filterQuality: FilterQuality.high,
                 errorBuilder: (_, __, ___) => DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
                     ),
+                  ),
+                ),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Color(0xB8000000), Color(0x52000000), Color(0x00000000)],
+                    stops: [0, .48, 1],
                   ),
                 ),
               ),
