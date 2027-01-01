@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontSize: 18, fontWeight: FontWeight.w900))),
                 TextButton(onPressed: () => refresh(() {
                   level = true; goals = true; diary = true; tools = true;
-                }), child: const Text('Сбросить')),
+                }), child: Text(context.tr('Сбросить'))),
               ]),
               const SizedBox(height: 5),
               const Align(alignment: Alignment.centerLeft, child: Text(
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   await _saveWidgetPreferences();
                   if (sheetContext.mounted) Navigator.pop(sheetContext);
                 },
-                child: const Text('Сохранить настройки'),
+                child: Text(context.tr('Сохранить настройки')),
               )),
             ]),
           ),
@@ -257,9 +257,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold.withValues(alpha: .7), size: 32),
                                 const SizedBox(height: 8),
-                                const Text('Рабочий стол настроен', style: TextStyle(fontWeight: FontWeight.w800)),
+                                Text(context.tr('Рабочий стол настроен'), style: TextStyle(fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 4),
-                                const Text('Добавь нужные блоки через «Виджеты»', textAlign: TextAlign.center,
+                                Text(context.tr('Добавь нужные блоки через «Виджеты»'), textAlign: TextAlign.center,
                                   style: TextStyle(color: VirilColors.muted, fontSize: 11)),
                               ])),
                           ),
@@ -934,7 +934,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.all(compact ? 11 : 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('Мои планы', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text(context.tr('Мои планы'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
           Material(
             color: VirilColors.ice.withValues(alpha: .13),
             borderRadius: BorderRadius.circular(10),
@@ -952,7 +952,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.history_rounded, color: VirilColors.ice, size: 16),
                   SizedBox(width: 5),
-                  Text('История', style: TextStyle(
+                  Text(context.tr('История'), style: TextStyle(
                     color: VirilColors.ice, fontSize: 10, fontWeight: FontWeight.w800,
                   )),
                 ]),
@@ -985,11 +985,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     : Column(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.flag_outlined, color: VirilColors.muted.withValues(alpha: .8), size: 29),
                         const SizedBox(height: 7),
-                        const Text('Здесь появятся твои цели', style: TextStyle(
+                        Text(context.tr('Здесь появятся твои цели'), style: TextStyle(
                           color: VirilColors.muted, fontSize: 12, fontWeight: FontWeight.w600,
                         )),
                         const SizedBox(height: 3),
-                        const Text('Нажми + и создай первую', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                        Text(context.tr('Нажми + и создай первую'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                       ]),
               )
             : ListView.separated(
@@ -1047,7 +1047,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Icon(Icons.local_fire_department_rounded,
                 color: VirilColors.lava.withValues(alpha: .9), size: 16),
             const SizedBox(width: 6),
-            const Text('МЫСЛЬ ДНЯ', style: TextStyle(
+            Text(context.tr('МЫСЛЬ ДНЯ'), style: TextStyle(
               color: VirilColors.gold, fontSize: 9, letterSpacing: 1.8,
               fontWeight: FontWeight.w900,
             )),
@@ -1214,7 +1214,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Expanded(child: Text('Новая цель', style: TextStyle(color: VirilColors.text, fontSize: 20, fontWeight: FontWeight.w800))),
+            const Expanded(child: Text(context.tr('Новая цель'), style: TextStyle(color: VirilColors.text, fontSize: 20, fontWeight: FontWeight.w800))),
             IconButton(
               tooltip: priority ? 'Снять приоритет' : 'Сделать приоритетной',
               onPressed: () => setDialogState(() => priority = !priority),
@@ -1299,7 +1299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         plannedEndAt = null;
                       }),
                       icon: const Icon(Icons.close_rounded, size: 15),
-                      label: const Text('Очистить сроки'),
+                      label: const Text(context.tr('Очистить сроки')),
                     ),
               ],
             ),
@@ -1307,7 +1307,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
-            TextButton(style: TextButton.styleFrom(foregroundColor: VirilColors.ice, backgroundColor: const Color(0xFF252A32), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFF626C79)))), onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+            TextButton(style: TextButton.styleFrom(foregroundColor: VirilColors.ice, backgroundColor: const Color(0xFF252A32), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFF626C79)))), onPressed: () => Navigator.pop(dialogContext), child: const Text(context.tr('Отмена'))),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF384554),
@@ -1343,7 +1343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
                 if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
-              child: const Text('Добавить'),
+              child: const Text(context.tr('Добавить')),
             ),
           ]),
           ]),
@@ -1832,7 +1832,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
     const Row(children: [Icon(Icons.timer_outlined, color: VirilColors.muted), SizedBox(width: 8),
-      Text('Секундомер', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))]),
+      Text(context.tr('Секундомер'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900))]),
     const SizedBox(height: 14),
     Text(_display, style: const TextStyle(fontSize: 37, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
     const SizedBox(height: 13),
@@ -1848,7 +1848,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     const Divider(color: VirilColors.line, height: 1),
     const SizedBox(height: 13),
     const Row(children: [Icon(Icons.hourglass_bottom_rounded, color: VirilColors.muted, size: 19),
-      SizedBox(width: 8), Text('Таймер', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900))]),
+      SizedBox(width: 8), Text(context.tr('Таймер'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900))]),
     const SizedBox(height: 9),
     Row(children: [
       Expanded(child: TextField(controller: _minutesController, enabled: !_countdownRunning,
@@ -2179,7 +2179,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Новый расход'),
+        title: const Text(context.tr('Новый расход')),
         content: Form(key: formKey, child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextFormField(controller: title, autofocus: true, decoration: const InputDecoration(labelText: 'На что потрачено'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Укажи название' : null),
@@ -2188,14 +2188,14 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
             decoration: const InputDecoration(labelText: 'Сумма')),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(context.tr('Отмена'))),
           FilledButton(onPressed: () async {
             final value = double.tryParse(amount.text.trim().replaceAll(',', '.'));
             if (!formKey.currentState!.validate() || value == null || value <= 0) return;
             setState(() => _expenses.insert(0, {'title': title.text.trim(), 'amount': value, 'date': DateTime.now().toIso8601String()}));
             await _save();
             if (dialogContext.mounted) Navigator.pop(dialogContext);
-          }, child: const Text('Добавить')),
+          }, child: const Text(context.tr('Добавить'))),
         ],
       ),
     );
@@ -2220,7 +2220,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
           Text('Записей: ${_expenses.length}', style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
         ])),
         const SizedBox(height: 16),
-        const Text('История', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        const Text(context.tr('История'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         if (_expenses.isEmpty)
           const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Пока нет записанных расходов', style: TextStyle(color: VirilColors.muted))))
