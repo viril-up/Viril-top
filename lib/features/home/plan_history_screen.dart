@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 
 import '../../core/data/viril_store.dart';
 import '../../core/models/viril_task.dart';
@@ -24,7 +25,7 @@ class PlanHistoryScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(
-        title: const Text('История планов'),
+        title: const Text(context.tr('История планов')),
         backgroundColor: VirilColors.voidBlack,
       ),
       body: SafeArea(
@@ -37,10 +38,10 @@ class PlanHistoryScreen extends StatelessWidget {
                     children: const [
                       Icon(Icons.history_rounded, color: VirilColors.muted, size: 42),
                       SizedBox(height: 12),
-                      Text('История пока пуста',
+                      Text(context.tr('История пока пуста'),
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                       SizedBox(height: 5),
-                      Text('Здесь будут храниться планы за прошлые дни, недели, месяцы и годы.',
+                      Text(context.tr('Здесь будут храниться планы за прошлые дни, недели, месяцы и годы.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.4)),
                     ],
@@ -50,7 +51,7 @@ class PlanHistoryScreen extends StatelessWidget {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
-                  const Text('ВЫПОЛНЕННЫЕ И НЕВЫПОЛНЕННЫЕ ПЛАНЫ',
+                  const Text(context.tr('ВЫПОЛНЕННЫЕ И НЕВЫПОЛНЕННЫЕ ПЛАНЫ'),
                     style: TextStyle(
                       color: VirilColors.gold, fontSize: 10,
                       letterSpacing: 1.3, fontWeight: FontWeight.w900,
