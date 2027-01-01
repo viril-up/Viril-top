@@ -1,27 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 /// Global language state for Viril. The selected locale is persisted locally.
 class VirilLocaleController extends ChangeNotifier {
   VirilLocaleController._();
   static final VirilLocaleController instance = VirilLocaleController._();
-
   static const preferenceKey = 'viril.profile.language.v1';
   static const supportedLocales = <Locale>[
     Locale('ru'), Locale('en'), Locale('tr'), Locale('tk'),
   ];
-
   Locale _locale = const Locale('ru');
   Locale get locale => _locale;
-
   String get languageName => switch (_locale.languageCode) {
     'en' => 'English',
     'tr' => 'Türkçe',
     'tk' => 'Türkmençe',
     _ => 'Русский',
   };
-
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(preferenceKey);
@@ -37,7 +32,6 @@ class VirilLocaleController extends ChangeNotifier {
     }
     if (changed) notifyListeners();
   }
-
   Locale _localeFromDevice(Locale deviceLocale) {
     final code = deviceLocale.languageCode.toLowerCase();
     return switch (code) {
@@ -48,7 +42,6 @@ class VirilLocaleController extends ChangeNotifier {
       _ => const Locale('ru'),
     };
   }
-
   Future<void> setLanguage(String languageName) async {
     final locale = switch (languageName) {
       'English' || 'Английский' => const Locale('en'),
@@ -61,7 +54,6 @@ class VirilLocaleController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(preferenceKey, this.languageName);
   }
-
   Locale _localeFromSaved(String saved) => switch (saved) {
     'English' || 'Английский' => const Locale('en'),
     'Türkçe' || 'Турецкий' => const Locale('tr'),
@@ -69,21 +61,16 @@ class VirilLocaleController extends ChangeNotifier {
     _ => const Locale('ru'),
   };
 }
-
 class VirilLocalizations {
   const VirilLocalizations(this.locale);
   final Locale locale;
-
   static VirilLocalizations of(BuildContext context) =>
       Localizations.of<VirilLocalizations>(context, VirilLocalizations) ??
       const VirilLocalizations(Locale('ru'));
-
   static const LocalizationsDelegate<VirilLocalizations> delegate =
       _VirilLocalizationsDelegate();
-
   String text(String key) =>
       _strings[locale.languageCode]?[key] ?? _strings['ru']?[key] ?? key;
-
   static const Map<String, Map<String, String>> _strings = {
     'ru': {
       "Виджеты главной": "Виджеты главной",
@@ -252,7 +239,6 @@ class VirilLocalizations {
       "Аккаунт Viril успешно подключён.": "Viril account connected successfully.",
       "Этот никнейм уже занят. Выбери другой.": "This nickname is already taken. Choose another.",
       "Никнейм не может быть пустым.": "Nickname cannot be empty.",
-      "Сохранить": "Save",
       "Фраза, которая отражает твой путь": "A phrase that reflects your journey",
       "ЛИЧНАЯ ЦИТАТА": "PERSONAL QUOTE",
       "Твой никнейм": "Your nickname",
@@ -313,11 +299,9 @@ class VirilLocalizations {
       "Валюта твоего прогресса": "Your progress currency",
       "Куплено": "Purchased",
       "Купить": "Buy",
-      "Аудиотека": "Audio library",
       "ТВОЯ АУДИОТЕКА": "YOUR AUDIO LIBRARY",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril audio content will be collected here: useful lectures, practices, meditations and audiobooks.",
       "СКОРО ПОЯВИТСЯ": "COMING SOON",
-      "Интеллектуальная пауза": "Intellectual break",
       "Одно основное испытание повышенной сложности. Задания работают офлайн.": "One main high-difficulty challenge. Tasks work offline.",
       "ИГРА": "GAME",
       "Испытание": "Challenge",
@@ -505,7 +489,6 @@ class VirilLocalizations {
       "Аккаунт Viril успешно подключён.": "Viril hesabı başarıyla bağlandı.",
       "Этот никнейм уже занят. Выбери другой.": "Bu takma ad zaten kullanılıyor. Başka bir tane seç.",
       "Никнейм не может быть пустым.": "Takma ad boş olamaz.",
-      "Сохранить": "Kaydet",
       "Фраза, которая отражает твой путь": "Yolunu yansıtan bir ifade",
       "ЛИЧНАЯ ЦИТАТА": "KİŞİSEL SÖZ",
       "Твой никнейм": "Takma adın",
@@ -566,11 +549,9 @@ class VirilLocalizations {
       "Валюта твоего прогресса": "Gelişim para birimin",
       "Куплено": "Satın alındı",
       "Купить": "Satın al",
-      "Аудиотека": "Ses kütüphanesi",
       "ТВОЯ АУДИОТЕКА": "SES KÜTÜPHANEN",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril ses içerikleri burada toplanacak: faydalı dersler, uygulamalar, meditasyonlar ve sesli kitaplar.",
       "СКОРО ПОЯВИТСЯ": "YAKINDA",
-      "Интеллектуальная пауза": "Zihinsel mola",
       "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Yüksek zorlukta tek bir ana sınav. Görevler çevrimdışı çalışır.",
       "ИГРА": "OYUN",
       "Испытание": "Meydan okuma",
@@ -758,7 +739,6 @@ class VirilLocalizations {
       "Аккаунт Viril успешно подключён.": "Viril hasaby üstünlikli birikdirildi.",
       "Этот никнейм уже занят. Выбери другой.": "Bu ulanyjy ady eýýäm ulanylýar. Başga birini saýla.",
       "Никнейм не может быть пустым.": "Ulanyjy ady boş bolup bilmez.",
-      "Сохранить": "Sakla",
       "Фраза, которая отражает твой путь": "Ýoluňy beýan edýän sözlem",
       "ЛИЧНАЯ ЦИТАТА": "ŞAHSY SITATA",
       "Твой никнейм": "Ulanyjy adyň",
@@ -819,11 +799,9 @@ class VirilLocalizations {
       "Валюта твоего прогресса": "Ösüş walýutaň",
       "Куплено": "Satyn alyndy",
       "Купить": "Satyn al",
-      "Аудиотека": "Audio kitaphana",
       "ТВОЯ АУДИОТЕКА": "SENIŇ AUDIO KITAPHANAŇ",
       "Здесь будут собраны аудиоматериалы Viril: полезные лекции, практики, медитации и аудиокниги.": "Viril audio materiallary şu ýerde jemlener: peýdaly leksiýalar, amalyýetler, meditasiýalar we audiokitaplar.",
       "СКОРО ПОЯВИТСЯ": "TIZDEN",
-      "Интеллектуальная пауза": "Intellektual arakesme",
       "Одно основное испытание повышенной сложности. Задания работают офлайн.": "Ýokary kynçylykly bir esasy synag. Tabşyryklar internetsiz işleýär.",
       "ИГРА": "OÝUN",
       "Испытание": "Synag",
@@ -993,7 +971,6 @@ class VirilLocalizations {
     },
   };
 }
-
 class _VirilLocalizationsDelegate
     extends LocalizationsDelegate<VirilLocalizations> {
   const _VirilLocalizationsDelegate();
@@ -1008,7 +985,6 @@ class _VirilLocalizationsDelegate
   @override
   bool shouldReload(_VirilLocalizationsDelegate old) => false;
 }
-
 extension VirilLocalizationBuildContext on BuildContext {
   String tr(String key) => VirilLocalizations.of(this).text(key);
 }
