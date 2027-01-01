@@ -26,7 +26,7 @@ class VirilStoreScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
           children: [
-            _balanceCard(store.vcoins),
+            _balanceCard(context, store.vcoins),
             const SizedBox(height: 22),
             Row(children: [
               Container(width: 3, height: 16, decoration: BoxDecoration(
@@ -48,7 +48,7 @@ class VirilStoreScreen extends StatelessWidget {
                   border: Border.all(color: VirilColors.ice.withValues(alpha: .22)),
                 ),
                 child: Row(children: [
-                  const Expanded(child: Column(
+                  Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(context.tr('Зимнее оформление'), style: TextStyle(
@@ -72,7 +72,7 @@ class VirilStoreScreen extends StatelessWidget {
     ),
   );
 
-  Widget _balanceCard(int balance) => Container(
+  Widget _balanceCard(BuildContext context, int balance) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(22),
@@ -84,7 +84,7 @@ class VirilStoreScreen extends StatelessWidget {
     child: Row(children: [
       const VirilCoin(size: 62),
       const SizedBox(width: 14),
-      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(context.tr('ТВОЙ БАЛАНС'), style: TextStyle(color: VirilColors.muted, fontSize: 9,
           letterSpacing: 1.5, fontWeight: FontWeight.w900)),
         SizedBox(height: 4),
@@ -125,10 +125,10 @@ class VirilStoreScreen extends StatelessWidget {
             child: Icon(item.icon, color: accent, size: 43),
           )),
           const SizedBox(height: 10),
-          Text(item.title, style: const TextStyle(color: VirilColors.text,
+          Text(context.tr(item.title), style: const TextStyle(color: VirilColors.text,
             fontSize: 12, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text(item.description, style: const TextStyle(color: VirilColors.muted,
+          Text(context.tr(item.description), style: const TextStyle(color: VirilColors.muted,
             fontSize: 10, height: 1.35)),
           const SizedBox(height: 13),
           Row(children: [
