@@ -51,13 +51,13 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text(context.tr('Практика выполнена?')),
+        title: Text(context.tr('Практика выполнена?')),
         content: Text(widget.requiresTimer
             ? 'Таймер завершён. Подтверди, что действительно выполнил задание, прежде чем получить энергию.'
             : 'Ты отметил выполнение задания без таймера. Подтверди, что действительно выполнил практику, прежде чем получить энергию.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text(context.tr('Не выполнил'))),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text(context.tr('Да, выполнил'))),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(context.tr('Не выполнил'))),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(context.tr('Да, выполнил'))),
         ],
       ),
     );
@@ -139,7 +139,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
                     Navigator.of(dialogContext).pop();
                     Navigator.of(context).pop();
                   },
-                  child: const Text(context.tr('Продолжить')),
+                  child: Text(context.tr('Продолжить')),
                 ),
               ),
             ],
@@ -153,7 +153,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
     final item = widget.item;
     final progress = widget.requiresTimer && widget.durationMinutes > 0 ? 1 - (_remaining / (widget.durationMinutes * 60)) : 0.0;
     final energyName = _energyDisplayName(widget.domain);
-    return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: const Text(context.tr('Задание развития')), backgroundColor: Colors.transparent),
+    return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: Text(context.tr('Задание развития')), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
         GlassCard(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -197,17 +197,17 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           ),
           const SizedBox(height: 10),
           GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(context.tr('ТВОЁ ЗАДАНИЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+            Text(context.tr('ТВОЁ ЗАДАНИЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
             const SizedBox(height: 12), Text(item.challenge, style: const TextStyle(fontSize: 15, height: 1.75, letterSpacing: .1)),
             const SizedBox(height: 12), Text(item.practice, style: TextStyle(color: widget.color, fontSize: 14, height: 1.7, fontWeight: FontWeight.w800)),
             Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: EdgeInsets.zero,
-              title: const Text(context.tr('Пошаговая инструкция'), style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
+              title: Text(context.tr('Пошаговая инструкция'), style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
               children: [for (var i = 0; i < item.steps.length; i++) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(width: 22, height: 22, alignment: Alignment.center, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(7)), child: Text('${i + 1}', style: TextStyle(color: widget.color, fontSize: 10, fontWeight: FontWeight.w900))),
                 const SizedBox(width: 8), Expanded(child: Text(item.steps[i], style: const TextStyle(fontSize: 14, height: 1.65, letterSpacing: .05))),
               ]))])),
             if (item.readingText != null) Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: EdgeInsets.zero,
-              title: const Text(context.tr('Открыть материал для чтения'), style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
+              title: Text(context.tr('Открыть материал для чтения'), style: TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w800)),
               children: [Text(item.readingText!, style: const TextStyle(fontSize: 15, height: 1.8, letterSpacing: .1))])),
           ])),
         ] else ...[
@@ -215,7 +215,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
         ],
         const SizedBox(height: 12),
         if (widget.requiresTimer) GlassCard(child: Column(children: [
-          const Text(context.tr('ВРЕМЯ ПРАКТИКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+          Text(context.tr('ВРЕМЯ ПРАКТИКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12), Text(_time, style: const TextStyle(fontSize: 43, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 6, backgroundColor: VirilColors.line, valueColor: AlwaysStoppedAnimation(widget.color))),
           const SizedBox(height: 10), Text(_running ? 'Сосредоточься на выполнении.' : _finished ? 'Время завершено.' : 'Запусти таймер, когда будешь готов.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
@@ -225,8 +225,8 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           ]),
         ])) else GlassCard(child: Column(children: [
           Icon(Icons.task_alt_rounded, color: widget.color, size: 28), const SizedBox(height: 8),
-          const Text(context.tr('ВЫПОЛНИ ЗАДАНИЕ В СВОЁМ ТЕМПЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900), textAlign: TextAlign.center),
-          const SizedBox(height: 10), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _finished ? null : _complete, icon: const Icon(Icons.check_rounded), label: const Text(context.tr('Я выполнил задание')))),
+          Text(context.tr('ВЫПОЛНИ ЗАДАНИЕ В СВОЁМ ТЕМПЕ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900), textAlign: TextAlign.center),
+          const SizedBox(height: 10), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _finished ? null : _complete, icon: const Icon(Icons.check_rounded), label: Text(context.tr('Я выполнил задание')))),
         ])),
         if (widget.requiresTimer) ...[
           const SizedBox(height: 9), const Text('Если приложение свернуть или закрыть до завершения, таймер сбросится. Энергия начисляется после полного отсчёта и подтверждения выполнения.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),
@@ -276,12 +276,12 @@ class DevelopmentBalanceScreen extends StatelessWidget {
       final active = recent.map((e) => DateTime.parse(e['completedAt'] as String)).map(store.dayKey).toSet().length.clamp(0, 7).toInt();
       final passive = 7 - active;
       final minutes = recent.fold<int>(0, (sum, e) => sum + ((e['durationMinutes'] as num?)?.toInt() ?? 0));
-      return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: const Text(context.tr('Баланс развития')), backgroundColor: Colors.transparent),
+      return Scaffold(backgroundColor: VirilColors.voidBlack, appBar: AppBar(title: Text(context.tr('Баланс развития')), backgroundColor: Colors.transparent),
         body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-          GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text(context.tr('ОБЩИЙ РЕСУРС РАЗВИТИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)), const SizedBox(height: 8), Text('$total единиц', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)), const Text(context.tr('Общий запас четырёх энергий'), style: TextStyle(color: VirilColors.muted, fontSize: 10)), const SizedBox(height: 14), Row(children: [Expanded(child: _BalanceMetric(value: recent.length.toString(), label: 'ПРАКТИК ЗА 7 ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: '$active / 7', label: 'АКТИВНЫХ ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: minutes.toString(), label: 'МИНУТ'))])])),
+          GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(context.tr('ОБЩИЙ РЕСУРС РАЗВИТИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)), const SizedBox(height: 8), Text('$total единиц', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)), Text(context.tr('Общий запас четырёх энергий'), style: TextStyle(color: VirilColors.muted, fontSize: 10)), const SizedBox(height: 14), Row(children: [Expanded(child: _BalanceMetric(value: recent.length.toString(), label: 'ПРАКТИК ЗА 7 ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: '$active / 7', label: 'АКТИВНЫХ ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: minutes.toString(), label: 'МИНУТ'))])])),
           const SizedBox(height: 12), for (final domain in domains) _BalanceDomainCard(domain: domain, store: store, totalEnergy: total),
-          const SizedBox(height: 12), GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text(context.tr('ИНТЕНСИВНОСТЬ И ПАССИВНОСТЬ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)), const SizedBox(height: 10), Row(children: [Expanded(child: _BalanceMetric(value: '$active дней', label: 'С ПРАКТИКАМИ')), const SizedBox(width: 8), Expanded(child: _BalanceMetric(value: '$passive дней', label: 'БЕЗ ПРАКТИК'))]), const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(8), child: Row(children: [Expanded(flex: active == 0 ? 1 : active, child: Container(height: 8, color: VirilColors.ice)), Expanded(flex: passive == 0 ? 1 : passive, child: Container(height: 8, color: VirilColors.line))])), const SizedBox(height: 8), const Text('Интенсивность — количество завершённых сессий и время за последние 7 дней. Пассивность — дни без зарегистрированных практик. Это статистика использования Viril, а не оценка твоих способностей.', style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5))])),
-          const SizedBox(height: 12), GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text(context.tr('ПОСЛЕДНИЕ ПРАКТИКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)), const SizedBox(height: 8), if (store.developmentSessions.isEmpty) const Text(context.tr('Завершённые практики появятся здесь. Пока статистика не содержит данных.'), style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)) else for (final entry in store.developmentSessions.take(12)) _BalanceHistoryRow(entry: entry, domain: domains.firstWhere((d) => d.key == entry['domain'], orElse: () => domains.first))])),
+          const SizedBox(height: 12), GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(context.tr('ИНТЕНСИВНОСТЬ И ПАССИВНОСТЬ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)), const SizedBox(height: 10), Row(children: [Expanded(child: _BalanceMetric(value: '$active дней', label: 'С ПРАКТИКАМИ')), const SizedBox(width: 8), Expanded(child: _BalanceMetric(value: '$passive дней', label: 'БЕЗ ПРАКТИК'))]), const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(8), child: Row(children: [Expanded(flex: active == 0 ? 1 : active, child: Container(height: 8, color: VirilColors.ice)), Expanded(flex: passive == 0 ? 1 : passive, child: Container(height: 8, color: VirilColors.line))])), const SizedBox(height: 8), const Text('Интенсивность — количество завершённых сессий и время за последние 7 дней. Пассивность — дни без зарегистрированных практик. Это статистика использования Viril, а не оценка твоих способностей.', style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5))])),
+          const SizedBox(height: 12), GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(context.tr('ПОСЛЕДНИЕ ПРАКТИКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)), const SizedBox(height: 8), if (store.developmentSessions.isEmpty) Text(context.tr('Завершённые практики появятся здесь. Пока статистика не содержит данных.'), style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)) else for (final entry in store.developmentSessions.take(12)) _BalanceHistoryRow(entry: entry, domain: domains.firstWhere((d) => d.key == entry['domain'], orElse: () => domains.first))])),
         ]),
       );
     });
