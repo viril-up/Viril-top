@@ -111,7 +111,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       await _db.rpc('viril_send_friend_request', params: {'p_recipient_id': _userId});
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(context.tr('Заявка отправлена. После подтверждения вы станете друзьями.'))),
+        SnackBar(content: Text(context.tr('Заявка отправлена. После подтверждения вы станете друзьями.'))),
       );
       await _load();
     } catch (error) {
@@ -145,7 +145,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text(context.tr('Профиль участника'),
+        title: Text(context.tr('Профиль участника'),
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
         actions: [
           IconButton(onPressed: _load, tooltip: 'Обновить',
@@ -163,7 +163,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     Text(_error!, textAlign: TextAlign.center,
                         style: const TextStyle(color: VirilColors.muted, height: 1.5)),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: _load, child: const Text(context.tr('Повторить'))),
+                    FilledButton(onPressed: _load, child: Text(context.tr('Повторить'))),
                   ]),
                 ))
               : ListView(
@@ -203,7 +203,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       trailing: Text('${achievements.length}',
                           style: const TextStyle(color: VirilColors.gold, fontWeight: FontWeight.w900)),
                       child: achievements.isEmpty
-                          ? const Text(context.tr('Первые награды ещё впереди.'),
+                          ? Text(context.tr('Первые награды ещё впереди.'),
                               style: TextStyle(color: VirilColors.muted, fontSize: 12))
                           : Wrap(
                               spacing: 7,
@@ -241,7 +241,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     ),
                     if (_stats.isEmpty) ...[
                       const SizedBox(height: 12),
-                      const Text(context.tr('Этот участник ещё не опубликовал статистику развития. Данные появятся после синхронизации его прогресса.'),
+                      Text(context.tr('Этот участник ещё не опубликовал статистику развития. Данные появятся после синхронизации его прогресса.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.45)),
                     ],
@@ -286,7 +286,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.auto_awesome_rounded, color: VirilColors.gold, size: 13),
           const SizedBox(width: 6),
-          const Text(context.tr('VIRIL IDENTITY'), style: TextStyle(
+          Text(context.tr('VIRIL IDENTITY'), style: TextStyle(
               color: VirilColors.gold, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 15),
@@ -367,7 +367,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         border: Border.all(color: VirilColors.gold.withValues(alpha: .35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text(context.tr('ГЛОБАЛЬНАЯ ЛИГА'), style: TextStyle(
+        Text(context.tr('ГЛОБАЛЬНАЯ ЛИГА'), style: TextStyle(
             color: VirilColors.gold, fontSize: 9, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
         Row(children: [
