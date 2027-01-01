@@ -159,7 +159,7 @@ class _MusicSettingsCard extends StatelessWidget {
                   style: const TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w700)),
               ),
             ]),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 2),
               child: Text(context.tr('volume_saved'),
                 style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
