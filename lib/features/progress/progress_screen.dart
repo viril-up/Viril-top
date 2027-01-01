@@ -87,13 +87,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
             GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(context.tr('Динамика развития'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
-                Text('${store.todayPercent}% сегодня', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
+                Text('${store.todayPercent}% ${context.tr('сегодня')}', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(child: _ProgressMetric(value: '${store.todayXp} XP', label: 'СЕГОДНЯ')),
                 const SizedBox(width: 7),
-                Expanded(child: _ProgressMetric(value: 'Ур. ${store.level}', label: 'УРОВЕНЬ')),
+                Expanded(child: _ProgressMetric(value: '${context.tr('Ур.')} ${store.level}', label: 'УРОВЕНЬ')),
                 const SizedBox(width: 7),
                 Expanded(child: _ProgressMetric(value: league, label: 'ЛИГА')),
               ]),
@@ -365,7 +365,7 @@ class _ProgressMetric extends StatelessWidget {
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: VirilColors.ice)),
       const SizedBox(height: 3),
-      Text(label, style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .7, fontWeight: FontWeight.w800)),
+      Text(context.tr(label), style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .7, fontWeight: FontWeight.w800)),
     ]),
   );
 }
@@ -380,7 +380,7 @@ class _PeriodScore extends StatelessWidget {
     decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .55), borderRadius: BorderRadius.circular(13)),
     child: Column(children: [
       Text('$value%', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: VirilColors.ice)),
-      Text(label, style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+      Text(context.tr(label), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
     ]),
   );
 }
@@ -397,9 +397,9 @@ class _DomainLevel extends StatelessWidget {
     child: Row(children: [
       Icon(icon, color: color, size: 19),
       const SizedBox(width: 10),
-      Expanded(child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+      Expanded(child: Text(context.tr(label), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('Ур. $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
+        Text('${context.tr('Ур.')} $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
         Text(level >= 100 ? '$xp XP' : '$progress / 10 XP', style: const TextStyle(color: VirilColors.muted, fontSize: 8)),
       ]),
       const SizedBox(width: 9),
