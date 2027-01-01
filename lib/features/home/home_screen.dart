@@ -389,43 +389,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 27,
+                        height: 18,
                         child: Center(
-                          child: Container(
-                            width: 116,
-                            height: 23,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF171D26).withValues(alpha: .92),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: VirilColors.ice.withValues(alpha: .42),
-                                width: 1,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: VirilColors.ice.withValues(alpha: .10),
-                                  blurRadius: 9,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.keyboard_arrow_up_rounded,
-                                  color: VirilColors.ice, size: 19),
-                                SizedBox(width: 4),
-                                Text('БИЗНЕС ЗОНА',
-                                  style: TextStyle(
-                                    color: VirilColors.text,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: .75,
-                                  )),
-                              ],
-                            ),
+                          child: CustomPaint(
+                            size: const Size(42, 16),
+                            painter: _BusinessZoneHandlePainter(),
                           ),
                         ),
                       ),
@@ -2333,23 +2301,28 @@ class _BusinessZoneHandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: .88)
-      ..style = PaintingStyle.fill;
-    final mid = size.height * .58;
-    final path = Path()
-      ..moveTo(0, mid)
-      ..lineTo(size.width * .42, mid)
-      ..lineTo(size.width * .5, size.height * .22)
-      ..lineTo(size.width * .58, mid)
-      ..lineTo(size.width, mid)
-      ..lineTo(size.width, mid + 1.5)
-      ..lineTo(size.width * .57, mid + 1.5)
-      ..lineTo(size.width * .5, size.height * .22 + 1.5)
-      ..lineTo(size.width * .43, mid + 1.5)
-      ..lineTo(0, mid + 1.5)
-      ..close();
-    canvas.drawPath(path, paint);
+      ..color = Colors.white.withValues(alpha: .48)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.35
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final arc = Path()
+      ..moveTo(size.width * .08, size.height * .76)
+      ..cubicTo(
+        size.width * .24, size.height * .10,
+        size.width * .76, size.height * .10,
+        size.width * .92, size.height * .76,
+      );
+    canvas.drawPath(arc, paint);
+
+    final arrowHead = Path()
+      ..moveTo(size.width * .72, size.height * .53)
+      ..lineTo(size.width * .92, size.height * .76)
+      ..lineTo(size.width * .96, size.height * .45);
+    canvas.drawPath(arrowHead, paint);
   }
+
   @override
   bool shouldRepaint(covariant _BusinessZoneHandlePainter oldDelegate) => false;
 }
