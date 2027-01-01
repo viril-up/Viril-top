@@ -25,18 +25,11 @@ class MotivationGameScreen extends StatelessWidget {
       GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('МОЙ БАЛАНС', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        const Text('— — —', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
+        const Text('\$0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
         const Text('Баланс станет доступен после официального запуска программы.',
           style: TextStyle(color: VirilColors.muted, fontSize: 10)),
       ])),
       const SizedBox(height: 14),
-      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-        Text('БУДУЩИЕ ЗАДАНИЯ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
-        SizedBox(height: 12),
-        _FutureTask(icon: Icons.menu_book_rounded, title: 'Обучение', subtitle: 'Развивай знания и осваивай новое'),
-        _FutureTask(icon: Icons.flag_rounded, title: 'Личные цели', subtitle: 'Выполняй запланированные этапы'),
-        _FutureTask(icon: Icons.fitness_center_rounded, title: 'Полезные привычки', subtitle: 'Поддерживай регулярность и дисциплину'),
-      ])),
       const SizedBox(height: 14),
       Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
         color: VirilColors.gold.withValues(alpha: .08), borderRadius: BorderRadius.circular(17),
@@ -248,15 +241,3 @@ class _ReferralStep extends StatelessWidget {
   );
 }
 
-class _FutureTask extends StatelessWidget {
-  const _FutureTask({required this.icon, required this.title, required this.subtitle});
-  final IconData icon; final String title, subtitle;
-  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
-    Icon(icon, color: VirilColors.ice, size: 19), const SizedBox(width: 10),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-      Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
-    ])),
-    const Icon(Icons.lock_outline_rounded, color: VirilColors.muted, size: 16),
-  ]));
-}
