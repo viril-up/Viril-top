@@ -38,7 +38,6 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             const SizedBox(height: 8),
             SectionCoverCard(
               title: 'Библиотека',
-              fitWholeCover: true,
               imagePath: 'assets/section_cards/library/library.png',
               accent: VirilColors.gold,
               onTap: () => Navigator.push(
@@ -48,7 +47,6 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             ),
             SectionCoverCard(
               title: 'Видеотека',
-              fitWholeCover: true,
               imagePath: 'assets/section_cards/videoteka/videoteka.png',
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
@@ -58,7 +56,6 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             ),
             SectionCoverCard(
               title: 'Аудиотека',
-              fitWholeCover: true,
               imagePath: 'assets/section_cards/audio_library/audio-library.png',
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
@@ -68,7 +65,6 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
             ),
             SectionCoverCard(
               title: 'Интеллектуальная пауза',
-              fitWholeCover: true,
               imagePath: 'assets/section_cards/intellectual_pause/intellectual-pause.png',
               accent: VirilColors.ice,
               onTap: () => Navigator.push(
