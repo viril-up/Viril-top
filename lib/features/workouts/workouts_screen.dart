@@ -108,11 +108,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.tr('ТВОЯ ТРЕНИРОВОЧНАЯ СИСТЕМА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
-              Text('Выполнено упражнений: $_completed', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text('${context.tr('Выполнено упражнений')}: $_completed', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             ])),
           ])),
           const SizedBox(height: 22),
-          const _SectionLabel('ГОТОВЫЕ ПРОГРАММЫ'),
+          _SectionLabel(context.tr('ГОТОВЫЕ ПРОГРАММЫ')),
           const SizedBox(height: 10),
           SizedBox(height: 132, child: ListView(scrollDirection: Axis.horizontal, children: [
             for (final p in _programs) SizedBox(width: 235, child: Padding(
@@ -274,7 +274,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             IconButton(onPressed: _sets < 8 ? () => setState(() => _sets++) : null, icon: const Icon(Icons.add_circle_outline)),
           ]),
           Row(children: [
-            Expanded(child: Text('Выполнено: $_done из $_sets', style: const TextStyle(fontSize: 12))),
+            Expanded(child: Text('${context.tr('Выполнено')}: $_done ${context.tr('из')} $_sets', style: const TextStyle(fontSize: 12))),
             Text('${(_done / _sets * 100).round()}%', style: const TextStyle(color: VirilColors.gold, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 8),
