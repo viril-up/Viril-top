@@ -389,11 +389,43 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (details.delta.dy < -1) setState(() => _businessZoneOpen = true);
                       },
                       child: SizedBox(
-                        height: 12,
+                        height: 27,
                         child: Center(
-                          child: CustomPaint(
-                            size: const Size(96, 12),
-                            painter: _BusinessZoneHandlePainter(),
+                          child: Container(
+                            width: 116,
+                            height: 23,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF171D26).withValues(alpha: .92),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: VirilColors.ice.withValues(alpha: .42),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: VirilColors.ice.withValues(alpha: .10),
+                                  blurRadius: 9,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.keyboard_arrow_up_rounded,
+                                  color: VirilColors.ice, size: 19),
+                                SizedBox(width: 4),
+                                Text('БИЗНЕС ЗОНА',
+                                  style: TextStyle(
+                                    color: VirilColors.text,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: .75,
+                                  )),
+                              ],
+                            ),
                           ),
                         ),
                       ),
