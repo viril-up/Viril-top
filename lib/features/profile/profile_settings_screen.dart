@@ -16,9 +16,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   bool _loaded = false;
   @override void initState() { super.initState(); _loadLanguage(); }
   Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
+    await VirilLocaleController.instance.load();
     if (!mounted) return;
-    setState(() { _language = prefs.getString(VirilLocaleController.preferenceKey) ?? 'Русский'; _loaded = true; });
+    setState(() { _language = VirilLocaleController.instance.languageName; _loaded = true; });
   }
   Future<void> _chooseLanguage() async {
     final selected = await showModalBottomSheet<String>(context: context, backgroundColor: VirilColors.stone,
@@ -124,12 +124,12 @@ class _MusicSettingsCard extends StatelessWidget {
                 child: const Icon(Icons.music_note_rounded, color: VirilColors.gold),
               ),
               const SizedBox(width: 11),
-              const Expanded(child: Column(
+              Expanded(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.tr('background_music'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                  SizedBox(height: 3),
-                  Text(context.tr('ambient_atmosphere'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                  Text(context.tr('background_music'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                  const SizedBox(height: 3),
+                  Text(context.tr('ambient_atmosphere'), style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
                 ],
               )),
               Switch.adaptive(
