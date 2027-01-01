@@ -254,7 +254,7 @@ class VirilLocalizations {
       "Библиотека готова к наполнению": "The library is ready for content",
       "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "Add a PDF book, cover and description to assets/resources, then add an entry to books.json.",
       "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Sign in to Viril to add friends and chat.",
-      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Sign in to Viril to add friends and chat.",
+      
       "Сообщение должно содержать не более 30 символов.": "Messages must be no longer than 30 characters.",
       "Удалить": "Delete",
       "ОФОРМЛЕНИЕ": "APPEARANCE",
@@ -338,12 +338,12 @@ class VirilLocalizations {
       "Пароль должен содержать не менее 8 символов.": "Password must contain at least 8 characters.",
       "Сначала подтверди email по ссылке из письма.": "First confirm your email using the link in the message.",
       "Вход через Google ещё не включён в настройках Supabase.": "Google sign-in is not enabled in Supabase settings yet.",
-      "Библиотека готова к наполнению": "The library is ready for content",
-      "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "Add a PDF book, cover and description to assets/resources, then add an entry to books.json.",
-      "Заметка к странице": "Page note",
-      "МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ": "THOUGHTS WORTH KEEPING",
+      
+      
+      
+      
       "Записывай идеи, выводы и вопросы, к которым захочешь вернуться.": "Write down ideas, conclusions and questions you may want to revisit.",
-      "Дневник сохранён": "Journal saved",
+      
       "Практика завершена. Отличная работа!": "Practice completed. Great work!",
       "Не удалось получить GPS-сигнал. Секундомер продолжает работать.": "Could not get a GPS signal. The stopwatch is still running.",
       "Секундомер запущен. Разреши геолокацию, чтобы записывать маршрут и километраж.": "Stopwatch started. Allow location access to record your route and distance.",
@@ -445,12 +445,12 @@ class VirilLocalizations {
       "НОВЫЙ УРОВЕНЬ": "NEW LEVEL",
       "НОВАЯ ГЛАВА ТВОЕГО ПУТИ": "A NEW CHAPTER OF YOUR JOURNEY",
       "Готово": "Done",
-      "Срок по дням": "Duration in days",
+      
       "РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)": "GOAL SCHEDULE (OPTIONAL)",
       "Сбросить расписание": "Reset schedule",
       "Создать": "Create",
       "Новый этап": "New step",
-      "Что нужно сделать?": "What needs to be done?",
+      
       "ДВИЖЕНИЕ К РЕЗУЛЬТАТУ": "MOVING TOWARD THE RESULT",
       "Одна цель — много небольших побед": "One goal — many small victories",
       "АКТИВНЫХ": "ACTIVE",
@@ -459,10 +459,10 @@ class VirilLocalizations {
       "ЭТАПЫ": "STEPS",
       "Этап": "Step",
       "Добавь первый этап, чтобы отслеживать прогресс.": "Add the first step to track progress.",
-      "Удалить этап": "Delete step",
+      
       "Отличная работа! Все этапы выполнены.": "Great work! All steps are complete.",
       "Упражнение отмечено как выполненное": "Exercise marked as completed",
-      "Отдых:": "Rest:",
+      
       "ТВОЯ ТРЕНИРОВКА": "YOUR WORKOUT",
       "Не удалось открыть Google Maps.": "Could not open Google Maps.",
       "Завершить": "Finish",
@@ -577,7 +577,7 @@ class VirilLocalizations {
       "ТВОЯ СЕССИЯ": "YOUR SESSION",
       "Выбрать программу": "Choose a program",
       "Упражнения не найдены": "No exercises found",
-      "Найти упражнение": "Find an exercise",
+      
       "Зал": "Gym",
       "Улица": "Outdoors",
       "Дом": "Home",
@@ -630,8 +630,8 @@ class VirilLocalizations {
       "ТВОЙ ПУТЬ НАЧИНАЕТСЯ ЗДЕСЬ": "YOUR JOURNEY STARTS HERE",
       "Аккаунт Viril": "Viril account",
       "О VIRIL": "ABOUT VIRIL",
-      "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Information about data, rules and app terms is collected here.",
-      "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL RULES AND DOCUMENTS",
+      
+      
       "Юридические обращения": "Legal inquiries",
       "Авторские права": "Copyright",
       "Удаление аккаунта и данных": "Account and data deletion",
@@ -707,11 +707,11 @@ class VirilLocalizations {
       "Найти книгу или автора": "Find a book or author",
       "По этому запросу книг пока нет.": "No books found for this search.",
       "Заметка сохранена": "Note saved",
-      "Что важно запомнить?": "What is important to remember?",
+      
       "Сохранить": "Save",
-      "Закладки": "Bookmarks",
+      
       "Закладка обновлена": "Bookmark updated",
-      "Страница": "Page",
+      
       "Сохранить записи": "Save entries",
       "Видеотека знаний": "Knowledge video library",
       "Пространство для коротких знаний": "A space for bite-sized knowledge",
@@ -753,8 +753,8 @@ class VirilLocalizations {
       "сегодня": "today",
       "ДИНАМИКА РАЗВИТИЯ": "DEVELOPMENT DYNAMICS",
       "Рост, снижение и периоды стабильности твоей активности": "Growth, decline and periods of stable activity",
-      "7 дней": "7 days",
-      "30 дней": "30 days",
+      
+      
       "Сегодня": "Today",
       "ЛИЧНЫЕ ЗАПИСИ": "PERSONAL ENTRIES",
       "Дневник мыслей": "Thought journal",
@@ -829,7 +829,7 @@ class VirilLocalizations {
       "Библиотека готова к наполнению": "Kütüphane içerik eklemeye hazır",
       "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "assets/resources klasörüne PDF kitap, kapak ve açıklama ekle, ardından books.json dosyasına kayıt gir.",
       "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Arkadaş eklemek ve sohbet etmek için Viril hesabına giriş yap.",
-      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Arkadaş eklemek ve sohbet etmek için Viril hesabına giriş yap.",
+      
       "Сообщение должно содержать не более 30 символов.": "Mesajlar en fazla 30 karakter olmalıdır.",
       "Удалить": "Sil",
       "ОФОРМЛЕНИЕ": "GÖRÜNÜM",
@@ -913,12 +913,12 @@ class VirilLocalizations {
       "Пароль должен содержать не менее 8 символов.": "Şifre en az 8 karakter içermelidir.",
       "Сначала подтверди email по ссылке из письма.": "Önce e-postandaki bağlantıyla adresini doğrula.",
       "Вход через Google ещё не включён в настройках Supabase.": "Google ile giriş henüz Supabase ayarlarında etkinleştirilmedi.",
-      "Библиотека готова к наполнению": "Kütüphane içerik eklemeye hazır",
-      "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "assets/resources klasörüne PDF kitap, kapak ve açıklama ekle, ardından books.json dosyasına kayıt gir.",
-      "Заметка к странице": "Sayfa notu",
-      "МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ": "SAKLANMAYA DEĞER DÜŞÜNCELER",
+      
+      
+      
+      
       "Записывай идеи, выводы и вопросы, к которым захочешь вернуться.": "Daha sonra dönmek isteyebileceğin fikirleri, sonuçları ve soruları yaz.",
-      "Дневник сохранён": "Günlük kaydedildi",
+      
       "Практика завершена. Отличная работа!": "Uygulama tamamlandı. Harika iş!",
       "Не удалось получить GPS-сигнал. Секундомер продолжает работать.": "GPS sinyali alınamadı. Kronometre çalışmaya devam ediyor.",
       "Секундомер запущен. Разреши геолокацию, чтобы записывать маршрут и километраж.": "Kronometre başladı. Rotanı ve mesafeni kaydetmek için konum izni ver.",
@@ -1020,12 +1020,12 @@ class VirilLocalizations {
       "НОВЫЙ УРОВЕНЬ": "YENİ SEVİYE",
       "НОВАЯ ГЛАВА ТВОЕГО ПУТИ": "YOLCULUĞUNUN YENİ BÖLÜMÜ",
       "Готово": "Tamam",
-      "Срок по дням": "Gün cinsinden süre",
+      
       "РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)": "HEDEF TAKVİMİ (İSTEĞE BAĞLI)",
       "Сбросить расписание": "Takvimi sıfırla",
       "Создать": "Oluştur",
       "Новый этап": "Yeni aşama",
-      "Что нужно сделать?": "Ne yapılmalı?",
+      
       "ДВИЖЕНИЕ К РЕЗУЛЬТАТУ": "SONUCA DOĞRU İLERLEME",
       "Одна цель — много небольших побед": "Tek hedef — birçok küçük zafer",
       "АКТИВНЫХ": "AKTİF",
@@ -1034,10 +1034,10 @@ class VirilLocalizations {
       "ЭТАПЫ": "AŞAMALAR",
       "Этап": "Aşama",
       "Добавь первый этап, чтобы отслеживать прогресс.": "İlerlemeni takip etmek için ilk aşamayı ekle.",
-      "Удалить этап": "Aşamayı sil",
+      
       "Отличная работа! Все этапы выполнены.": "Harika iş! Tüm aşamalar tamamlandı.",
       "Упражнение отмечено как выполненное": "Egzersiz tamamlandı olarak işaretlendi",
-      "Отдых:": "Dinlenme:",
+      
       "ТВОЯ ТРЕНИРОВКА": "ANTRENMANIN",
       "Не удалось открыть Google Maps.": "Google Haritalar açılamadı.",
       "Завершить": "Bitir",
@@ -1152,7 +1152,7 @@ class VirilLocalizations {
       "ТВОЯ СЕССИЯ": "SEANSIN",
       "Выбрать программу": "Program seç",
       "Упражнения не найдены": "Egzersiz bulunamadı",
-      "Найти упражнение": "Egzersiz bul",
+      
       "Зал": "Spor salonu",
       "Улица": "Dışarıda",
       "Дом": "Ev",
@@ -1205,8 +1205,8 @@ class VirilLocalizations {
       "ТВОЙ ПУТЬ НАЧИНАЕТСЯ ЗДЕСЬ": "YOLCULUĞUN BURADA BAŞLIYOR",
       "Аккаунт Viril": "Viril hesabı",
       "О VIRIL": "VIRIL HAKKINDA",
-      "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Veriler, kurallar ve uygulama koşulları hakkındaki bilgiler burada toplanır.",
-      "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL KURALLARI VE BELGELERİ",
+      
+      
       "Юридические обращения": "Hukuki başvurular",
       "Авторские права": "Telif hakları",
       "Удаление аккаунта и данных": "Hesap ve veri silme",
@@ -1282,11 +1282,11 @@ class VirilLocalizations {
       "Найти книгу или автора": "Kitap veya yazar bul",
       "По этому запросу книг пока нет.": "Bu aramada kitap bulunamadı.",
       "Заметка сохранена": "Not kaydedildi",
-      "Что важно запомнить?": "Neyi hatırlamak önemli?",
+      
       "Сохранить": "Kaydet",
-      "Закладки": "Yer imleri",
+      
       "Закладка обновлена": "Yer imi güncellendi",
-      "Страница": "Sayfa",
+      
       "Сохранить записи": "Kayıtları kaydet",
       "Видеотека знаний": "Bilgi video kütüphanesi",
       "Пространство для коротких знаний": "Kısa bilgiler için alan",
@@ -1328,8 +1328,8 @@ class VirilLocalizations {
       "сегодня": "bugün",
       "ДИНАМИКА РАЗВИТИЯ": "GELİŞİM DİNAMİKLERİ",
       "Рост, снижение и периоды стабильности твоей активности": "Etkinliğindeki artış, düşüş ve istikrar dönemleri",
-      "7 дней": "7 gün",
-      "30 дней": "30 gün",
+      
+      
       "Сегодня": "Bugün",
       "ЛИЧНЫЕ ЗАПИСИ": "KİŞİSEL KAYITLAR",
       "Дневник мыслей": "Düşünce günlüğü",
@@ -1404,7 +1404,7 @@ class VirilLocalizations {
       "Библиотека готова к наполнению": "Kitaphana mazmun goşulmagyna taýýar",
       "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "assets/resources bukjasyna PDF kitap, gapak we düşündiriş goş, soňra books.json faýlyna ýazgy giriz.",
       "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Dost goşmak we söhbet etmek üçin Viril hasabyňa gir.",
-      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Dost goşmak we söhbet etmek üçin Viril hasabyňa gir.",
+      
       "Сообщение должно содержать не более 30 символов.": "Habarlar 30 harpdan köp bolmaly däl.",
       "Удалить": "Poz",
       "ОФОРМЛЕНИЕ": "BEZEG",
@@ -1488,12 +1488,12 @@ class VirilLocalizations {
       "Пароль должен содержать не менее 8 символов.": "Açar söz azyndan 8 harpdan ybarat bolmaly.",
       "Сначала подтверди email по ссылке из письма.": "Ilki hatdaky salgynyň üsti bilen email-i tassykla.",
       "Вход через Google ещё не включён в настройках Supabase.": "Google arkaly giriş Supabase sazlamalarynda entek açylmady.",
-      "Библиотека готова к наполнению": "Kitaphana mazmun goşulmagyna taýýar",
-      "Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.": "assets/resources bukjasyna PDF kitap, gapak we düşündiriş goş, soňra books.json faýlyna ýazgy giriz.",
-      "Заметка к странице": "Sahypa belligi",
-      "МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ": "SAKLMAGA DEÝER PIKIRLER",
+      
+      
+      
+      
       "Записывай идеи, выводы и вопросы, к которым захочешь вернуться.": "Soň ýene dolanmak islejek pikirleriňi, netijeleriňi we soraglaryňy ýaz.",
-      "Дневник сохранён": "Gündelik saklandy",
+      
       "Практика завершена. Отличная работа!": "Amalyýet tamamlandy. Ajaýyp!",
       "Не удалось получить GPS-сигнал. Секундомер продолжает работать.": "GPS signaly alynmady. Sekundomer işlemegini dowam etdirýär.",
       "Секундомер запущен. Разреши геолокацию, чтобы записывать маршрут и километраж.": "Sekundomer başlady. Marşruty we aralygy ýazmak üçin ýerleşiş rugsadyny ber.",
@@ -1595,12 +1595,12 @@ class VirilLocalizations {
       "НОВЫЙ УРОВЕНЬ": "TÄZE DEREJE",
       "НОВАЯ ГЛАВА ТВОЕГО ПУТИ": "ÝOLUŇYŇ TÄZE BAPY",
       "Готово": "Taýýar",
-      "Срок по дням": "Gün boýunça möhlet",
+      
       "РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)": "MAKSADYŇ TERTIBI (HÖKMANY DÄL)",
       "Сбросить расписание": "Tertibi täzeden düz",
       "Создать": "Döret",
       "Новый этап": "Täze tapgyr",
-      "Что нужно сделать?": "Näme etmeli?",
+      
       "ДВИЖЕНИЕ К РЕЗУЛЬТАТУ": "NETIJE TARAP HEREKET",
       "Одна цель — много небольших побед": "Bir maksat — köp kiçi ýeňiş",
       "АКТИВНЫХ": "IŞJEŇ",
@@ -1609,10 +1609,10 @@ class VirilLocalizations {
       "ЭТАПЫ": "TAPGYRLAR",
       "Этап": "Tapgyr",
       "Добавь первый этап, чтобы отслеживать прогресс.": "Ösüşi yzarlamak üçin ilkinji tapgyry goş.",
-      "Удалить этап": "Tapgyry poz",
+      
       "Отличная работа! Все этапы выполнены.": "Gowy iş! Ähli tapgyrlar ýerine ýetirildi.",
       "Упражнение отмечено как выполненное": "Türgenleşik ýerine ýetirildi diýip bellendi",
-      "Отдых:": "Dynç:",
+      
       "ТВОЯ ТРЕНИРОВКА": "TÜRGENLEŞIGIŇ",
       "Не удалось открыть Google Maps.": "Google Maps açylmady.",
       "Завершить": "Tamamla",
@@ -1727,7 +1727,7 @@ class VirilLocalizations {
       "ТВОЯ СЕССИЯ": "SENIŇ SAPAGYŇ",
       "Выбрать программу": "Maksatnamany saýla",
       "Упражнения не найдены": "Türgenleşikler tapylmady",
-      "Найти упражнение": "Türgenleşik tap",
+      
       "Зал": "Sport zaly",
       "Улица": "Köçe",
       "Дом": "Öý",
@@ -1780,8 +1780,8 @@ class VirilLocalizations {
       "ТВОЙ ПУТЬ НАЧИНАЕТСЯ ЗДЕСЬ": "SENIŇ ÝOLUŇ ŞU ÝERDEN BAŞLANÝAR",
       "Аккаунт Viril": "Viril hasaby",
       "О VIRIL": "VIRIL BARADA",
-      "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Maglumatlar, düzgünler we programmany ulanmagyň şertleri baradaky maglumatlar şu ýerde jemlenendir.",
-      "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL DÜZGÜNLERI WE RESMINAMALARY",
+      
+      
       "Юридические обращения": "Hukuk ýüzlenmeleri",
       "Авторские права": "Awtorlyk hukuklary",
       "Удаление аккаунта и данных": "Hasaby we maglumatlary pozmak",
@@ -1857,11 +1857,11 @@ class VirilLocalizations {
       "Найти книгу или автора": "Kitap ýa-da awtor gözle",
       "По этому запросу книг пока нет.": "Bu gözleg boýunça kitap tapylmady.",
       "Заметка сохранена": "Bellik saklandy",
-      "Что важно запомнить?": "Näme ýatda saklamaly?",
+      
       "Сохранить": "Sakla",
-      "Закладки": "Bellikler",
+      
       "Закладка обновлена": "Bellik täzelendi",
-      "Страница": "Sahypa",
+      
       "Сохранить записи": "Ýazgylary sakla",
       "Видеотека знаний": "Bilim wideo kitaphanasy",
       "Пространство для коротких знаний": "Gysga bilimler üçin giňişlik",
@@ -1903,8 +1903,8 @@ class VirilLocalizations {
       "сегодня": "şu gün",
       "ДИНАМИКА РАЗВИТИЯ": "ÖSÜŞ DEPGINI",
       "Рост, снижение и периоды стабильности твоей активности": "Işjeňligiň ösüş, peseliş we durnuklylyk döwürleri",
-      "7 дней": "7 gün",
-      "30 дней": "30 gün",
+      
+      
       "Сегодня": "Şu gün",
       "ЛИЧНЫЕ ЗАПИСИ": "ŞAHSY ÝAZGYLAR",
       "Дневник мыслей": "Pikirler gündeligi",
