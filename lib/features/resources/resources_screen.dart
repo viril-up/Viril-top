@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/section_cover_card.dart';
 import '../../core/widgets/section_title.dart';
 import '../../core/widgets/viril_staggered_list.dart';
 import 'data/resource_store.dart';
@@ -35,7 +36,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
           children: [
             const SectionTitle('Ресурсы'),
             const SizedBox(height: 8),
-            _LibraryLauncherCard(
+            SectionCoverCard(
               title: 'Библиотека',
               imagePath: 'assets/section_cards/library/library.png',
               accent: VirilColors.gold,
@@ -44,7 +45,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
                 MaterialPageRoute(builder: (_) => const BookLibraryScreen()),
               ),
             ),
-            _LibraryLauncherCard(
+            SectionCoverCard(
               title: 'Видеотека',
               imagePath: 'assets/section_cards/videoteka/videoteka.png',
               accent: VirilColors.ice,
@@ -53,13 +54,19 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
                 MaterialPageRoute(builder: (_) => const VideoLibraryScreen()),
               ),
             ),
-            _AudioLibraryLauncherCard(
+            SectionCoverCard(
+              title: 'Аудиотека',
+              imagePath: 'assets/section_cards/audio_library/audio-library.png',
+              accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AudioLibraryScreen()),
               ),
             ),
-            _IntellectualPauseLauncherCard(
+            SectionCoverCard(
+              title: 'Интеллектуальная пауза',
+              imagePath: 'assets/section_cards/intellectual_pause/intellectual-pause.png',
+              accent: VirilColors.ice,
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const IntellectualPauseScreen()),
@@ -642,179 +649,3 @@ class _ContentSection extends StatelessWidget {
   }
 }
 
-class _LibraryLauncherCard extends StatelessWidget {
-  const _LibraryLauncherCard({
-    required this.title,
-    required this.imagePath,
-    required this.accent,
-    required this.onTap,
-  });
-
-  final String title;
-  final String imagePath;
-  final Color accent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.only(bottom: 12),
-        radius: 20,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: SizedBox(
-            height: 88,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  imagePath,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [accent.withValues(alpha: .24), const Color(0xFF171D26)],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                shadows: [
-                                  Shadow(color: Colors.black87, blurRadius: 9, offset: Offset(0, 2)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
-class _IntellectualPauseLauncherCard extends StatelessWidget {
-  const _IntellectualPauseLauncherCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.only(bottom: 12),
-        radius: 20,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            height: 88,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [Color(0xFF1D3042), Color(0xFF171D27), Color(0xFF10151D)],
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Интеллектуальная пауза',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AudioLibraryLauncherCard extends StatelessWidget {
-  const _AudioLibraryLauncherCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.only(bottom: 12),
-        radius: 20,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: SizedBox(
-            height: 88,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/section_cards/audio_library/audio-library.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFF18313C), Color(0xFF111820)],
-                      ),
-                    ),
-                  ),
-                ),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 18),
-                    child: Text(
-                      'Аудиотека',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        shadows: [
-                          Shadow(color: Colors.black87, blurRadius: 9, offset: Offset(0, 2)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
