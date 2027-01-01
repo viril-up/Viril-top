@@ -135,7 +135,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text('Инструменты развития'),
+            title: const Text(context.tr('Инструменты развития')),
             backgroundColor: Colors.transparent,
           ),
           body: ListView(
@@ -268,7 +268,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
                     children: const [
                       Icon(Icons.search_off_rounded, color: VirilColors.muted, size: 30),
                       SizedBox(height: 8),
-                      Text('Инструменты не найдены', style: TextStyle(fontWeight: FontWeight.w800)),
+                      Text(context.tr('Инструменты не найдены'), style: TextStyle(fontWeight: FontWeight.w800)),
                       SizedBox(height: 4),
                       Text(
                         'Измени запрос или фильтр.',
@@ -419,7 +419,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text('Инструмент развития'),
+            title: const Text(context.tr('Инструмент развития')),
             backgroundColor: Colors.transparent,
             actions: [
               IconButton(
