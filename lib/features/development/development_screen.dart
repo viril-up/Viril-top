@@ -70,63 +70,13 @@ class DevelopmentScreen extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const PersonalDictionaryScreen()),
         ),
       ),
-      _DevelopmentHubCard(
+      _DevelopmentFeatureCard(
+        title: 'Саморазвитие',
+        imagePath: 'assets/section_cards/self_development/self-development.png',
+        accent: VirilColors.gold,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DevelopmentDirectionsScreen())),
       ),
     ],
-  );
-}
-
-class _DevelopmentHubCard extends StatelessWidget {
-  const _DevelopmentHubCard({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(20),
-    onTap: onTap,
-    child: GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            width: 40, height: 40,
-            decoration: BoxDecoration(
-              color: VirilColors.navyLight.withValues(alpha: .55),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: VirilColors.line),
-            ),
-            child: const Icon(Icons.hub_rounded, color: VirilColors.gold, size: 22),
-          ),
-          const SizedBox(width: 10),
-          const Expanded(child: Text('Саморазвитие', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
-        ]),
-        const SizedBox(height: 10),
-        const Divider(color: VirilColors.line, height: 1),
-        const SizedBox(height: 9),
-        const _DirectionLine(icon: Icons.fitness_center_rounded, title: 'Физическое развитие', color: VirilColors.lava),
-        const _DirectionLine(icon: Icons.psychology_alt_rounded, title: 'Ментальное развитие', color: VirilColors.ice),
-        const _DirectionLine(icon: Icons.auto_stories_rounded, title: 'Интеллектуальное развитие', color: VirilColors.gold),
-        const _DirectionLine(icon: Icons.spa_rounded, title: 'Духовное развитие', color: VirilColors.violet),
-      ]),
-    ),
-  );
-}
-
-class _DirectionLine extends StatelessWidget {
-  const _DirectionLine({required this.icon, required this.title, required this.color});
-  final IconData icon;
-  final String title;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(children: [
-      Icon(icon, color: color, size: 16),
-      const SizedBox(width: 10),
-      Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-    ]),
   );
 }
 
