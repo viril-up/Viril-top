@@ -25,7 +25,7 @@ class PlanHistoryScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
       appBar: AppBar(
-        title: const Text(context.tr('История планов')),
+        title: Text(context.tr('История планов')),
         backgroundColor: VirilColors.voidBlack,
       ),
       body: SafeArea(
@@ -35,7 +35,7 @@ class PlanHistoryScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(28),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
+                    children: [
                       Icon(Icons.history_rounded, color: VirilColors.muted, size: 42),
                       SizedBox(height: 12),
                       Text(context.tr('История пока пуста'),
@@ -51,7 +51,7 @@ class PlanHistoryScreen extends StatelessWidget {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
-                  const Text(context.tr('ВЫПОЛНЕННЫЕ И НЕВЫПОЛНЕННЫЕ ПЛАНЫ'),
+                  Text(context.tr('ВЫПОЛНЕННЫЕ И НЕВЫПОЛНЕННЫЕ ПЛАНЫ'),
                     style: TextStyle(
                       color: VirilColors.gold, fontSize: 10,
                       letterSpacing: 1.3, fontWeight: FontWeight.w900,
