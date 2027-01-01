@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(children: [
                 const Icon(Icons.dashboard_customize_rounded, color: VirilColors.gold),
                 const SizedBox(width: 9),
-                const Expanded(child: Text('Виджеты главной', style: TextStyle(
+                const Expanded(child: Text(context.tr('Виджеты главной'), style: TextStyle(
                   fontSize: 18, fontWeight: FontWeight.w900))),
                 TextButton(onPressed: () => refresh(() {
                   level = true; goals = true; diary = true; tools = true;
@@ -303,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 1),
-                                    const Text('Бизнес зона',
+                                    const Text(context.tr('Бизнес зона'),
                                       style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
                                     const SizedBox(height: 12),
                                     Align(
@@ -335,9 +335,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 children: [
                                                   Icon(Icons.account_balance_wallet_outlined,
                                                     color: VirilColors.ice, size: 27),
-                                                  Text('Расходы',
+                                                  Text(context.tr('Расходы'),
                                                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                                                  Text('Учёт и история',
+                                                  Text(context.tr('Учёт и история'),
                                                     style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                                                 ],
                                               ),
@@ -656,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   )),
                   const SizedBox(height: 16),
                   Row(children: [
-                    const Expanded(child: Text('Активность', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+                    const Expanded(child: Text(context.tr('Активность'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
                     IconButton(
                       tooltip: 'Закрыть',
                       onPressed: () => Navigator.pop(sheetContext),
@@ -678,7 +678,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const _ActivityFlame(),
                       const SizedBox(width: 14),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('ТЕКУЩАЯ СЕРИЯ', style: TextStyle(
+                        const Text(context.tr('ТЕКУЩАЯ СЕРИЯ'), style: TextStyle(
                           color: VirilColors.muted, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 3),
                         Text('${store.activeDaysStreak} дней подряд', style: const TextStyle(
@@ -696,13 +696,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(child: _activityRecordCard('ДНЕЙ АКТИВНОСТИ', '${store.activeDaysCount}', Icons.calendar_month_rounded)),
                   ]),
                   const SizedBox(height: 18),
-                  const Text('ИСТОРИЯ РЕКОРДОВ', style: TextStyle(
+                  const Text(context.tr('ИСТОРИЯ РЕКОРДОВ'), style: TextStyle(
                     color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 8),
                   if (history.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 18),
-                      child: Text('Пока нет записей. Выполни первую цель, чтобы начать историю активности.',
+                      child: Text(context.tr('Пока нет записей. Выполни первую цель, чтобы начать историю активности.'),
                         textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.4)),
                     )
                   else
@@ -728,7 +728,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: VirilColors.muted, fontSize: 10)),
                           ])),
                           if (day.year == DateTime.now().year && day.month == DateTime.now().month && day.day == DateTime.now().day)
-                            const Text('СЕГОДНЯ', style: TextStyle(
+                            const Text(context.tr('СЕГОДНЯ'), style: TextStyle(
                               color: VirilColors.gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .8)),
                         ]),
                       );
@@ -1251,7 +1251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ])),
                 ]),
                 const SizedBox(height: 14),
-                const Text('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО',
+                const Text(context.tr('СРОКИ ДОСТИЖЕНИЯ · НЕОБЯЗАТЕЛЬНО'),
                   style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1323,14 +1323,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (startHasDate && endHasDate &&
                     plannedEndAt!.isBefore(DateTime(plannedStartAt!.year, plannedStartAt!.month, plannedStartAt!.day))) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Дата завершения не может быть раньше даты начала')),
+                    const SnackBar(content: Text(context.tr('Дата завершения не может быть раньше даты начала'))),
                   );
                   return;
                 }
                 if (!startHasDate && !endHasDate && plannedStartAt != null && plannedEndAt != null &&
                     !plannedEndAt!.isAfter(plannedStartAt!)) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Время завершения должно быть позже времени начала')),
+                    const SnackBar(content: Text(context.tr('Время завершения должно быть позже времени начала'))),
                   );
                   return;
                 }
@@ -1491,11 +1491,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('КВЕСТ ДНЯ', style: TextStyle(
+                      Text(context.tr('КВЕСТ ДНЯ'), style: TextStyle(
                         color: VirilColors.gold, fontSize: 10,
                         letterSpacing: 1.5, fontWeight: FontWeight.w900)),
                       SizedBox(height: 3),
-                      Text('Маленький шаг вперёд', style: TextStyle(
+                      Text(context.tr('Маленький шаг вперёд'), style: TextStyle(
                         color: VirilColors.text, fontSize: 15, fontWeight: FontWeight.w900)),
                     ],
                   )),
@@ -1530,7 +1530,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Row(children: [
                     Icon(Icons.check_circle_rounded, color: Color(0xFF43C58A), size: 19),
                     SizedBox(width: 8),
-                    Expanded(child: Text('Квест дня выполнен. Отличная работа!',
+                    Expanded(child: Text(context.tr('Квест дня выполнен. Отличная работа!'),
                       style: TextStyle(color: Color(0xFF75D9A7), fontSize: 12, fontWeight: FontWeight.w800))),
                   ])
                 else
@@ -1543,7 +1543,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         refresh(() => completed = true);
                       },
                       icon: const Icon(Icons.check_rounded, size: 19),
-                      label: const Text('Отметить выполненным'),
+                      label: const Text(context.tr('Отметить выполненным')),
                       style: FilledButton.styleFrom(
                         backgroundColor: VirilColors.ice.withValues(alpha: .18),
                         foregroundColor: VirilColors.ice,
@@ -1598,7 +1598,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: VirilColors.stone,
         title: Text(title),
         content: Text(message),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Понятно'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(context.tr('Понятно')))],
       ),
     );
   }
@@ -1805,7 +1805,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
           _countdownRunning = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Таймер завершён')),
+          const SnackBar(content: Text(context.tr('Таймер завершён'))),
         );
       } else {
         setState(() => _timerRemaining--);
@@ -1839,7 +1839,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     const SizedBox(height: 13),
     Row(children: [
       Expanded(child: OutlinedButton.icon(onPressed: _reset,
-        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text('Сброс'))),
+        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text(context.tr('Сброс')))),
       const SizedBox(width: 8),
       Expanded(child: FilledButton.icon(onPressed: _toggle,
         icon: Icon(_watch.isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
@@ -1865,7 +1865,7 @@ class _CompactStopwatchState extends State<_CompactStopwatch> {
     const SizedBox(height: 10),
     Row(children: [
       Expanded(child: OutlinedButton.icon(onPressed: _resetCountdown,
-        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text('Сброс'))),
+        icon: const Icon(Icons.restart_alt_rounded, size: 16), label: const Text(context.tr('Сброс')))),
       const SizedBox(width: 8),
       Expanded(child: FilledButton.icon(onPressed: _startCountdown,
         icon: Icon(_countdownRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
@@ -2207,14 +2207,14 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text('Расходы'), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: const Text(context.tr('Расходы')), backgroundColor: Colors.transparent),
     floatingActionButton: FloatingActionButton(onPressed: _addExpense, backgroundColor: VirilColors.ice,
       foregroundColor: VirilColors.voidBlack, child: const Icon(Icons.add_rounded)),
     body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
       children: [
         GlassCard(radius: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('ВСЕГО РАСХОДОВ', style: TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+          const Text(context.tr('ВСЕГО РАСХОДОВ'), style: TextStyle(color: VirilColors.muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
           const SizedBox(height: 8),
           Text(_total.toStringAsFixed(2), style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
@@ -2224,7 +2224,7 @@ class _BusinessExpensesScreenState extends State<_BusinessExpensesScreen> {
         Text(context.tr('История'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         if (_expenses.isEmpty)
-          const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Пока нет записанных расходов', style: TextStyle(color: VirilColors.muted))))
+          const Padding(padding: EdgeInsets.all(24), child: Center(child: Text(context.tr('Пока нет записанных расходов'), style: TextStyle(color: VirilColors.muted))))
         else
           ..._expenses.asMap().entries.map((entry) {
             final item = entry.value;
