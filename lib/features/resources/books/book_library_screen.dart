@@ -113,7 +113,7 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
             ]),
             const SizedBox(height: 12),
             if (filtered.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(context.tr('По этому запросу книг пока нет.'), textAlign: TextAlign.center,
                   style: TextStyle(color: VirilColors.muted)),
