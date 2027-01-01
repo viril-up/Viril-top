@@ -151,7 +151,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           TextField(
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
-              hintText: 'Найти упражнение',
+              hintText: context.tr('Найти упражнение'),
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true, fillColor: VirilColors.stone,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
@@ -292,7 +292,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           )),
         ])),
         const SizedBox(height: 12),
-        const Text('Работай в комфортном диапазоне, не выполняй движение через боль и при необходимости попроси тренера проверить технику.', style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5)),
+        const Text(context.tr('Работай в комфортном диапазоне, не выполняй движение через боль и при необходимости попроси тренера проверить технику.'), style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.5)),
       ]),
     );
   }
