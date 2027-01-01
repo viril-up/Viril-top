@@ -871,17 +871,17 @@ class _AboutVirilScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 12),
-        _aboutRow(Icons.people_alt_outlined, 'Возрастное назначение', '16+'),
-        _aboutRow(Icons.public_rounded, 'Доступность', 'Международная аудитория'),
-        _aboutRow(Icons.auto_awesome_outlined, 'AI-помощник', 'Инструмент поддержки и планирования'),
-        _aboutRow(Icons.mail_outline_rounded, 'Поддержка', 'VirilSupport@gmail.com'),
+        _aboutRow(context, Icons.people_alt_outlined, 'Возрастное назначение', '16+'),
+        _aboutRow(context, Icons.public_rounded, 'Доступность', 'Международная аудитория'),
+        _aboutRow(context, Icons.auto_awesome_outlined, 'AI-помощник', 'Инструмент поддержки и планирования'),
+        _aboutRow(context, Icons.mail_outline_rounded, 'Поддержка', 'VirilSupport@gmail.com'),
         const SizedBox(height: 18),
         const Center(child: Text('VIRIL · ПУТЬ СОЗДАЁШЬ ТЫ', style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.5))),
       ],
     ),
   );
 
-  Widget _aboutRow(IconData icon, String title, String value) => Container(
+  Widget _aboutRow(BuildContext context, IconData icon, String title, String value) => Container(
     margin: const EdgeInsets.only(bottom: 9),
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     decoration: BoxDecoration(color: VirilColors.stone, borderRadius: BorderRadius.circular(14), border: Border.all(color: VirilColors.line)),
