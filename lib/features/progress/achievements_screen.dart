@@ -61,7 +61,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         final list=_groups;
         final unlocked=_groups.fold<int>(0,(sum,group)=>sum+group.milestones.asMap().entries.where((entry)=>store.earnedAchievements.contains(group.achievementId(entry.key))).length);
         return Scaffold(
-          appBar: AppBar(title: const Text(context.tr('Твои достижения'))),
+          appBar: AppBar(title: Text(context.tr('Твои достижения'))),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
             children: [
@@ -73,13 +73,13 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   border: Border.all(color:VirilColors.gold.withValues(alpha:.35)),
                 ),
                 child: Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  const Text(context.tr('ТВОЙ ПУТЬ МАСТЕРСТВА'),style:TextStyle(color:VirilColors.gold,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.4)),
+                  Text(context.tr('ТВОЙ ПУТЬ МАСТЕРСТВА'),style:TextStyle(color:VirilColors.gold,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.4)),
                   const SizedBox(height:8),
                   Text('$unlocked из ${_groups.length * 3} открыто',style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)),
                   const SizedBox(height:9),
                   ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:unlocked/(_groups.length * 3),minHeight:7,backgroundColor:VirilColors.line,color:VirilColors.gold)),
                   const SizedBox(height:5),
-                  const Text(context.tr('Достижения открываются автоматически по мере твоего прогресса.'),style:TextStyle(color:VirilColors.muted,fontSize:10)),
+                  Text(context.tr('Достижения открываются автоматически по мере твоего прогресса.'),style:TextStyle(color:VirilColors.muted,fontSize:10)),
                 ]),
               ),
               const SizedBox(height:16),
