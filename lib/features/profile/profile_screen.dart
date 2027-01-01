@@ -311,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: const Text('Закрыть'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: Text(context.tr('Закрыть')))],
       ),
     );
 
@@ -374,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: const Text('Закрыть'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(pickerContext), child: Text(context.tr('Закрыть')))],
       ),
     );
 
@@ -401,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: const TextStyle(
+                      Text(context.tr(title), style: const TextStyle(
                         color: VirilColors.text, fontSize: 11, fontWeight: FontWeight.w800,
                       )),
                       const SizedBox(height: 2),
@@ -517,7 +517,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Аккаунт Viril'),
+        title: Text(context.tr('Аккаунт Viril')),
         content: Text(
           'Подключённый аккаунт: ${ProfileStore.instance.accountEmail}\nID: ${ProfileStore.instance.userId}\n\nВыйти, чтобы подключить другой аккаунт?',
         ),
@@ -606,8 +606,8 @@ class _ActionTile extends StatelessWidget {
         ) : GlassCard(radius: 17, padding: EdgeInsets.zero,
           child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
             leading: Icon(icon, color: VirilColors.gold, size: 23),
-            title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
+            title: Text(context.tr(title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            subtitle: Text(context.tr(subtitle), style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
             trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted)),
         ),
       ),
@@ -759,7 +759,7 @@ class _PrivacyCenterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Конфиденциальность')),
+    appBar: AppBar(title: Text(context.tr('Конфиденциальность'))),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
       children: [
@@ -784,10 +784,10 @@ class _PrivacyCenterScreen extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
               leading: Icon(document.icon, color: VirilColors.ice, size: 23),
-              title: Text(document.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+              title: Text(context.tr(document.title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(document.subtitle, style: const TextStyle(fontSize: 10, color: VirilColors.muted, height: 1.35)),
+                child: Text(context.tr(document.subtitle), style: const TextStyle(fontSize: 10, color: VirilColors.muted, height: 1.35)),
               ),
               trailing: const Icon(Icons.chevron_right_rounded, color: VirilColors.muted),
               onTap: () => Navigator.of(context).push(
@@ -811,11 +811,11 @@ class _LegalDocumentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    appBar: AppBar(title: Text(context.tr(document.title), maxLines: 1, overflow: TextOverflow.ellipsis)),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
       children: [
-        Text(document.subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
+        Text(context.tr(document.subtitle), style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.45)),
         const SizedBox(height: 16),
         for (final section in document.sections)
           Container(
@@ -888,7 +888,7 @@ class _AboutVirilScreen extends StatelessWidget {
     child: Row(children: [
       Icon(icon, color: VirilColors.ice, size: 20),
       const SizedBox(width: 11),
-      Expanded(child: Text(title, style: const TextStyle(fontSize: 11, color: VirilColors.muted))),
+      Expanded(child: Text(context.tr(title), style: const TextStyle(fontSize: 11, color: VirilColors.muted))),
       const SizedBox(width: 8),
       Flexible(child: Text(value, textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
     ]),
@@ -947,10 +947,10 @@ class _ProfilePlainTile extends StatelessWidget {
       Icon(icon, color: iconColor, size: 22),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+        Text(context.tr(title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
-          Text(subtitle!, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
+          Text(context.tr(subtitle!), style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
         ],
       ])),
     ]),
