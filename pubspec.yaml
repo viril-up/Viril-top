@@ -40,6 +40,8 @@ flutter:
     - assets/section_cards/running/running.png
     - assets/section_cards/meditation/meditation.png
     - assets/section_cards/my_dictionary/my_dictionary.png
+    - assets/section_cards/self_development/
+    - assets/section_cards/intellectual_pause/
     - assets/profile_cover/
     - assets/leagues/
     - assets/resources/books/
