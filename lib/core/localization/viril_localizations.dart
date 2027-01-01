@@ -220,6 +220,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Google-аккаунт в приложении пока не подключён. Это действие удалит локальный никнейм, описание, настройки профиля и весь прогресс с этого устройства. Восстановить данные будет нельзя.',
     },
     'en': {
+      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Sign in to Viril to add friends and chat.",
+      "Сообщение должно содержать не более 30 символов.": "Messages must be no longer than 30 characters.",
       "Удалить": "Delete",
       "ОФОРМЛЕНИЕ": "APPEARANCE",
       "Ответы на вопросы": "Frequently asked questions",
@@ -782,6 +784,8 @@ class VirilLocalizations {
       'delete_profile_details': 'A Google account is not connected in the app yet. This will delete the local nickname, description, profile settings and all progress from this device. This cannot be undone.',
     },
     'tr': {
+      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Arkadaş eklemek ve sohbet etmek için Viril hesabına giriş yap.",
+      "Сообщение должно содержать не более 30 символов.": "Mesajlar en fazla 30 karakter olmalıdır.",
       "Удалить": "Sil",
       "ОФОРМЛЕНИЕ": "GÖRÜNÜM",
       "Ответы на вопросы": "Sık sorulan sorular",
@@ -1344,6 +1348,8 @@ class VirilLocalizations {
       'delete_profile_details': 'Uygulamaya henüz Google hesabı bağlanmadı. Bu işlem yerel takma adı, açıklamayı, profil ayarlarını ve bu cihazdaki tüm ilerlemeyi siler. Veriler geri yüklenemez.',
     },
     'tk': {
+      "Войди в аккаунт Viril, чтобы добавлять друзей и переписываться.": "Dost goşmak we söhbet etmek üçin Viril hasabyňa gir.",
+      "Сообщение должно содержать не более 30 символов.": "Habarlar 30 harpdan köp bolmaly däl.",
       "Удалить": "Poz",
       "ОФОРМЛЕНИЕ": "BEZEG",
       "Ответы на вопросы": "Köp soralýan soraglar",
