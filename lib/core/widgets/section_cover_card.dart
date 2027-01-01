@@ -9,14 +9,12 @@ class SectionCoverCard extends StatelessWidget {
     required this.imagePath,
     required this.accent,
     required this.onTap,
-    this.fitWholeCover = false,
   });
 
   final String title;
   final String imagePath;
   final Color accent;
   final VoidCallback onTap;
-  final bool fitWholeCover;
 
   @override
   Widget build(BuildContext context) => InkWell(
