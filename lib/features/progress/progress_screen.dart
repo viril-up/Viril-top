@@ -97,11 +97,6 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 Expanded(child: _ProgressMetric(value: league, label: 'ЛИГА')),
               ]),
               const SizedBox(height: 12),
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
-                value: store.todayPercent / 100, minHeight: 6,
-                backgroundColor: VirilColors.line,
-                valueColor: const AlwaysStoppedAnimation(VirilColors.ice),
-              )),
               const SizedBox(height: 15),
               const Text('ДИНАМИКА РАЗВИТИЯ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),

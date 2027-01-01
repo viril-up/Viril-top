@@ -57,12 +57,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           _FutureProfileTile(
             icon: Icons.redeem_rounded, title: 'Пригласить друга +', accent: VirilColors.ice,
-            compact: false,
+            compact: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InviteFriendScreen())),
           ),
           const SizedBox(height: 12),
           _ActionTile(
             icon: profile.isSignedIn ? Icons.verified_user_rounded : Icons.person_add_alt_1_rounded,
+            compact: true,
             title: profile.isSignedIn ? 'Аккаунт подключён' : 'Войти / зарегистрироваться',
             subtitle: profile.isSignedIn
                 ? 'Аккаунт Viril подключён'
@@ -603,7 +604,9 @@ class _ActionTile extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 9),
     child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(radius: 17, padding: EdgeInsets.zero,
+        child: compact && title != 'Менеджер TG' ? _ProfilePlainTile(
+          icon: icon, title: title, subtitle: subtitle,
+        ) : GlassCard(radius: 17, padding: EdgeInsets.zero,
           child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
             leading: Icon(icon, color: VirilColors.gold, size: 23),
             title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
@@ -928,6 +931,35 @@ class _ProfileMaskPainter extends CustomPainter {
 }
 
 
+class _ProfilePlainTile extends StatelessWidget {
+  const _ProfilePlainTile({required this.icon, required this.title, this.subtitle, this.iconColor = VirilColors.gold});
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: VirilColors.stoneLight.withValues(alpha: .28),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: VirilColors.line),
+    ),
+    child: Row(children: [
+      Icon(icon, color: iconColor, size: 22),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(subtitle!, style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
+        ],
+      ])),
+    ]),
+  );
+}
+
 class _FutureProfileTile extends StatelessWidget {
   const _FutureProfileTile({required this.icon, required this.title, required this.accent, required this.onTap, this.compact = false});
   final IconData icon;
@@ -938,16 +970,9 @@ class _FutureProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(17),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
-        child: GlassCard(radius: 17, padding: EdgeInsets.symmetric(horizontal: 15, vertical: compact ? 10 : 16),
-          child: Row(children: [
-            Icon(icon, color: accent, size: 25),
-            const SizedBox(width: 14),
-            Expanded(child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
-            Icon(Icons.chevron_right_rounded, color: VirilColors.muted, size: 20),
-          ]),
-        ),
+    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(14),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14),
+        child: _ProfilePlainTile(icon: icon, title: title, iconColor: accent),
       ),
     ),
   );
