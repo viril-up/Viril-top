@@ -13,10 +13,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('ru'),
       supportedLocales: VirilLocaleController.supportedLocales,
-      localizationsDelegates: const [VirilLocalizations.delegate],
+      localizationsDelegates: const [VirilLocalizations.delegate, VirilMaterialLocalizationsDelegate(), VirilWidgetsLocalizationsDelegate(), VirilCupertinoLocalizationsDelegate()],
       home: const VirilShell(),
     ));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Главная'), findsOneWidget);
     expect(find.text('Развитие'), findsOneWidget);
     expect(find.text('Ресурсы'), findsOneWidget);
