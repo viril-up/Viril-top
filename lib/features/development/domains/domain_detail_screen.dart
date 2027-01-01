@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/viril_localizations.dart';
 import '../../../core/data/viril_store.dart';
 import '../../../core/theme/viril_colors.dart';
 import '../../../core/widgets/glass_card.dart';
@@ -91,7 +92,7 @@ class DomainDetailScreen extends StatelessWidget {
       body: AnimatedBuilder(animation: store, builder: (context, _) {
         final untimedDone = store.hasCompletedDevelopmentToday(domain);
         return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-          Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900)),
+          Text(context.tr('Инструменты развития'), style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           for (final p in info.practices)
             _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color,
