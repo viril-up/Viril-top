@@ -65,6 +65,7 @@ class DevelopmentScreen extends StatelessWidget {
       _DevelopmentFeatureCard(
         title: 'Мой словарь',
         imagePath: 'assets/section_cards/my_dictionary/my_dictionary.png',
+        imageAspectRatio: 1536 / 640,
         accent: VirilColors.gold,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const PersonalDictionaryScreen()),
@@ -180,14 +181,50 @@ class _DevelopmentFeatureCard extends StatelessWidget {
   const _DevelopmentFeatureCard({
     required this.title,
     required this.imagePath,
+    this.imageAspectRatio,
     required this.accent,
     required this.onTap,
   });
 
   final String title;
   final String imagePath;
+  final double? imageAspectRatio;
   final Color accent;
   final VoidCallback onTap;
+
+  Widget _buildImageStack() => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(
+        imagePath,
+        fit: BoxFit.fill,
+        errorBuilder: (_, __, ___) => DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
+            ),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              shadows: [
+                Shadow(color: Colors.black.withValues(alpha: .72), blurRadius: 9, offset: const Offset(0, 2)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -199,42 +236,9 @@ class _DevelopmentFeatureCard extends StatelessWidget {
       radius: 20,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: SizedBox(
-          height: 88,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [accent.withValues(alpha: .28), const Color(0xFF171D26)],
-                    ),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      shadows: [
-                        Shadow(color: Colors.black.withValues(alpha: .72), blurRadius: 9, offset: const Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: imageAspectRatio == null
+            ? SizedBox(height: 88, child: _buildImageStack())
+            : AspectRatio(aspectRatio: imageAspectRatio!, child: _buildImageStack()),
       ),
     ),
   );
