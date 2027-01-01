@@ -18,25 +18,25 @@ class DevelopmentScreen extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
     children: [
       SectionCoverCard(
-        title: 'Тренировки',
+        title: context.tr('Тренировки'),
         imagePath: 'assets/section_cards/training/training.png',
         accent: VirilColors.lava,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WorkoutsScreen())),
       ),
       SectionCoverCard(
-        title: 'Бег',
+        title: context.tr('Бег'),
         imagePath: 'assets/section_cards/running/running.png',
         accent: VirilColors.lava,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RunningScreen())),
       ),
       SectionCoverCard(
-        title: 'Медитация',
+        title: context.tr('Медитация'),
         imagePath: 'assets/section_cards/meditation/meditation.png',
         accent: VirilColors.ice,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MeditationScreen())),
       ),
       SectionCoverCard(
-        title: 'Мой словарь',
+        title: context.tr('Мой словарь'),
         imagePath: 'assets/section_cards/my_dictionary/my_dictionary.png',
         accent: VirilColors.gold,
         onTap: () => Navigator.of(context).push(
@@ -44,7 +44,7 @@ class DevelopmentScreen extends StatelessWidget {
         ),
       ),
       SectionCoverCard(
-        title: 'Саморазвитие',
+        title: context.tr('Саморазвитие'),
         imagePath: 'assets/section_cards/self_development/self-development.png',
         accent: VirilColors.gold,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DevelopmentDirectionsScreen())),
@@ -63,10 +63,10 @@ class DevelopmentDirectionsScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: const [
-        _DirectionCard(icon: Icons.fitness_center_rounded, title: 'Физическое развитие', color: VirilColors.lava, domain: 'Физическое'),
-        _DirectionCard(icon: Icons.psychology_alt_rounded, title: 'Ментальное развитие', color: VirilColors.ice, domain: 'Ментальное'),
-        _DirectionCard(icon: Icons.auto_stories_rounded, title: 'Интеллектуальное развитие', color: VirilColors.gold, domain: 'Интеллект'),
-        _DirectionCard(icon: Icons.spa_rounded, title: 'Духовное развитие', color: VirilColors.violet, domain: 'Духовное'),
+        _DirectionCard(icon: Icons.fitness_center_rounded, title: context.tr('Физическое развитие'), color: VirilColors.lava, domain: 'Физическое'),
+        _DirectionCard(icon: Icons.psychology_alt_rounded, title: context.tr('Ментальное развитие'), color: VirilColors.ice, domain: 'Ментальное'),
+        _DirectionCard(icon: Icons.auto_stories_rounded, title: context.tr('Интеллектуальное развитие'), color: VirilColors.gold, domain: 'Интеллект'),
+        _DirectionCard(icon: Icons.spa_rounded, title: context.tr('Духовное развитие'), color: VirilColors.violet, domain: 'Духовное'),
       ],
     ),
   );
