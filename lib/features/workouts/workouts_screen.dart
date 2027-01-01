@@ -98,7 +98,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     final filtered = _exercises.where((e) => e.place == _place && ('${e.name} ${e.muscles}'.toLowerCase().contains(_query.toLowerCase()))).toList();
     return Scaffold(
       
-      appBar: AppBar(title: const Text(context.tr('Тренировки')), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(context.tr('Тренировки')), backgroundColor: Colors.transparent),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 4, 18, 30),
         children: [
@@ -106,7 +106,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
             const Icon(Icons.bolt_rounded, color: VirilColors.gold, size: 25),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text(context.tr('ТВОЯ ТРЕНИРОВОЧНАЯ СИСТЕМА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+              Text(context.tr('ТВОЯ ТРЕНИРОВОЧНАЯ СИСТЕМА'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
               Text('Выполнено упражнений: $_completed', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             ])),
@@ -128,7 +128,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                     Text(p.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
                     Text(p.subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
-                    if (_activeProgram == p.name) const Text(context.tr('АКТИВНАЯ ПРОГРАММА'), style: TextStyle(color: VirilColors.gold, fontSize: 8, fontWeight: FontWeight.w900)),
+                    if (_activeProgram == p.name) Text(context.tr('АКТИВНАЯ ПРОГРАММА'), style: TextStyle(color: VirilColors.gold, fontSize: 8, fontWeight: FontWeight.w900)),
                   ]),
                 ),
               ),
@@ -139,7 +139,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           const SizedBox(height: 10),
           SegmentedButton<WorkoutPlace>(
             showSelectedIcon: false,
-            segments: const [
+            segments: [
               ButtonSegment(value: WorkoutPlace.home, label: Text(context.tr('Дом')), icon: Icon(Icons.home_rounded)),
               ButtonSegment(value: WorkoutPlace.outdoor, label: Text(context.tr('Улица')), icon: Icon(Icons.park_rounded)),
               ButtonSegment(value: WorkoutPlace.gym, label: Text(context.tr('Зал')), icon: Icon(Icons.fitness_center_rounded)),
@@ -159,7 +159,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           ),
           const SizedBox(height: 12),
           for (final e in filtered) _ExerciseTile(exercise: e, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailScreen(exercise: e)))),
-          if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(25), child: Text(context.tr('Упражнения не найдены'), textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted))),
+          if (filtered.isEmpty) Padding(padding: EdgeInsets.all(25), child: Text(context.tr('Упражнения не найдены'), textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted))),
         ],
       ),
     );
@@ -193,7 +193,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
               if (mounted) setState(() => _activeProgram = program.name);
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: const Text(context.tr('Выбрать программу')),
+            child: Text(context.tr('Выбрать программу')),
           )),
         ]),
       )),
@@ -231,7 +231,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       final p = await SharedPreferences.getInstance();
       final old = p.getInt('viril_workout_completed') ?? 0;
       await p.setInt('viril_workout_completed', old + 1);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(context.tr('Упражнение отмечено как выполненное'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Упражнение отмечено как выполненное'))));
     }
   }
 
@@ -265,10 +265,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         ),
         const SizedBox(height: 10),
         GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text(context.tr('ТВОЯ СЕССИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+          Text(context.tr('ТВОЯ СЕССИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
           const SizedBox(height: 14),
           Row(children: [
-            const Expanded(child: Text(context.tr('Количество подходов'), style: TextStyle(fontSize: 12))),
+            Expanded(child: Text(context.tr('Количество подходов'), style: TextStyle(fontSize: 12))),
             IconButton(onPressed: _sets > 1 ? () => setState(() => _sets--) : null, icon: const Icon(Icons.remove_circle_outline)),
             Text('$_sets', style: const TextStyle(fontWeight: FontWeight.w900)),
             IconButton(onPressed: _sets < 8 ? () => setState(() => _sets++) : null, icon: const Icon(Icons.add_circle_outline)),
