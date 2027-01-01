@@ -2308,21 +2308,23 @@ class _BusinessZoneHandlePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // Symmetrical arch that rises toward a centered upward-pointing arrowhead.
-    // No tail, container, background, border, or label.
-    final arch = Path()
-      ..moveTo(size.width * .08, size.height * .82)
+    // Two clean, symmetrical upward arches: the lower one is longer,
+    // the upper one is shorter. Together they suggest an upward gesture.
+    final lowerArc = Path()
+      ..moveTo(size.width * .08, size.height * .78)
       ..quadraticBezierTo(
-        size.width * .50, size.height * .02,
-        size.width * .92, size.height * .82,
+        size.width * .50, size.height * .28,
+        size.width * .92, size.height * .78,
       );
-    canvas.drawPath(arch, paint);
+    canvas.drawPath(lowerArc, paint);
 
-    final arrowHead = Path()
-      ..moveTo(size.width * .37, size.height * .34)
-      ..lineTo(size.width * .50, size.height * .08)
-      ..lineTo(size.width * .63, size.height * .34);
-    canvas.drawPath(arrowHead, paint);
+    final upperArc = Path()
+      ..moveTo(size.width * .29, size.height * .40)
+      ..quadraticBezierTo(
+        size.width * .50, size.height * .06,
+        size.width * .71, size.height * .40,
+      );
+    canvas.drawPath(upperArc, paint);
   }
 
   @override
