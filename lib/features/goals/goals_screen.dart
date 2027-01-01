@@ -156,7 +156,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(context.tr('ЧАСЫ                         МИНУТЫ')),
+                  child: Text(context.tr('ЧАСЫ                         МИНУТЫ'),
                     style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.5)),
                 ),
               ],
