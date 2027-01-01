@@ -266,7 +266,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
               if (items.isEmpty)
                 GlassCard(
                   child: Column(
-                    children: const [
+                    children: [
                       Icon(Icons.search_off_rounded, color: VirilColors.muted, size: 30),
                       SizedBox(height: 8),
                       Text(context.tr('Инструменты не найдены'), style: TextStyle(fontWeight: FontWeight.w800)),
