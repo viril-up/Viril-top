@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../core/widgets/viril_staggered_list.dart';
 import '../../core/data/viril_store.dart';
@@ -85,28 +86,28 @@ class _ProgressScreenState extends State<ProgressScreen> {
           children: [
             GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Expanded(child: Text('Динамика развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
-                Text('${store.todayPercent}% сегодня', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
+                Expanded(child: Text(context.tr('Динамика развития'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
+                Text('${store.todayPercent}% ${context.tr('сегодня')}', style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(child: _ProgressMetric(value: '${store.todayXp} XP', label: 'СЕГОДНЯ')),
                 const SizedBox(width: 7),
-                Expanded(child: _ProgressMetric(value: 'Ур. ${store.level}', label: 'УРОВЕНЬ')),
+                Expanded(child: _ProgressMetric(value: '${context.tr('Ур.')} ${store.level}', label: 'УРОВЕНЬ')),
                 const SizedBox(width: 7),
                 Expanded(child: _ProgressMetric(value: league, label: 'ЛИГА')),
               ]),
               const SizedBox(height: 12),
               const SizedBox(height: 15),
-              const Text('ДИНАМИКА РАЗВИТИЯ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+              Text(context.tr('ДИНАМИКА РАЗВИТИЯ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
-              const Text('Рост, снижение и периоды стабильности твоей активности', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+              Text(context.tr('Рост, снижение и периоды стабильности твоей активности'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
               const SizedBox(height: 12),
               SegmentedButton<_ProgressRange>(
-                segments: const [
-                  ButtonSegment(value: _ProgressRange.week, label: Text('7 дней')),
-                  ButtonSegment(value: _ProgressRange.month, label: Text('30 дней')),
-                  ButtonSegment(value: _ProgressRange.year, label: Text('Год')),
+                segments: [
+                  ButtonSegment(value: _ProgressRange.week, label: Text(context.tr('7 дней'))),
+                  ButtonSegment(value: _ProgressRange.month, label: Text(context.tr('30 дней'))),
+                  ButtonSegment(value: _ProgressRange.year, label: Text(context.tr('Год'))),
                 ],
                 selected: {_range},
                 showSelectedIcon: false,
@@ -135,9 +136,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ]),
               const Divider(color: VirilColors.line, height: 24),
               Row(children: [
-                const Expanded(child: Text('История выбранного дня', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+                Expanded(child: Text(context.tr('История выбранного дня'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
                 TextButton(onPressed: () => setState(() => _selectedDay = _dateOnly(DateTime.now())),
-                  child: const Text('Сегодня', style: TextStyle(fontSize: 10))),
+                  child: Text(context.tr('Сегодня'), style: TextStyle(fontSize: 10))),
               ]),
               Text(_formatDate(_selectedDay), style: const TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -172,19 +173,19 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 for (final task in selectedTasks)
                   _HistoryRow(icon: Icons.check_circle_rounded, title: task.title, subtitle: '${task.domain} · +${task.xpReward} XP'),
               ] else
-                const Padding(padding: EdgeInsets.only(top: 8), child: Text('За этот день пока нет целей.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
+                Padding(padding: EdgeInsets.only(top: 8), child: Text(context.tr('За этот день пока нет целей.'), style: TextStyle(color: VirilColors.muted, fontSize: 10))),
               const SizedBox(height: 8),
               const Divider(color: VirilColors.line, height: 18),
-              const Text('ЛИЧНЫЕ ЗАПИСИ', style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+              Text(context.tr('ЛИЧНЫЕ ЗАПИСИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               ...store.journalEntries.where((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
-              }).map((entry) => _HistoryRow(icon: Icons.menu_book_rounded, title: 'Дневник мыслей', subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
+              }).map((entry) => _HistoryRow(icon: Icons.menu_book_rounded, title: context.tr('Дневник мыслей'), subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
               ...store.gratitudeEntries.where((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
-              }).map((entry) => _HistoryRow(icon: Icons.favorite_rounded, title: 'Благодарность', subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
+              }).map((entry) => _HistoryRow(icon: Icons.favorite_rounded, title: context.tr('Благодарность'), subtitle: (entry['text'] ?? '').replaceAll('\n', ' '))),
               if (!store.journalEntries.any((entry) {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
@@ -192,7 +193,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 final date = DateTime.tryParse(entry['createdAt'] ?? '');
                 return date != null && store.dayKey(date) == store.dayKey(selected);
               }))
-                const Padding(padding: EdgeInsets.only(top: 6), child: Text('Нет записей за выбранную дату.', style: TextStyle(color: VirilColors.muted, fontSize: 10))),
+                Padding(padding: EdgeInsets.only(top: 6), child: Text(context.tr('Нет записей за выбранную дату.'), style: TextStyle(color: VirilColors.muted, fontSize: 10))),
             ])),
             const SizedBox(height: 14),
             InkWell(
@@ -200,11 +201,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DevelopmentBalanceScreen())),
               child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Expanded(child: Text('Баланс развития', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                  Expanded(child: Text(context.tr('Баланс развития'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                   const Icon(Icons.open_in_new_rounded, color: VirilColors.gold, size: 17),
                 ]),
                 const SizedBox(height: 4),
-                const Text('Четыре независимых направления · 100 уровней', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                Text(context.tr('Четыре независимых направления · 100 уровней'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                 const SizedBox(height: 13),
                 _DomainLevel(label: 'Физический', icon: Icons.fitness_center_rounded, color: VirilColors.lava, level: store.developmentLevel('Физическое'), progress: store.developmentLevelProgress('Физическое'), xp: store.developmentEnergy('Физическое')),
                 _DomainLevel(label: 'Ментальный', icon: Icons.psychology_alt_rounded, color: VirilColors.ice, level: store.developmentLevel('Ментальное'), progress: store.developmentLevelProgress('Ментальное'), xp: store.developmentEnergy('Ментальное')),
@@ -229,7 +230,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   child: const Icon(Icons.emoji_events_rounded, color: VirilColors.gold, size: 25),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('Твои достижения',
+                Expanded(child: Text(context.tr('Твои достижения'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900))),
               ])),
             ),
@@ -364,7 +365,7 @@ class _ProgressMetric extends StatelessWidget {
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: VirilColors.ice)),
       const SizedBox(height: 3),
-      Text(label, style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .7, fontWeight: FontWeight.w800)),
+      Text(context.tr(label), style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .7, fontWeight: FontWeight.w800)),
     ]),
   );
 }
@@ -379,7 +380,7 @@ class _PeriodScore extends StatelessWidget {
     decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .55), borderRadius: BorderRadius.circular(13)),
     child: Column(children: [
       Text('$value%', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: VirilColors.ice)),
-      Text(label, style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
+      Text(context.tr(label), style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
     ]),
   );
 }
@@ -396,9 +397,9 @@ class _DomainLevel extends StatelessWidget {
     child: Row(children: [
       Icon(icon, color: color, size: 19),
       const SizedBox(width: 10),
-      Expanded(child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+      Expanded(child: Text(context.tr(label), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('Ур. $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
+        Text('${context.tr('Ур.')} $level / 100', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
         Text(level >= 100 ? '$xp XP' : '$progress / 10 XP', style: const TextStyle(color: VirilColors.muted, fontSize: 8)),
       ]),
       const SizedBox(width: 9),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/viril_localizations.dart';
 import '../../../core/data/viril_store.dart';
 import '../../../core/theme/viril_colors.dart';
 import '../../../core/widgets/glass_card.dart';
@@ -87,11 +88,11 @@ class DomainDetailScreen extends StatelessWidget {
     final tools = ResourceItem.catalog.where((item) => info.toolCategories.contains(item.category) && !info.practices.any((practice) => _normalizePracticeTitle(practice.$1) == _normalizePracticeTitle(item.title))).toList();
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
-      appBar: AppBar(title: Text(domain), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(context.tr(domain)), backgroundColor: Colors.transparent),
       body: AnimatedBuilder(animation: store, builder: (context, _) {
         final untimedDone = store.hasCompletedDevelopmentToday(domain);
         return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-          Text('ИНСТРУМЕНТЫ РАЗВИТИЯ', style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900)),
+          Text(context.tr('Инструменты развития'), style: TextStyle(color: info.color, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           for (final p in info.practices)
             _PracticeCard(domain: domain, title: p.$1, description: p.$2, minutes: p.$3, color: info.color,
@@ -217,8 +218,8 @@ class _ActionCard extends StatelessWidget {
         Container(width: 36, height: 36, decoration: BoxDecoration(color: color.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 21)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5), Text(completedToday ? 'ВЫПОЛНЕНО' : lockedForToday ? 'ДОСТУПНО ЗАВТРА' : meta, style: TextStyle(color: completedToday ? const Color(0xFF55D98A) : color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
+          Text(context.tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5), Text(context.tr(completedToday ? 'ВЫПОЛНЕНО' : lockedForToday ? 'ДОСТУПНО ЗАВТРА' : meta), style: TextStyle(color: completedToday ? const Color(0xFF55D98A) : color, fontSize: 8, letterSpacing: .65, fontWeight: FontWeight.w900)),
         ])),
         const SizedBox(width: 6), Icon(completedToday ? Icons.check_circle_rounded : lockedForToday ? Icons.lock_rounded : Icons.chevron_right_rounded,
           color: completedToday ? const Color(0xFF55D98A) : color, size: 19),

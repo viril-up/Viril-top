@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/section_cover_card.dart';
@@ -135,7 +136,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text('Инструменты развития'),
+            title: Text(context.tr('Инструменты развития')),
             backgroundColor: Colors.transparent,
           ),
           body: ListView(
@@ -193,7 +194,7 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
                   controller: search,
                   style: const TextStyle(color: VirilColors.text, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Найти инструмент...',
+                    hintText: context.tr('Найти инструмент...'),
                     hintStyle: const TextStyle(color: VirilColors.muted, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded, color: VirilColors.ice),
                     suffixIcon: query.isEmpty
@@ -265,10 +266,10 @@ class _DevelopmentToolsScreenState extends State<DevelopmentToolsScreen> {
               if (items.isEmpty)
                 GlassCard(
                   child: Column(
-                    children: const [
+                    children: [
                       Icon(Icons.search_off_rounded, color: VirilColors.muted, size: 30),
                       SizedBox(height: 8),
-                      Text('Инструменты не найдены', style: TextStyle(fontWeight: FontWeight.w800)),
+                      Text(context.tr('Инструменты не найдены'), style: TextStyle(fontWeight: FontWeight.w800)),
                       SizedBox(height: 4),
                       Text(
                         'Измени запрос или фильтр.',
@@ -351,7 +352,7 @@ class _ToolCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(item.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+                  Text(context.tr(item.title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
                   Text(
                     item.subtitle,
@@ -419,7 +420,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
         return Scaffold(
           backgroundColor: VirilColors.voidBlack,
           appBar: AppBar(
-            title: const Text('Инструмент развития'),
+            title: Text(context.tr('Инструмент развития')),
             backgroundColor: Colors.transparent,
             actions: [
               IconButton(
@@ -477,7 +478,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 17),
-                    Text(item.title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+                    Text(context.tr(item.title), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 7),
                     Text(
                       item.description,
@@ -581,7 +582,7 @@ class _ResourceToolDetailScreenState extends State<ResourceToolDetailScreen> {
                   );
                 },
                 icon: Icon(completed ? Icons.undo_rounded : Icons.check_circle_outline_rounded),
-                label: Text(completed ? 'Отменить выполнение' : 'Я выполнил челлендж'),
+                label: Text(context.tr(completed ? 'Отменить выполнение' : 'Я выполнил челлендж')),
                 style: FilledButton.styleFrom(
                   backgroundColor: completed ? VirilColors.stone : VirilColors.gold,
                   foregroundColor: completed ? VirilColors.text : VirilColors.voidBlack,
@@ -641,7 +642,7 @@ class _ContentSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+          Text(context.tr(title), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           child,
         ],

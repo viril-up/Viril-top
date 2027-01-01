@@ -1,3 +1,4 @@
+import '../localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import 'glass_card.dart';
 
@@ -53,7 +54,7 @@ class SectionCoverCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Text(
-                    title,
+                    context.tr(title),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 17,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/viril_colors.dart';
 import 'data/profile_store.dart';
@@ -8,14 +9,14 @@ class MotivationGameScreen extends StatelessWidget {
   const MotivationGameScreen({super.key});
   @override Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text('Мотивационная игра'), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: Text(context.tr('Мотивационная игра')), backgroundColor: Colors.transparent),
     body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 30), children: [
       GlassCard(child: Column(children: [
         Container(width: 78, height: 78, decoration: BoxDecoration(shape: BoxShape.circle,
           color: VirilColors.gold.withValues(alpha: .12), border: Border.all(color: VirilColors.gold.withValues(alpha: .4))),
           child: const Icon(Icons.emoji_events_rounded, color: VirilColors.gold, size: 38)),
         const SizedBox(height: 14),
-        const Text('ТВОЙ ПРОГРЕСС МОЖЕТ СТАТЬ ВОЗНАГРАЖДЕНИЕМ',
+        Text(context.tr('ТВОЙ ПРОГРЕСС МОЖЕТ СТАТЬ ВОЗНАГРАЖДЕНИЕМ'),
           textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, height: 1.4)),
         const SizedBox(height: 9),
         const Text('Мы рассматриваем запуск мотивационной системы, в которой участники смогут выполнять полезные задания, развивать навыки и получать дополнительные поощрения.',
@@ -23,20 +24,13 @@ class MotivationGameScreen extends StatelessWidget {
       ])),
       const SizedBox(height: 14),
       GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('МОЙ БАЛАНС', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+        Text(context.tr('МОЙ БАЛАНС'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        const Text('— — —', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
-        const Text('Баланс станет доступен после официального запуска программы.',
+        const Text('\$0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
+        Text(context.tr('Баланс станет доступен после официального запуска программы.'),
           style: TextStyle(color: VirilColors.muted, fontSize: 10)),
       ])),
       const SizedBox(height: 14),
-      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-        Text('БУДУЩИЕ ЗАДАНИЯ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
-        SizedBox(height: 12),
-        _FutureTask(icon: Icons.menu_book_rounded, title: 'Обучение', subtitle: 'Развивай знания и осваивай новое'),
-        _FutureTask(icon: Icons.flag_rounded, title: 'Личные цели', subtitle: 'Выполняй запланированные этапы'),
-        _FutureTask(icon: Icons.fitness_center_rounded, title: 'Полезные привычки', subtitle: 'Поддерживай регулярность и дисциплину'),
-      ])),
       const SizedBox(height: 14),
       Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
         color: VirilColors.gold.withValues(alpha: .08), borderRadius: BorderRadius.circular(17),
@@ -73,7 +67,7 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Пригласительная ссылка скопирована')),
+      SnackBar(content: Text(context.tr('Пригласительная ссылка скопирована'))),
     );
   }
 
@@ -88,7 +82,7 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
       return Scaffold(
         backgroundColor: VirilColors.voidBlack,
         appBar: AppBar(
-          title: const Text('Пригласить друга'),
+          title: Text(context.tr('Пригласить друга')),
           backgroundColor: Colors.transparent,
         ),
         body: ListView(
@@ -142,9 +136,9 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
                   ),
                   const SizedBox(height: 18),
                   if (link.isNotEmpty) ...[
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА',
+                      child: Text(context.tr('ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА'),
                         style: TextStyle(color: VirilColors.gold, fontSize: 10,
                           letterSpacing: 1.1, fontWeight: FontWeight.w900)),
                     ),
@@ -166,7 +160,7 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
                       child: FilledButton.icon(
                         onPressed: () => _copyLink(link),
                         icon: const Icon(Icons.copy_rounded),
-                        label: const Text('Скопировать ссылку'),
+                        label: Text(context.tr('Скопировать ссылку')),
                         style: FilledButton.styleFrom(
                           backgroundColor: VirilColors.gold,
                           foregroundColor: VirilColors.black,
@@ -184,11 +178,11 @@ class _InviteFriendScreenState extends State<InviteFriendScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            const GlassCard(
+            GlassCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('КАК ПОЛУЧИТЬ НАГРАДУ',
+                  Text(context.tr('КАК ПОЛУЧИТЬ НАГРАДУ'),
                     style: TextStyle(color: VirilColors.gold, fontSize: 10,
                       letterSpacing: 1.1, fontWeight: FontWeight.w900)),
                   SizedBox(height: 12),
@@ -248,15 +242,3 @@ class _ReferralStep extends StatelessWidget {
   );
 }
 
-class _FutureTask extends StatelessWidget {
-  const _FutureTask({required this.icon, required this.title, required this.subtitle});
-  final IconData icon; final String title, subtitle;
-  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
-    Icon(icon, color: VirilColors.ice, size: 19), const SizedBox(width: 10),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-      Text(subtitle, style: const TextStyle(color: VirilColors.muted, fontSize: 9)),
-    ])),
-    const Icon(Icons.lock_outline_rounded, color: VirilColors.muted, size: 16),
-  ]));
-}

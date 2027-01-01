@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
 
@@ -19,7 +20,7 @@ class IntellectualPauseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: const Text('Интеллектуальная пауза'), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: Text(context.tr('Интеллектуальная пауза')), backgroundColor: Colors.transparent),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       children: [
@@ -69,7 +70,7 @@ class _PauseDirectionCard extends StatelessWidget {
         ),
         const SizedBox(width: 13),
         Expanded(child: Text(
-          category.title,
+          context.tr(category.title),
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
         )),
       ]),
@@ -84,7 +85,7 @@ class _CategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: VirilColors.voidBlack,
-    appBar: AppBar(title: Text(category.title), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: Text(context.tr(category.title)), backgroundColor: Colors.transparent),
     body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       Container(
         padding: const EdgeInsets.all(17),
@@ -101,17 +102,17 @@ class _CategoryScreen extends StatelessWidget {
           Icon(category.icon, color: category.color, size: 32),
           const SizedBox(width: 13),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(category.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            Text(context.tr(category.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
-            const Text(
-              'Одно основное испытание повышенной сложности. Задания работают офлайн.',
+            Text(
+              context.tr('Одно основное испытание повышенной сложности. Задания работают офлайн.'),
               style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4),
             ),
           ])),
         ]),
       ),
       const SizedBox(height: 18),
-      const Text('ИГРА', style: TextStyle(
+      Text(context.tr('ИГРА'), style: TextStyle(
         color: VirilColors.muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900,
       )),
       const SizedBox(height: 10),
@@ -126,11 +127,11 @@ class _CategoryScreen extends StatelessWidget {
           childAspectRatio: .98,
         ),
         itemBuilder: (context, index) => _SquareTile(
-          title: 'Испытание',
-          subtitle: '5 сложных вопросов на мышление и знания',
+          title: context.tr('Испытание'),
+          subtitle: context.tr('5 сложных вопросов на мышление и знания'),
           icon: Icons.workspace_premium_rounded,
           color: category.color,
-          footer: 'ИГРАТЬ',
+          footer: context.tr('ИГРАТЬ'),
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => _QuizScreen(category: category, round: 0)),
@@ -344,24 +345,24 @@ class _QuizScreenState extends State<_QuizScreen> {
         GlassCard(padding: const EdgeInsets.all(22), child: Column(children: [
           Icon(Icons.emoji_events_rounded, color: widget.category.color, size: 48),
           const SizedBox(height: 12),
-          const Text('Раунд завершён', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+          Text(context.tr('Раунд завершён'), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
           Text(score.toString() + ' из ' + questions.length.toString() + ' правильных ответов', style: TextStyle(color: widget.category.color, fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 8),
           Text(score == questions.length ? 'Отличный результат! Так держать.' : 'Хорошая тренировка. Попробуй ещё раз и улучши результат.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 11, height: 1.5)),
         ])),
         const SizedBox(height: 14),
-        FilledButton(onPressed: () => Navigator.pop(context), style: FilledButton.styleFrom(backgroundColor: widget.category.color, foregroundColor: VirilColors.voidBlack, minimumSize: const Size.fromHeight(50)), child: const Text('Вернуться к заданиям', style: TextStyle(fontWeight: FontWeight.w900))),
+        FilledButton(onPressed: () => Navigator.pop(context), style: FilledButton.styleFrom(backgroundColor: widget.category.color, foregroundColor: VirilColors.voidBlack, minimumSize: Size.fromHeight(50)), child: Text(context.tr('Вернуться к заданиям'), style: TextStyle(fontWeight: FontWeight.w900))),
       ] else ...[
         Row(children: [
-          Expanded(child: Text('ВОПРОС ' + (index + 1).toString() + ' ИЗ ' + questions.length.toString(), style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900))),
-          Text('Счёт: ' + score.toString(), style: TextStyle(color: widget.category.color, fontSize: 11, fontWeight: FontWeight.w900)),
+          Expanded(child: Text(context.tr('ВОПРОС ') + (index + 1).toString() + context.tr(' ИЗ ') + questions.length.toString(), style: const TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900))),
+          Text(context.tr('Счёт: ') + score.toString(), style: TextStyle(color: widget.category.color, fontSize: 11, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 9),
         ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: (index + (answered ? 1 : 0)) / questions.length, minHeight: 5, backgroundColor: Colors.white.withValues(alpha: .08), valueColor: AlwaysStoppedAnimation(widget.category.color))),
         const SizedBox(height: 18),
         GlassCard(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('ИСПЫТАНИЕ', style: TextStyle(color: widget.category.color, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+          Text(context.tr('ИСПЫТАНИЕ'), style: TextStyle(color: widget.category.color, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           Text(questions[index].prompt, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.35)),
         ])),

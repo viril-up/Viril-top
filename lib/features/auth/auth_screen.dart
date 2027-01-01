@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -49,7 +50,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Аккаунт Viril')),
+      appBar: AppBar(title: Text(context.tr('Аккаунт Viril'))),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -87,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     OutlinedButton.icon(
                       onPressed: _isBusy ? null : _signInWithGoogle,
                       icon: const Icon(Icons.g_mobiledata_rounded, size: 27),
-                      label: const Text('Продолжить с Google'),
+                      label: Text(context.tr('Продолжить с Google')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: VirilColors.line),
@@ -95,13 +96,13 @@ class _AuthScreenState extends State<AuthScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 18),
                       child: Row(children: [
                         Expanded(child: Divider(color: VirilColors.line)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('ИЛИ', style: TextStyle(color: VirilColors.subdued, fontSize: 9, fontWeight: FontWeight.w800)),
+                          child: Text(context.tr('ИЛИ'), style: TextStyle(color: VirilColors.subdued, fontSize: 9, fontWeight: FontWeight.w800)),
                         ),
                         Expanded(child: Divider(color: VirilColors.line)),
                       ]),

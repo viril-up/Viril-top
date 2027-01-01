@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../data/viril_store.dart';
+import '../localization/viril_localizations.dart';
 import '../theme/viril_colors.dart';
 import 'viril_animated_stack.dart';
 import 'viril_coin.dart';
@@ -27,11 +28,11 @@ class _VirilShellState extends State<VirilShell> {
   ];
   void _openProfile() => setState(() => _index = 4);
   static const _items = [
-    (Icons.home_rounded, 'Главная'),
-    (Icons.auto_awesome_rounded, 'Развитие'),
-    (Icons.menu_book_rounded, 'Ресурсы'),
-    (Icons.insights_rounded, 'Прогресс'),
-    (Icons.person_rounded, 'Профиль'),
+    (Icons.home_rounded, 'home'),
+    (Icons.auto_awesome_rounded, 'development'),
+    (Icons.menu_book_rounded, 'resources'),
+    (Icons.insights_rounded, 'progress'),
+    (Icons.person_rounded, 'profile'),
   ];
   @override void initState() { super.initState(); VirilStore.instance.initialize(); }
   @override Widget build(BuildContext context) => Scaffold(
@@ -82,7 +83,7 @@ class _VirilShellState extends State<VirilShell> {
                     NavigationDestination(
                       icon: Icon(item.$1, size: 22, color: VirilColors.ice),
                       selectedIcon: Icon(item.$1, size: 23, color: VirilColors.gold),
-                      label: item.$2,
+                      label: context.tr(item.$2),
                     ),
                 ],
               ),
@@ -93,14 +94,14 @@ class _VirilShellState extends State<VirilShell> {
     ),
   );
   Widget _header() {
-    if (_index == 1) return const Padding(
+    if (_index == 1) return Padding(
       padding: EdgeInsets.fromLTRB(22, 12, 22, 12),
-      child: Align(alignment: Alignment.centerLeft, child: Text('Развитие',
+      child: Align(alignment: Alignment.centerLeft, child: Text(context.tr('development'),
         style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: VirilColors.text))),
     );
-    if (_index == 3) return const Padding(
+    if (_index == 3) return Padding(
       padding: EdgeInsets.fromLTRB(22, 12, 22, 12),
-      child: Align(alignment: Alignment.centerLeft, child: Text('Прогресс',
+      child: Align(alignment: Alignment.centerLeft, child: Text(context.tr('progress'),
         style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: VirilColors.text))),
     );
     return Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 12), child: Row(children: [
@@ -110,9 +111,9 @@ class _VirilShellState extends State<VirilShell> {
         border: Border.all(color: VirilColors.goldSoft.withValues(alpha: .34))),
         child: const Center(child: Text('🧠', style: TextStyle(fontSize: 23)))),
       const SizedBox(width: 12),
-      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Viril Top', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-        Text('Система дисциплины и целей', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Viril', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+        Text(context.tr('app_tagline'), style: const TextStyle(color: VirilColors.muted, fontSize: 11)),
       ])),
     ]));
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/localization/viril_localizations.dart';
 import 'dart:ui' show FontFeature;
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -121,16 +122,16 @@ class _RunningScreenState extends State<RunningScreen> {
     }
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       backgroundColor: VirilColors.stone,
-      title: const Text('Маршрут пробежки'),
+      title: Text(context.tr('Маршрут пробежки')),
       content: SizedBox(height: 190, width: double.maxFinite,
         child: CustomPaint(painter: _SavedRoutePainter(points))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.tr('Закрыть'))),
         FilledButton.icon(onPressed: () async {
           final first = points.first, last = points.last;
           final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&origin=${first.latitude},${first.longitude}&destination=${last.latitude},${last.longitude}&travelmode=walking');
           await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }, icon: const Icon(Icons.map_outlined), label: const Text('Google Maps')),
+        }, icon: const Icon(Icons.map_outlined), label: Text(context.tr('Google Maps'))),
       ],
     ));
   }
@@ -185,10 +186,10 @@ class _RunningScreenState extends State<RunningScreen> {
       : Duration.zero;
     return Scaffold(
       backgroundColor: VirilColors.voidBlack,
-      appBar: AppBar(title: const Text('Бег'), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(context.tr('Бег')), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
         GlassCard(child: Column(children: [
-          const Text('ТВОЯ ТРЕНИРОВКА', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w900)),
+          Text(context.tr('ТВОЯ ТРЕНИРОВКА'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           Text(_time(elapsed), style: const TextStyle(fontSize: 43, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
           const SizedBox(height: 16),
@@ -207,7 +208,7 @@ class _RunningScreenState extends State<RunningScreen> {
             const SizedBox(width: 9),
             OutlinedButton(
               onPressed: _watch.elapsed.inSeconds == 0 ? null : _finishRun,
-              child: const Text('Завершить'),
+              child: Text(context.tr('Завершить')),
             ),
           ]),
           const SizedBox(height: 10),
@@ -220,15 +221,15 @@ class _RunningScreenState extends State<RunningScreen> {
         ])),
         const SizedBox(height: 14),
         GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('МАРШРУТ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
+          Text(context.tr('МАРШРУТ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           Container(height: 132, width: double.infinity,
             decoration: BoxDecoration(color: VirilColors.navy.withValues(alpha: .55), borderRadius: BorderRadius.circular(16), border: Border.all(color: VirilColors.line)),
             child: _route.length < 2
-              ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.route_rounded, color: VirilColors.muted, size: 30),
                   SizedBox(height: 7),
-                  Text('Маршрут появится после получения GPS-точек', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+                  Text(context.tr('Маршрут появится после получения GPS-точек'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
                 ]))
               : CustomPaint(painter: _RoutePainter(_route), child: const SizedBox.expand()),
           ),
@@ -236,16 +237,16 @@ class _RunningScreenState extends State<RunningScreen> {
           SizedBox(width: double.infinity, child: OutlinedButton.icon(
             onPressed: _openMap,
             icon: const Icon(Icons.map_outlined),
-            label: const Text('Открыть Google Maps'),
+            label: Text(context.tr('Открыть Google Maps')),
           )),
           const Text('Точная запись маршрута сохраняется в текущем сеансе на устройстве. Google Maps открывается отдельно.',
             style: TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
         ])),
         const SizedBox(height: 14),
-        const Text('ИСТОРИЯ ПРОБЕЖЕК', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
+        Text(context.tr('ИСТОРИЯ ПРОБЕЖЕК'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
         const SizedBox(height: 9),
         if (_history.isEmpty)
-          const GlassCard(child: Text('Здесь появятся твои результаты после первой завершённой пробежки.', style: TextStyle(color: VirilColors.muted, fontSize: 11)))
+          GlassCard(child: Text(context.tr('Здесь появятся твои результаты после первой завершённой пробежки.'), style: TextStyle(color: VirilColors.muted, fontSize: 11)))
         else
           for (final item in _history) InkWell(onTap: () => _openHistoryRoute(item), borderRadius: BorderRadius.circular(18), child: GlassCard(margin: const EdgeInsets.only(bottom: 8), child: Row(children: [
             const Icon(Icons.directions_run_rounded, color: VirilColors.lava, size: 22),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -45,7 +46,7 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
   Widget build(BuildContext context) => Scaffold(
     
     appBar: AppBar(
-      title: const Text('Библиотека книг'),
+      title: Text(context.tr('Библиотека книг')),
       backgroundColor: Colors.transparent,
       actions: [
         IconButton(
@@ -59,18 +60,18 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
       future: books,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return const Center(child: Text('Не удалось загрузить каталог'));
+        if (snapshot.hasError) return Center(child: Text(context.tr('Не удалось загрузить каталог')));
         final allBooks = snapshot.data ?? [];
-        if (allBooks.isEmpty) return const Center(
+        if (allBooks.isEmpty) return Center(
           child: Padding(
             padding: EdgeInsets.all(28),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.menu_book_rounded, color: VirilColors.gold, size: 54),
               SizedBox(height: 16),
-              Text('Библиотека готова к наполнению', textAlign: TextAlign.center,
+              Text(context.tr('Библиотека готова к наполнению'), textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               SizedBox(height: 8),
-              Text('Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.',
+              Text(context.tr('Добавь PDF-книгу, обложку и описание в папки assets/resources, затем внеси запись в books.json.'),
                 textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, height: 1.5)),
             ]),
           ),
@@ -112,9 +113,9 @@ class _BookLibraryScreenState extends State<BookLibraryScreen> {
             ]),
             const SizedBox(height: 12),
             if (filtered.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('По этому запросу книг пока нет.', textAlign: TextAlign.center,
+                child: Text(context.tr('По этому запросу книг пока нет.'), textAlign: TextAlign.center,
                   style: TextStyle(color: VirilColors.muted)),
               ),
             for (final book in filtered)
@@ -176,7 +177,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   int page=1;
   @override void initState(){super.initState();page=ResourceStore.instance.pageForBook(widget.book.id);note.text=ResourceStore.instance.noteForBookPage(widget.book.id,page);}
   @override void dispose(){note.dispose();super.dispose();}
-  Future<void> saveNote()async{await ResourceStore.instance.saveBookPageNote(widget.book.id,page,note.text);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Заметка сохранена')));}
+  Future<void> saveNote()async{await ResourceStore.instance.saveBookPageNote(widget.book.id,page,note.text);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Заметка сохранена'))));}
   @override Widget build(BuildContext context)=>Scaffold(
     
     appBar:AppBar(title:Text(widget.book.title,maxLines:1,overflow:TextOverflow.ellipsis),backgroundColor:Colors.transparent,actions:[
@@ -184,10 +185,10 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         padding:EdgeInsets.fromLTRB(20,20,20,MediaQuery.of(ctx).viewInsets.bottom+20),
         child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('Заметка · страница $page',style:const TextStyle(fontWeight:FontWeight.w800)),const SizedBox(height:12),
-          TextField(controller:note,minLines:3,maxLines:6,decoration:const InputDecoration(hintText:'Что важно запомнить?')),
-          const SizedBox(height:12),FilledButton(onPressed:(){saveNote();Navigator.pop(ctx);},child:const Text('Сохранить'))
+          TextField(controller:note,minLines:3,maxLines:6,decoration:InputDecoration(hintText:context.tr('Что важно запомнить?'))),
+          SizedBox(height:12),FilledButton(onPressed:(){saveNote();Navigator.pop(ctx);},child:Text(context.tr('Сохранить')))
         ])))),
-      PopupMenuButton<int>(tooltip:'Закладки',icon:const Icon(Icons.bookmark_add_outlined),onSelected:(value)async{if(value==-1){await ResourceStore.instance.toggleBookBookmark(widget.book.id,page);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Закладка обновлена')));}else{await controller.goToPage(pageNumber:value);}},itemBuilder:(_){final saved=ResourceStore.instance.bookmarksForBook(widget.book.id);return [PopupMenuItem<int>(value:-1,child:Text('Добавить / убрать страницу $page')),if(saved.isNotEmpty)const PopupMenuDivider(),for(final savedPage in saved)PopupMenuItem<int>(value:savedPage,child:Text('Перейти к странице $savedPage'))];})
+      PopupMenuButton<int>(tooltip:context.tr('Закладки'),icon:Icon(Icons.bookmark_add_outlined),onSelected:(value)async{if(value==-1){await ResourceStore.instance.toggleBookBookmark(widget.book.id,page);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Закладка обновлена'))));}else{await controller.goToPage(pageNumber:value);}},itemBuilder:(_){final saved=ResourceStore.instance.bookmarksForBook(widget.book.id);return [PopupMenuItem<int>(value:-1,child:Text('Добавить / убрать страницу $page')),if(saved.isNotEmpty)const PopupMenuDivider(),for(final savedPage in saved)PopupMenuItem<int>(value:savedPage,child:Text('Перейти к странице $savedPage'))];})
     ]),
     body:Column(children:[
       Expanded(child:PdfViewer.asset(
@@ -221,11 +222,11 @@ class ReadingJournalScreen extends StatefulWidget{
 class _ReadingJournalScreenState extends State<ReadingJournalScreen>{
   late final TextEditingController controller=TextEditingController(text:ResourceStore.instance.journal);
   @override void dispose(){controller.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Дневник читателя'),backgroundColor:Colors.transparent),
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(context.tr('Дневник читателя')),backgroundColor:Colors.transparent),
     body:ListView(padding:const EdgeInsets.all(20),children:[
-      const Text('МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ',style:TextStyle(color:VirilColors.gold,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w800)),
-      const SizedBox(height:10),const Text('Записывай идеи, выводы и вопросы, к которым захочешь вернуться.',style:TextStyle(color:VirilColors.muted,height:1.5)),
-      const SizedBox(height:16),TextField(controller:controller,minLines:14,maxLines:30,decoration:InputDecoration(hintText:'Сегодня я прочитал(а)…\\n\\nГлавная мысль…\\n\\nЧто хочу применить…',filled:true,fillColor:VirilColors.stone,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:const BorderSide(color:VirilColors.line)))),
-      const SizedBox(height:14),FilledButton.icon(onPressed:()async{await ResourceStore.instance.saveJournal(controller.text);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Дневник сохранён')));},icon:const Icon(Icons.save_rounded),label:const Text('Сохранить записи'))
+      Text(context.tr('МЫСЛИ, КОТОРЫЕ СТОИТ СОХРАНИТЬ'),style:TextStyle(color:VirilColors.gold,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w800)),
+      const SizedBox(height:10),Text(context.tr('Записывай идеи, выводы и вопросы, к которым захочешь вернуться.'),style:TextStyle(color:VirilColors.muted,height:1.5)),
+      const SizedBox(height:16),TextField(controller:controller,minLines:14,maxLines:30,decoration:InputDecoration(hintText:context.tr('Сегодня я прочитал(а)…\n\nГлавная мысль…\n\nЧто хочу применить…'),filled:true,fillColor:VirilColors.stone,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:const BorderSide(color:VirilColors.line)))),
+      SizedBox(height:14),FilledButton.icon(onPressed:()async{await ResourceStore.instance.saveJournal(controller.text);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('Дневник сохранён'))));},icon:Icon(Icons.save_rounded),label:Text(context.tr('Сохранить записи')))
     ]));
 }

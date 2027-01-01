@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -92,7 +93,9 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
 
   bool _isPlanRequest(String text) {
     final s = text.toLowerCase();
-    return s.contains('план на день') || s.contains('план на неделю') ||
+    return s.contains('plan for') || s.contains('daily plan') || s.contains('weekly plan') ||
+      s.contains('günlük plan') || s.contains('haftalık plan') || s.contains('meýilnama düz') ||
+      s.contains('план на день') || s.contains('план на неделю') ||
       s.contains('создай план') || s.contains('составь план') ||
       s.contains('добавь цели') || s.contains('распиши задачи');
   }
@@ -278,7 +281,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
           itemBuilder:(context,index) {
             if (_sending && index==_messages.length) return const _Typing();
             final m=_messages[index];
-            return _ChatMessage(text:m['content']??'',isUser:m['role']=='user');
+            return _ChatMessage(text:index == 0 ? context.tr(m['content']??'') : (m['content']??''),isUser:m['role']=='user');
           })),
         if (_pendingPlan != null) _planCard(),
         if (_messages.length<=1) _suggestionList(),
@@ -294,10 +297,10 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
         border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.48))),
         child:const Icon(Icons.psychology_alt_rounded,color:VirilColors.chartBlueLight,size:24)),
       const SizedBox(width:12),
-      const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('Viril AI',style:TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
         SizedBox(height:2),
-        Text('ТВОЙ ПОМОЩНИК В РАЗВИТИИ',style:TextStyle(
+        Text(context.tr('ТВОЙ ПОМОЩНИК В РАЗВИТИИ'),style:TextStyle(
           color:VirilColors.chartBlueLight,fontSize:9,letterSpacing:1.1,fontWeight:FontWeight.w800)),
       ])),
       IconButton(tooltip:'Закрыть',onPressed:()=>Navigator.of(context).maybePop(),
@@ -307,18 +310,18 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
   Widget _suggestionList() => Padding(
     padding:const EdgeInsets.fromLTRB(18,5,18,12),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('БЫСТРЫЕ ПОДСКАЗКИ',style:TextStyle(
+      Text(context.tr('БЫСТРЫЕ ПОДСКАЗКИ'),style:TextStyle(
         color:VirilColors.muted,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w800)),
       const SizedBox(height:9),
       Wrap(spacing:8,runSpacing:8,children:_suggestions.map((item)=>Material(
         color:VirilColors.navy.withValues(alpha:.38),borderRadius:BorderRadius.circular(18),
-        child:InkWell(borderRadius:BorderRadius.circular(18),onTap:_sending?null:()=>_sendMessage(item.prompt),
+        child:InkWell(borderRadius:BorderRadius.circular(18),onTap:_sending?null:()=>_sendMessage(context.tr(item.prompt)),
           child:Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
               border:Border.all(color:VirilColors.chartBlue.withValues(alpha:.16))),
             child:Row(mainAxisSize:MainAxisSize.min,children:[
               Icon(item.icon,size:14,color:VirilColors.chartBlueLight),const SizedBox(width:6),
-              Text(item.label,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+              Text(context.tr(item.label),style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
             ]))))).toList()),
     ]));
 
@@ -349,7 +352,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
             foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:12),
             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),
           icon:const Icon(Icons.add_task_rounded,size:18),
-          label:const Text('Добавить задачи в Viril',style:TextStyle(fontWeight:FontWeight.w800)))),
+          label:Text(context.tr('Добавить задачи в Viril'),style:TextStyle(fontWeight:FontWeight.w800)))),
       ]));
   }
 
@@ -361,15 +364,15 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.navy,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Войдите в аккаунт Viril',
+        title: Text(context.tr('Войдите в аккаунт Viril'),
           style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
-        content: const Text(
-          'Войдите в аккаунт Viril чтобы пользоваться AI',
+        content: Text(
+          context.tr('Войдите в аккаунт Viril чтобы пользоваться AI'),
           style: TextStyle(color: VirilColors.text, height: 1.4)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Позже'),
+            child: Text(context.tr('Позже')),
           ),
           FilledButton.icon(
             onPressed: () async {
@@ -382,7 +385,7 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
               }
             },
             icon: const Icon(Icons.login_rounded),
-            label: const Text('Войти'),
+            label: Text(context.tr('Войти')),
           ),
         ],
       ),
@@ -397,15 +400,15 @@ class _VirilAiScreenState extends State<VirilAiScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.navy,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Дневной лимит исчерпан',
+        title: Text(context.tr('Дневной лимит исчерпан'),
           style: TextStyle(color: VirilColors.text, fontWeight: FontWeight.w800)),
-        content: const Text(
-          'Ты использовал все 3 запроса Viril AI на сегодня. Новые запросы станут доступны завтра.',
+        content: Text(
+          context.tr('Ты использовал все 3 запроса Viril AI на сегодня. Новые запросы станут доступны завтра.'),
           style: TextStyle(color: VirilColors.text, height: 1.4)),
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Понятно'),
+            child: Text(context.tr('Понятно')),
           ),
         ],
       ),
@@ -465,8 +468,8 @@ class _Typing extends StatelessWidget {
   Widget build(BuildContext context)=>Align(alignment:Alignment.centerLeft,
     child:Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.symmetric(horizontal:16,vertical:13),
       decoration:BoxDecoration(color:VirilColors.navy.withValues(alpha:.52),borderRadius:BorderRadius.circular(16)),
-      child:const Row(mainAxisSize:MainAxisSize.min,children:[
+      child:Row(mainAxisSize:MainAxisSize.min,children:[
         SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2,color:VirilColors.chartBlueLight)),
-        SizedBox(width:10),Text('Viril AI думает…',style:TextStyle(color:VirilColors.muted,fontSize:12)),
+        SizedBox(width:10),Text(context.tr('Viril AI думает…'),style:TextStyle(color:VirilColors.muted,fontSize:12)),
       ])));
 }

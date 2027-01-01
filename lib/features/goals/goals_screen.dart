@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/viril_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import '../../core/theme/viril_colors.dart';
 import '../../core/widgets/glass_card.dart';
@@ -50,7 +51,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         initialDate: initial,
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        helpText: isEnd ? 'Дата дедлайна' : 'Дата начала',
+        helpText: isEnd ? context.tr('Дата дедлайна') : context.tr('Дата начала'),
       );
       if (date == null) return null;
       final hour = current?.hour ?? (isEnd ? 23 : 0);
@@ -80,7 +81,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          isEnd ? 'ТОЧНОЕ ВРЕМЯ ДЕДЛАЙНА' : 'ТОЧНОЕ ВРЕМЯ НАЧАЛА',
+                          isEnd ? context.tr('ТОЧНОЕ ВРЕМЯ ДЕДЛАЙНА') : context.tr('ТОЧНОЕ ВРЕМЯ НАЧАЛА'),
                           style: const TextStyle(
                             color: VirilColors.gold,
                             fontSize: 11,
@@ -94,7 +95,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           sheetContext,
                           DateTime(current.year, current.month, current.day, selectedHour, selectedMinute),
                         ),
-                        child: const Text('Готово'),
+                        child: Text(context.tr('Готово')),
                       ),
                     ],
                   ),
@@ -153,9 +154,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: Text('ЧАСЫ                         МИНУТЫ',
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(context.tr('ЧАСЫ                         МИНУТЫ'),
                     style: TextStyle(color: VirilColors.muted, fontSize: 9, letterSpacing: 1.5)),
                 ),
               ],
@@ -170,37 +171,37 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Новая цель'),
+        title: Text(context.tr('Новая цель')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
             controller: _titleController,
             autofocus: true,
             maxLength: 60,
-            decoration: const InputDecoration(hintText: 'Например: освоить основы французского'),
+            decoration: InputDecoration(hintText: context.tr('Например: освоить основы французского')),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(
             value: _duration,
-            decoration: const InputDecoration(labelText: 'Срок по дням'),
-            items: const [
-              DropdownMenuItem(value: 7, child: Text('7 дней')),
-              DropdownMenuItem(value: 30, child: Text('30 дней')),
-              DropdownMenuItem(value: 90, child: Text('90 дней')),
+            decoration: InputDecoration(labelText: context.tr('Срок по дням')),
+            items: [
+              DropdownMenuItem(value: 7, child: Text(context.tr('7 дней'))),
+              DropdownMenuItem(value: 30, child: Text(context.tr('30 дней'))),
+              DropdownMenuItem(value: 90, child: Text(context.tr('90 дней'))),
             ],
             onChanged: (value) {
               if (value != null) setDialogState(() => _duration = value);
             },
           ),
           const SizedBox(height: 18),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: Text('РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)',
+            child: Text(context.tr('РАСПИСАНИЕ ЦЕЛИ (НЕОБЯЗАТЕЛЬНО)'),
               style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_today_rounded, size: 18),
-            label: Text(_plannedStartAt == null ? 'Дата начала' : 'Дата начала: '+_date(_plannedStartAt!)),
+            label: Text(_plannedStartAt == null ? 'Дата начала' : '${context.tr('Дата начала')}: '+_date(_plannedStartAt!)),
             onPressed: () async {
               final value = await pickDate(context, _plannedStartAt, isEnd: false);
               if (value == null) return;
@@ -212,7 +213,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
           OutlinedButton.icon(
             icon: const Icon(Icons.access_time_rounded, size: 18),
-            label: Text(_plannedStartAt == null ? 'Время начала (сначала выбери дату)' : 'Время начала: '+_plannedStartAt!.hour.toString().padLeft(2, '0')+':'+_plannedStartAt!.minute.toString().padLeft(2, '0')),
+            label: Text(_plannedStartAt == null ? context.tr('Время начала (сначала выбери дату)') : '${context.tr('Время начала')}: '+_plannedStartAt!.hour.toString().padLeft(2, '0')+':'+_plannedStartAt!.minute.toString().padLeft(2, '0')),
             onPressed: _plannedStartAt == null ? null : () async {
               final value = await pickClock(context, _plannedStartAt!, isEnd: false);
               if (value == null) return;
@@ -225,13 +226,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
           const SizedBox(height: 6),
           OutlinedButton.icon(
             icon: const Icon(Icons.event_rounded, size: 18),
-            label: Text(_plannedEndAt == null ? 'Дата завершения / дедлайн' : 'Дата дедлайна: '+_date(_plannedEndAt!)),
+            label: Text(_plannedEndAt == null ? context.tr('Дата завершения / дедлайн') : '${context.tr('Дата дедлайна')}: '+_date(_plannedEndAt!)),
             onPressed: () async {
               final value = await pickDate(context, _plannedEndAt, isEnd: true);
               if (value == null) return;
               if (_plannedStartAt != null && !value.isAfter(_plannedStartAt!)) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Дедлайн должен быть позже времени начала')),
+                  SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
                 );
                 return;
               }
@@ -240,13 +241,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
           OutlinedButton.icon(
             icon: const Icon(Icons.alarm_rounded, size: 18),
-            label: Text(_plannedEndAt == null ? 'Время дедлайна (сначала выбери дату)' : 'Время дедлайна: '+_plannedEndAt!.hour.toString().padLeft(2, '0')+':'+_plannedEndAt!.minute.toString().padLeft(2, '0')),
+            label: Text(_plannedEndAt == null ? context.tr('Время дедлайна (сначала выбери дату)') : '${context.tr('Время дедлайна')}: '+_plannedEndAt!.hour.toString().padLeft(2, '0')+':'+_plannedEndAt!.minute.toString().padLeft(2, '0')),
             onPressed: _plannedEndAt == null ? null : () async {
               final value = await pickClock(context, _plannedEndAt!, isEnd: true);
               if (value == null) return;
               if (_plannedStartAt != null && !value.isAfter(_plannedStartAt!)) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Дедлайн должен быть позже времени начала')),
+                  SnackBar(content: Text(context.tr('Дедлайн должен быть позже времени начала'))),
                 );
                 return;
               }
@@ -259,13 +260,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
               child: TextButton.icon(
                 onPressed: () => setDialogState(() { _plannedStartAt = null; _plannedEndAt = null; }),
                 icon: const Icon(Icons.close, size: 15),
-                label: const Text('Сбросить расписание'),
+                label: Text(context.tr('Сбросить расписание')),
               ),
             ),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Создать')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.tr('Создать'))),
         ],
       )),
     );
@@ -285,17 +286,17 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: VirilColors.stone,
-        title: const Text('Новый этап'),
+        title: Text(context.tr('Новый этап')),
         content: TextField(
           controller: _stepController,
           autofocus: true,
           maxLength: 70,
-          decoration: const InputDecoration(hintText: 'Что нужно сделать?'),
+          decoration: InputDecoration(hintText: context.tr('Что нужно сделать?')),
           onSubmitted: (_) => Navigator.pop(dialogContext, true),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Добавить')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.tr('Добавить'))),
         ],
       ),
     );
@@ -322,16 +323,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 34),
           children: [
-            const SectionTitle('Мои цели', subtitle: 'Превращай большие планы в конкретные шаги'),
+            SectionTitle(context.tr('Мои цели'), subtitle: context.tr('Превращай большие планы в конкретные шаги')),
             GlassCard(child: Row(children: [
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('ДВИЖЕНИЕ К РЕЗУЛЬТАТУ', style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(context.tr('ДВИЖЕНИЕ К РЕЗУЛЬТАТУ'), style: TextStyle(color: VirilColors.gold, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
                 SizedBox(height: 5),
-                Text('Одна цель — много небольших побед', style: TextStyle(fontSize: 12, color: VirilColors.muted)),
+                Text(context.tr('Одна цель — много небольших побед'), style: TextStyle(fontSize: 12, color: VirilColors.muted)),
               ])),
               Column(children: [
                 Text('${store.activeGoals.length}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: VirilColors.gold)),
-                const Text('АКТИВНЫХ', style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: 1)),
+                Text(context.tr('АКТИВНЫХ'), style: TextStyle(fontSize: 8, color: VirilColors.muted, letterSpacing: 1)),
               ]),
             ])),
             const SizedBox(height: 14),
@@ -339,11 +340,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
               Expanded(child: FilledButton.icon(
                 onPressed: _createGoal,
                 icon: const Icon(Icons.add),
-                label: const Text('Создать цель'),
+                label: Text(context.tr('Создать цель')),
               )),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: _showArchived ? 'Активные цели' : 'Архив',
+                tooltip: _showArchived ? context.tr('Активные цели') : context.tr('Архив'),
                 onPressed: () => setState(() => _showArchived = !_showArchived),
                 icon: Icon(_showArchived ? Icons.flag_outlined : Icons.archive_outlined, color: VirilColors.gold),
               ),
@@ -353,14 +354,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
               GlassCard(child: Column(children: [
                 Icon(_showArchived ? Icons.inventory_2_outlined : Icons.track_changes_rounded, color: VirilColors.gold, size: 38),
                 const SizedBox(height: 10),
-                Text(_showArchived ? 'Архив пока пуст' : 'Пока нет целей', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(_showArchived ? context.tr('Архив пока пуст') : context.tr('Пока нет целей'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 5),
-                Text(_showArchived ? 'Завершённые или отложенные цели появятся здесь.' : 'Выбери результат, которого хочешь достичь за 7, 30 или 90 дней.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.5)),
+                Text(_showArchived ? context.tr('Завершённые или отложенные цели появятся здесь.') : context.tr('Выбери результат, которого хочешь достичь за 7, 30 или 90 дней.'), textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 12, height: 1.5)),
               ]))
             else
               ...goals.map(_goalCard),
             const SizedBox(height: 12),
-            const Text('Цели и этапы сохраняются локально на этом устройстве.', style: TextStyle(color: VirilColors.muted, fontSize: 10)),
+            Text(context.tr('Цели и этапы сохраняются локально на этом устройстве.'), style: TextStyle(color: VirilColors.muted, fontSize: 10)),
           ],
         );
       },
@@ -377,7 +378,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(status, style: TextStyle(color: statusColor, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
+              Text(context.tr(status), style: TextStyle(color: statusColor, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
               const SizedBox(height: 5),
               Text(goal.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
             ])),
@@ -387,14 +388,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 if (value == 'delete') GoalStore.instance.deleteGoal(goal.id);
               },
               itemBuilder: (_) => [
-                if (!goal.isArchived) const PopupMenuItem(value: 'archive', child: Text('В архив')),
-                const PopupMenuItem(value: 'delete', child: Text('Удалить')),
+                if (!goal.isArchived) PopupMenuItem(value: 'archive', child: Text(context.tr('В архив'))),
+                PopupMenuItem(value: 'delete', child: Text(context.tr('Удалить'))),
               ],
             ),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            Text(goal.plannedEndAt == null ? '${goal.durationDays} дней' : 'Точный срок', style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
+            Text(goal.plannedEndAt == null ? '${goal.durationDays} ${context.tr('дней')}' : context.tr('Точный срок'), style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
             const Spacer(),
             Text('${_dateTime(goal.deadline)}', style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
             const SizedBox(width: 12),
@@ -404,7 +405,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 7),
               child: Text(
-                '${goal.plannedStartAt == null ? '' : 'Старт: ${_dateTime(goal.plannedStartAt!)}'}${goal.plannedStartAt != null && goal.plannedEndAt != null ? '   •   ' : ''}${goal.plannedEndAt == null ? '' : 'Финиш: ${_dateTime(goal.plannedEndAt!)}'}',
+                '${goal.plannedStartAt == null ? '' : '${context.tr('Старт')}: ${_dateTime(goal.plannedStartAt!)}'}${goal.plannedStartAt != null && goal.plannedEndAt != null ? '   •   ' : ''}${goal.plannedEndAt == null ? '' : '${context.tr('Финиш')}: ${_dateTime(goal.plannedEndAt!)}'}',
                 style: const TextStyle(color: VirilColors.muted, fontSize: 10),
               ),
             ),
@@ -420,15 +421,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            const Expanded(child: Text('ЭТАПЫ', style: TextStyle(fontSize: 10, letterSpacing: 1.3, color: VirilColors.muted, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(context.tr('ЭТАПЫ'), style: TextStyle(fontSize: 10, letterSpacing: 1.3, color: VirilColors.muted, fontWeight: FontWeight.w800))),
             Text('${goal.completedSteps}/${goal.steps.length}', style: const TextStyle(fontSize: 10, color: VirilColors.muted)),
             if (!goal.isArchived && !goal.isCompleted)
-              TextButton.icon(onPressed: () => _addStep(goal), icon: const Icon(Icons.add, size: 16), label: const Text('Этап')),
+              TextButton.icon(onPressed: () => _addStep(goal), icon: const Icon(Icons.add, size: 16), label: Text(context.tr('Этап'))),
           ]),
           if (goal.steps.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('Добавь первый этап, чтобы отслеживать прогресс.', style: TextStyle(color: VirilColors.muted, fontSize: 11)),
+              child: Text(context.tr('Добавь первый этап, чтобы отслеживать прогресс.'), style: TextStyle(color: VirilColors.muted, fontSize: 11)),
             )
           else
             ...goal.steps.map((step) => Row(children: [
@@ -448,13 +449,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
               if (!goal.isArchived)
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Удалить этап',
+                  tooltip: context.tr('Удалить этап'),
                   onPressed: () => GoalStore.instance.removeStep(goal.id, step.id),
                   icon: const Icon(Icons.close, size: 16, color: VirilColors.muted),
                 ),
             ])),
           if (goal.isCompleted && !goal.isArchived)
-            const Text('Отличная работа! Все этапы выполнены.', style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text(context.tr('Отличная работа! Все этапы выполнены.'), style: TextStyle(color: VirilColors.ice, fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
       ),
     );
