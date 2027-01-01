@@ -41,16 +41,7 @@ class VirilLocaleController extends ChangeNotifier {
     }
     return const Locale('ru');
   }
-  Locale _localeFromDevice(Locale deviceLocale) {
-    final code = deviceLocale.languageCode.toLowerCase();
-    return switch (code) {
-      'en' => const Locale('en'),
-      'tr' => const Locale('tr'),
-      'tk' => const Locale('tk'),
-      'ru' => const Locale('ru'),
-      _ => const Locale('ru'),
-    };
-  }
+
   Future<void> setLanguage(String languageName) async {
     final locale = switch (languageName) {
       'English' || 'Английский' => const Locale('en'),
