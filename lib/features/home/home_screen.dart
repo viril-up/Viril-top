@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import '../../core/localization/viril_localizations.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
