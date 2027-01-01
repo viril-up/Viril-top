@@ -64,7 +64,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
     if (!mounted) return;
     if (confirmed != true) {
       _reset();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Награда не начислена. Можно пройти практику заново.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Награда не начислена. Можно пройти практику заново.'))));
       return;
     }
     final awarded = await VirilStore.instance.awardDevelopmentEnergy(
@@ -129,7 +129,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(widget.domain + ' развитие', style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
+                Text(context.tr(widget.domain) + ' ' + context.tr('развитие'), style: const TextStyle(color: VirilColors.muted, fontSize: 10)),
               ],
               const SizedBox(height: 20),
               SizedBox(
@@ -160,11 +160,11 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
             Container(width: 34, height: 34, decoration: BoxDecoration(color: widget.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(10)), child: Icon(_energyIcon(widget.domain), color: widget.color, size: 18)),
             const SizedBox(width: 9),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(widget.domain.toUpperCase(), style: TextStyle(color: widget.color, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+              Text(context.tr(widget.domain).toUpperCase(), style: TextStyle(color: widget.color, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
               const SizedBox(height: 2), Text('+1 $energyName', style: TextStyle(color: widget.color, fontSize: 10, fontWeight: FontWeight.w800)),
             ])),
           ]),
-          const SizedBox(height: 9), Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 9), Text(context.tr(widget.title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         ])),
         if (item != null) ...[
           const SizedBox(height: 10),
@@ -218,10 +218,10 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           Text(context.tr('ВРЕМЯ ПРАКТИКИ'), style: TextStyle(color: VirilColors.gold, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12), Text(_time, style: const TextStyle(fontSize: 43, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 6, backgroundColor: VirilColors.line, valueColor: AlwaysStoppedAnimation(widget.color))),
-          const SizedBox(height: 10), Text(_running ? 'Сосредоточься на выполнении.' : _finished ? 'Время завершено.' : 'Запусти таймер, когда будешь готов.', textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
+          const SizedBox(height: 10), Text(context.tr(_running ? 'Сосредоточься на выполнении.' : _finished ? 'Время завершено.' : 'Запусти таймер, когда будешь готов.'), textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.4)),
           const SizedBox(height: 14), Row(children: [
-            Expanded(child: FilledButton.icon(onPressed: _running || _finished ? null : _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(_running ? 'Выполняется' : 'Начать'))),
-            const SizedBox(width: 8), OutlinedButton(onPressed: _running || _finished ? _reset : () => Navigator.of(context).pop(), child: Text(_running || _finished ? 'Сбросить' : 'Назад')),
+            Expanded(child: FilledButton.icon(onPressed: _running || _finished ? null : _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(context.tr(_running ? 'Выполняется' : 'Начать')))),
+            const SizedBox(width: 8), OutlinedButton(onPressed: _running || _finished ? _reset : () => Navigator.of(context).pop(), child: Text(context.tr(_running || _finished ? 'Сбросить' : 'Назад'))),
           ]),
         ])) else GlassCard(child: Column(children: [
           Icon(Icons.task_alt_rounded, color: widget.color, size: 28), const SizedBox(height: 8),
@@ -229,7 +229,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
           const SizedBox(height: 10), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _finished ? null : _complete, icon: const Icon(Icons.check_rounded), label: Text(context.tr('Я выполнил задание')))),
         ])),
         if (widget.requiresTimer) ...[
-          const SizedBox(height: 9), const Text('Если приложение свернуть или закрыть до завершения, таймер сбросится. Энергия начисляется после полного отсчёта и подтверждения выполнения.', textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),
+          const SizedBox(height: 9), Text(context.tr('Если приложение свернуть или закрыть до завершения, таймер сбросится. Энергия начисляется после полного отсчёта и подтверждения выполнения.'), textAlign: TextAlign.center, style: TextStyle(color: VirilColors.muted, fontSize: 9, height: 1.5)),
         ],
       ]),
     );
@@ -256,7 +256,7 @@ class _DevelopmentSessionScreenState extends State<DevelopmentSessionScreen> wit
 class _SessionSection extends StatelessWidget {
   const _SessionSection({required this.title, required this.icon, required this.color, required this.text});
   final String title, text; final IconData icon; final Color color;
-  @override Widget build(BuildContext context) => GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Icon(icon, color: color, size: 16), const SizedBox(width: 8), Text(title, style: TextStyle(color: color, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900))]), const SizedBox(height: 9), Text(text, style: const TextStyle(fontSize: 12, height: 1.6))]));
+  @override Widget build(BuildContext context) => GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Icon(icon, color: color, size: 16), const SizedBox(width: 8), Text(context.tr(title), style: TextStyle(color: color, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900))]), const SizedBox(height: 9), Text(context.tr(text), style: const TextStyle(fontSize: 12, height: 1.6))]));
 }
 
 class DevelopmentBalanceScreen extends StatelessWidget {
@@ -307,18 +307,18 @@ class _BalanceDomainCard extends StatelessWidget {
     final share = totalEnergy == 0 ? 0 : (xp * 100 / totalEnergy).round();
     final count = store.developmentSessionsCount(domain.key), minutes = store.developmentMinutes(domain.key);
     return GlassCard(margin: const EdgeInsets.only(bottom: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Container(width: 40, height: 40, decoration: BoxDecoration(color: domain.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)), child: Icon(domain.icon, color: domain.color)), const SizedBox(width: 10), Expanded(child: Text(domain.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900))), Text('УРОВЕНЬ $level', style: TextStyle(color: domain.color, fontSize: 10, fontWeight: FontWeight.w900))]),
+      Row(children: [Container(width: 40, height: 40, decoration: BoxDecoration(color: domain.color.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)), child: Icon(domain.icon, color: domain.color)), const SizedBox(width: 10), Expanded(child: Text(context.tr(domain.title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900))), Text('УРОВЕНЬ $level', style: TextStyle(color: domain.color, fontSize: 10, fontWeight: FontWeight.w900))]),
       const SizedBox(height: 12), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('$xp ' + _balanceEnergyName(domain.key), style: const TextStyle(color: VirilColors.muted, fontSize: 10)), Text(level >= 100 ? 'Максимум' : '$progress / 10 до следующего уровня', style: TextStyle(color: domain.color, fontSize: 9, fontWeight: FontWeight.w700))]),
       const SizedBox(height: 6), ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: level >= 100 ? 1 : progress / 10, minHeight: 7, backgroundColor: VirilColors.line, valueColor: AlwaysStoppedAnimation(domain.color))),
       const SizedBox(height: 10), Row(children: [Expanded(child: _BalanceMetric(value: count.toString(), label: 'ПРАКТИК ЗА 7 ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: minutes.toString(), label: 'МИНУТ ЗА 7 ДНЕЙ')), const SizedBox(width: 7), Expanded(child: _BalanceMetric(value: '$share%', label: 'ДОЛЯ ЭНЕРГИИ'))]),
-      const SizedBox(height: 9), Text(domain.benefit, style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
+      const SizedBox(height: 9), Text(context.tr(domain.benefit), style: const TextStyle(color: VirilColors.muted, fontSize: 10, height: 1.45)),
     ]));
   }
 }
 class _BalanceMetric extends StatelessWidget {
   const _BalanceMetric({required this.value, required this.label});
   final String value, label;
-  @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .45), borderRadius: BorderRadius.circular(11), border: Border.all(color: VirilColors.line)), child: Column(children: [Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w900)), const SizedBox(height: 3), Text(label, textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .5, fontWeight: FontWeight.w800))]));
+  @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9), decoration: BoxDecoration(color: VirilColors.stoneLight.withValues(alpha: .45), borderRadius: BorderRadius.circular(11), border: Border.all(color: VirilColors.line)), child: Column(children: [Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: VirilColors.ice, fontSize: 13, fontWeight: FontWeight.w900)), const SizedBox(height: 3), Text(context.tr(label), textAlign: TextAlign.center, style: const TextStyle(color: VirilColors.muted, fontSize: 7, letterSpacing: .5, fontWeight: FontWeight.w800))]));
 }
 class _BalanceHistoryRow extends StatelessWidget {
   const _BalanceHistoryRow({required this.entry, required this.domain});
@@ -327,6 +327,6 @@ class _BalanceHistoryRow extends StatelessWidget {
     final date = DateTime.tryParse(entry['completedAt']?.toString() ?? '');
     final dateLabel = date == null ? '—' : date.day.toString().padLeft(2, '0') + '.' + date.month.toString().padLeft(2, '0');
     final minutes = (entry['durationMinutes'] as num?)?.toInt() ?? 0;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(children: [Icon(domain.icon, color: domain.color, size: 17), const SizedBox(width: 9), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(entry['title']?.toString() ?? entry['practiceId']?.toString() ?? 'Практика', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)), Text(domain.title + ' · ' + minutes.toString() + ' мин · ' + dateLabel, style: const TextStyle(color: VirilColors.muted, fontSize: 8))])), Text('+' + entry['energy'].toString() + ' ' + _balanceEnergyName(domain.key), style: TextStyle(color: domain.color, fontSize: 9, fontWeight: FontWeight.w900))]));
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(children: [Icon(domain.icon, color: domain.color, size: 17), const SizedBox(width: 9), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(entry['title']?.toString() ?? entry['practiceId']?.toString() ?? 'Практика', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)), Text(context.tr(domain.title) + ' · ' + minutes.toString() + ' мин · ' + dateLabel, style: const TextStyle(color: VirilColors.muted, fontSize: 8))])), Text('+' + entry['energy'].toString() + ' ' + _balanceEnergyName(domain.key), style: TextStyle(color: domain.color, fontSize: 9, fontWeight: FontWeight.w900))]));
   }
 }
