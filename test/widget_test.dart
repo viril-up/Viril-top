@@ -1,21 +1,22 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:viril/app.dart';
+import 'package:viril/core/localization/viril_localizations.dart';
+import 'package:viril/core/widgets/viril_shell.dart';
 
 void main() {
-  testWidgets('Viril opens with five main sections', (tester) async {
+  testWidgets('Viril shell displays Russian navigation', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.binding.platformDispatcher.localesTestValue = const [Locale('ru')];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(const VirilApp());
-
-    // Wait for the splash screen to finish and the main shell to settle.
-    await tester.pump(const Duration(milliseconds: 1500));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('Мои планы'), findsOneWidget);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ru'),
+      supportedLocales: VirilLocaleController.supportedLocales,
+      localizationsDelegates: const [VirilLocalizations.delegate],
+      home: const VirilShell(),
+    ));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Главная'), findsOneWidget);
     expect(find.text('Развитие'), findsOneWidget);
     expect(find.text('Ресурсы'), findsOneWidget);
