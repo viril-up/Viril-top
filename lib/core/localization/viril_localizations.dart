@@ -275,7 +275,7 @@ class VirilLocalizations {
       "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL POLICIES AND DOCUMENTS",
       "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Information about data, policies and terms of app use is collected here.",
       "Закладки": "Bookmarks",
-      "Заметка к странице": "Page note",
+      
       "Что важно запомнить?": "What is important to remember?",
       "Добавить / убрать страницу": "Add / remove page",
       "Перейти к странице": "Go to page",
@@ -504,9 +504,9 @@ class VirilLocalizations {
       "Дневник": "Journal",
       "ЛИЧНОЕ ПРОСТРАНСТВО": "PERSONAL SPACE",
       "Место для мыслей, открытий и благодарности": "A place for thoughts, discoveries and gratitude",
-      "Мысли, заметки и голосовые записи": "Thoughts, notes and voice recordings",
-      "Сохраняй слово и его значение": "Save a word and its meaning",
-      "Замечай хорошее и сохраняй важное": "Notice the good and save what matters",
+      
+      
+      
       "Запись сохранена": "Entry saved",
       "Сохранить благодарность": "Save gratitude",
       "За этот день записей пока нет.": "No entries for this day yet.",
@@ -734,9 +734,9 @@ class VirilLocalizations {
       "Раунд завершён": "Round complete",
       "Вернуться к заданиям": "Back to challenges",
       "Библиотека книг": "Book library",
-      "Дневник читателя": "Reader journal",
+      
       "Не удалось загрузить каталог": "Could not load catalog",
-      "Найти книгу или автора": "Find a book or author",
+      
       "По этому запросу книг пока нет.": "No books found for this search.",
       "Заметка сохранена": "Note saved",
       
@@ -882,7 +882,7 @@ class VirilLocalizations {
       "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL KURALLARI VE BELGELERİ",
       "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Veriler, kurallar ve uygulama kullanım koşulları hakkındaki bilgiler burada yer alır.",
       "Закладки": "Yer imleri",
-      "Заметка к странице": "Sayfa notu",
+      
       "Что важно запомнить?": "Neyi hatırlamak önemli?",
       "Добавить / убрать страницу": "Sayfa ekle / kaldır",
       "Перейти к странице": "Sayfaya git",
@@ -1111,9 +1111,9 @@ class VirilLocalizations {
       "Дневник": "Günlük",
       "ЛИЧНОЕ ПРОСТРАНСТВО": "KİŞİSEL ALAN",
       "Место для мыслей, открытий и благодарности": "Düşünceler, keşifler ve şükran için bir alan",
-      "Мысли, заметки и голосовые записи": "Düşünceler, notlar ve ses kayıtları",
-      "Сохраняй слово и его значение": "Bir kelimeyi ve anlamını kaydet",
-      "Замечай хорошее и сохраняй важное": "İyi olanı fark et ve önemli olanı sakla",
+      
+      
+      
       "Запись сохранена": "Kayıt kaydedildi",
       "Сохранить благодарность": "Şükranı kaydet",
       "За этот день записей пока нет.": "Bugün için henüz kayıt yok.",
@@ -1341,9 +1341,9 @@ class VirilLocalizations {
       "Раунд завершён": "Tur tamamlandı",
       "Вернуться к заданиям": "Görevlere dön",
       "Библиотека книг": "Kitap kütüphanesi",
-      "Дневник читателя": "Okuma günlüğü",
+      
       "Не удалось загрузить каталог": "Katalog yüklenemedi",
-      "Найти книгу или автора": "Kitap veya yazar bul",
+      
       "По этому запросу книг пока нет.": "Bu aramada kitap bulunamadı.",
       "Заметка сохранена": "Not kaydedildi",
       
@@ -1489,7 +1489,7 @@ class VirilLocalizations {
       "ПРАВИЛА И ДОКУМЕНТЫ VIRIL": "VIRIL DÜZGÜNLERI WE RESMINAMALARY",
       "Здесь собраны сведения о данных, правилах и условиях использования приложения.": "Maglumatlar, düzgünler we programmany ulanmagyň şertleri baradaky maglumatlar şu ýerde jemlenendir.",
       "Закладки": "Bellikler",
-      "Заметка к странице": "Sahypa belligi",
+      
       "Что важно запомнить?": "Näme ýatda saklamaly?",
       "Добавить / убрать страницу": "Sahypany goş / aýyr",
       "Перейти к странице": "Sahypa geç",
@@ -1718,9 +1718,9 @@ class VirilLocalizations {
       "Дневник": "Gündelik",
       "ЛИЧНОЕ ПРОСТРАНСТВО": "ŞAHSY GIŇIŞLIK",
       "Место для мыслей, открытий и благодарности": "Pikirler, açyşlar we minnetdarlyk üçin giňişlik",
-      "Мысли, заметки и голосовые записи": "Pikirler, bellikler we ses ýazgylary",
-      "Сохраняй слово и его значение": "Sözi we onuň manysyny sakla",
-      "Замечай хорошее и сохраняй важное": "Gowy zatlary gör we möhümini sakla",
+      
+      
+      
       "Запись сохранена": "Ýazgy saklandy",
       "Сохранить благодарность": "Minnetdarlygy sakla",
       "За этот день записей пока нет.": "Bu gün üçin entek ýazgy ýok.",
@@ -1948,9 +1948,9 @@ class VirilLocalizations {
       "Раунд завершён": "Tapgyr tamamlandy",
       "Вернуться к заданиям": "Tabşyryklara dolan",
       "Библиотека книг": "Kitap kitaphanasy",
-      "Дневник читателя": "Okyjy gündeligi",
+      
       "Не удалось загрузить каталог": "Katalogy ýükläp bolmady",
-      "Найти книгу или автора": "Kitap ýa-da awtor gözle",
+      
       "По этому запросу книг пока нет.": "Bu gözleg boýunça kitap tapylmady.",
       "Заметка сохранена": "Bellik saklandy",
       
