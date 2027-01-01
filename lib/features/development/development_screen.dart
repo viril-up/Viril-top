@@ -65,7 +65,6 @@ class DevelopmentScreen extends StatelessWidget {
       _DevelopmentFeatureCard(
         title: 'Мой словарь',
         imagePath: 'assets/section_cards/my_dictionary/my_dictionary.png',
-        imageAspectRatio: 1536 / 640,
         accent: VirilColors.gold,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const PersonalDictionaryScreen()),
@@ -181,14 +180,12 @@ class _DevelopmentFeatureCard extends StatelessWidget {
   const _DevelopmentFeatureCard({
     required this.title,
     required this.imagePath,
-    this.imageAspectRatio,
     required this.accent,
     required this.onTap,
   });
 
   final String title;
   final String imagePath;
-  final double? imageAspectRatio;
   final Color accent;
   final VoidCallback onTap;
 
@@ -236,9 +233,10 @@ class _DevelopmentFeatureCard extends StatelessWidget {
       radius: 20,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: imageAspectRatio == null
-            ? SizedBox(height: 88, child: _buildImageStack())
-            : AspectRatio(aspectRatio: imageAspectRatio!, child: _buildImageStack()),
+        child: SizedBox(
+          height: 88,
+          child: _buildImageStack(),
+        ),
       ),
     ),
   );
